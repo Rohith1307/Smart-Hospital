@@ -170,3 +170,93 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     INDEX idx_audit_created (created_at),
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
 );
+
+-- ---- vital_signs ----
+CREATE TABLE IF NOT EXISTS vital_signs (
+    id                 BIGINT AUTO_INCREMENT PRIMARY KEY,
+    patient_id         BIGINT       NOT NULL,
+    recorded_by        BIGINT,
+    temperature        DOUBLE,
+    heart_rate         INT,
+    blood_pressure     VARCHAR(20),
+    oxygen_saturation  INT,
+    respiratory_rate   INT,
+    weight             DOUBLE,
+    height             DOUBLE,
+    bmi                DOUBLE,
+    source             VARCHAR(50),
+    notes              TEXT,
+    recorded_at        DATETIME(6)  NOT NULL,
+    created_at         DATETIME(6)  NOT NULL,
+    INDEX idx_vitals_patient  (patient_id),
+    INDEX idx_vitals_recorded (recorded_at),
+    FOREIGN KEY (patient_id)  REFERENCES users (id),
+    FOREIGN KEY (recorded_by) REFERENCES users (id)
+);
+
+-- ---- consultation_notes ----
+CREATE TABLE IF NOT EXISTS consultation_notes (
+    id                    BIGINT AUTO_INCREMENT PRIMARY KEY,
+    patient_id            BIGINT       NOT NULL,
+    doctor_id             BIGINT       NOT NULL,
+    appointment_id        BIGINT,
+    subjective            TEXT         NOT NULL,
+    objective             TEXT,
+    assessment            TEXT,
+    plan                  TEXT,
+    diagnosis             TEXT,
+    follow_up_instructions TEXT,
+    is_private            TINYINT(1)   NOT NULL DEFAULT 0,
+    created_at            DATETIME(6)  NOT NULL,
+    updated_at            DATETIME(6)  NOT NULL,
+    INDEX idx_consult_patient (patient_id),
+    INDEX idx_consult_doctor  (doctor_id),
+    FOREIGN KEY (patient_id)     REFERENCES users (id),
+    FOREIGN KEY (doctor_id)      REFERENCES users (id),
+    FOREIGN KEY (appointment_id) REFERENCES appointments (id)
+);
+
+-- ---- prescriptions ----
+CREATE TABLE IF NOT EXISTS prescriptions (
+    id               BIGINT AUTO_INCREMENT PRIMARY KEY,
+    patient_id       BIGINT       NOT NULL,
+    doctor_id        BIGINT       NOT NULL,
+    medication_name  VARCHAR(200) NOT NULL,
+    dosage           VARCHAR(100),
+    frequency        VARCHAR(100),
+    duration         VARCHAR(100),
+    instructions     TEXT,
+    prescribed_date  DATE         NOT NULL,
+    expiry_date      DATE,
+    status           VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE',
+    notes            TEXT,
+    created_at       DATETIME(6)  NOT NULL,
+    updated_at       DATETIME(6)  NOT NULL,
+    INDEX idx_rx_patient (patient_id),
+    INDEX idx_rx_doctor  (doctor_id),
+    FOREIGN KEY (patient_id) REFERENCES users (id),
+    FOREIGN KEY (doctor_id)  REFERENCES users (id)
+);
+
+-- ---- patient_queue ----
+CREATE TABLE IF NOT EXISTS patient_queue (
+    id                  BIGINT AUTO_INCREMENT PRIMARY KEY,
+    triage_id           BIGINT       NOT NULL UNIQUE,
+    patient_id          BIGINT       NOT NULL,
+    assigned_doctor_id  BIGINT,
+    urgency_level       VARCHAR(20)  NOT NULL,
+    status              VARCHAR(30)  NOT NULL DEFAULT 'WAITING',
+    position            INT          NOT NULL,
+    called_at           DATETIME(6),
+    started_at          DATETIME(6),
+    completed_at        DATETIME(6),
+    clinician_note      TEXT,
+    created_at          DATETIME(6)  NOT NULL,
+    updated_at          DATETIME(6)  NOT NULL,
+    INDEX idx_queue_status  (status),
+    INDEX idx_queue_urgency (urgency_level),
+    INDEX idx_queue_patient (patient_id),
+    FOREIGN KEY (triage_id)          REFERENCES triage_assessments (id),
+    FOREIGN KEY (patient_id)         REFERENCES users (id),
+    FOREIGN KEY (assigned_doctor_id) REFERENCES users (id)
+);
