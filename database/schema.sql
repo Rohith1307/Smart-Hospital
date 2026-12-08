@@ -1,0 +1,172 @@
+-- =============================================================
+-- MediCore AI — Database Schema
+-- MySQL 8.x
+-- Run this ONCE to initialize from scratch (Hibernate auto-creates
+-- tables in development; use this for production or fresh setups)
+-- =============================================================
+
+CREATE DATABASE IF NOT EXISTS medicore_db
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE medicore_db;
+
+-- ---- roles ----
+CREATE TABLE IF NOT EXISTS roles (
+    id   BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(20) NOT NULL UNIQUE
+);
+
+-- ---- users ----
+CREATE TABLE IF NOT EXISTS users (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    full_name  VARCHAR(100)  NOT NULL,
+    email      VARCHAR(150)  NOT NULL UNIQUE,
+    password   VARCHAR(255)  NOT NULL,
+    phone      VARCHAR(20),
+    enabled    TINYINT(1)    NOT NULL DEFAULT 1,
+    created_at DATETIME(6)   NOT NULL,
+    updated_at DATETIME(6)   NOT NULL,
+    INDEX idx_users_email (email)
+);
+
+-- ---- user_roles (join table) ----
+CREATE TABLE IF NOT EXISTS user_roles (
+    user_id BIGINT NOT NULL,
+    role_id BIGINT NOT NULL,
+    PRIMARY KEY (user_id, role_id),
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    FOREIGN KEY (role_id) REFERENCES roles (id)
+);
+
+-- ---- patient_profiles ----
+CREATE TABLE IF NOT EXISTS patient_profiles (
+    id                       BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id                  BIGINT       NOT NULL UNIQUE,
+    date_of_birth            DATE         NOT NULL,
+    gender                   VARCHAR(20),
+    blood_type               VARCHAR(10),
+    address                  VARCHAR(500),
+    emergency_contact_name   VARCHAR(100),
+    emergency_contact_phone  VARCHAR(20),
+    allergies                TEXT,
+    current_medications      TEXT,
+    medical_history          TEXT,
+    created_at               DATETIME(6)  NOT NULL,
+    updated_at               DATETIME(6)  NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+-- ---- doctor_profiles ----
+CREATE TABLE IF NOT EXISTS doctor_profiles (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id         BIGINT       NOT NULL UNIQUE,
+    specialty       VARCHAR(100),
+    license_number  VARCHAR(50),
+    department      VARCHAR(100),
+    qualifications  VARCHAR(200),
+    bio             TEXT,
+    available       TINYINT(1)   NOT NULL DEFAULT 1,
+    created_at      DATETIME(6)  NOT NULL,
+    updated_at      DATETIME(6)  NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+-- ---- nurse_profiles ----
+CREATE TABLE IF NOT EXISTS nurse_profiles (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id         BIGINT       NOT NULL UNIQUE,
+    nurse_id        VARCHAR(50),
+    ward            VARCHAR(100),
+    department      VARCHAR(100),
+    qualifications  VARCHAR(200),
+    available       TINYINT(1)   NOT NULL DEFAULT 1,
+    created_at      DATETIME(6)  NOT NULL,
+    updated_at      DATETIME(6)  NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+-- ---- triage_assessments ----
+CREATE TABLE IF NOT EXISTS triage_assessments (
+    id                     BIGINT AUTO_INCREMENT PRIMARY KEY,
+    patient_id             BIGINT       NOT NULL,
+    primary_symptom        VARCHAR(200) NOT NULL,
+    symptom_description    TEXT,
+    symptom_duration       VARCHAR(100),
+    severity_score         INT          NOT NULL,
+    temperature            DOUBLE,
+    heart_rate             INT,
+    blood_pressure         VARCHAR(20),
+    oxygen_saturation      INT,
+    respiratory_rate       INT,
+    age                    INT,
+    relevant_history       TEXT,
+    allergies              TEXT,
+    current_medications    TEXT,
+    urgency_level          VARCHAR(20),
+    risk_score             INT,
+    score_type             VARCHAR(50),
+    recommended_specialty  VARCHAR(100),
+    risk_factors           TEXT,
+    recommended_action     VARCHAR(200),
+    requires_human_review  TINYINT(1)   NOT NULL DEFAULT 1,
+    model_version          VARCHAR(50),
+    status                 VARCHAR(20)  NOT NULL DEFAULT 'PENDING_REVIEW',
+    clinician_override_note TEXT,
+    reviewed_by            BIGINT,
+    created_at             DATETIME(6)  NOT NULL,
+    reviewed_at            DATETIME(6),
+    INDEX idx_triage_patient (patient_id),
+    INDEX idx_triage_created (created_at),
+    FOREIGN KEY (patient_id) REFERENCES users (id),
+    FOREIGN KEY (reviewed_by) REFERENCES users (id)
+);
+
+-- ---- appointments ----
+CREATE TABLE IF NOT EXISTS appointments (
+    id                      BIGINT AUTO_INCREMENT PRIMARY KEY,
+    patient_id              BIGINT       NOT NULL,
+    doctor_id               BIGINT,
+    appointment_date_time   DATETIME(6)  NOT NULL,
+    specialty               VARCHAR(100),
+    reason                  VARCHAR(200),
+    status                  VARCHAR(20)  NOT NULL DEFAULT 'SCHEDULED',
+    notes                   TEXT,
+    created_at              DATETIME(6)  NOT NULL,
+    updated_at              DATETIME(6)  NOT NULL,
+    INDEX idx_appt_patient (patient_id),
+    INDEX idx_appt_doctor (doctor_id),
+    INDEX idx_appt_datetime (appointment_date_time),
+    FOREIGN KEY (patient_id) REFERENCES users (id),
+    FOREIGN KEY (doctor_id)  REFERENCES users (id)
+);
+
+-- ---- notifications ----
+CREATE TABLE IF NOT EXISTS notifications (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id    BIGINT       NOT NULL,
+    title      VARCHAR(200) NOT NULL,
+    message    TEXT,
+    type       VARCHAR(30),
+    is_read    TINYINT(1)   NOT NULL DEFAULT 0,
+    created_at DATETIME(6)  NOT NULL,
+    INDEX idx_notif_user (user_id),
+    INDEX idx_notif_read (is_read),
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+-- ---- audit_logs ----
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id            BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id       BIGINT,
+    action        VARCHAR(100) NOT NULL,
+    resource_type VARCHAR(100),
+    resource_id   BIGINT,
+    details       TEXT,
+    ip_address    VARCHAR(50),
+    created_at    DATETIME(6)  NOT NULL,
+    INDEX idx_audit_user (user_id),
+    INDEX idx_audit_action (action),
+    INDEX idx_audit_created (created_at),
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
+);
