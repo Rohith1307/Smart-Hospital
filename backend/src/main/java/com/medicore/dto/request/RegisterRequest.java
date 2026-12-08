@@ -1,30 +1,20 @@
 package com.medicore.dto.request;
-
 import jakarta.validation.constraints.*;
-import lombok.Data;
-
 import java.time.LocalDate;
-
-@Data
 public class RegisterRequest {
-
-    @NotBlank(message = "Full name is required")
-    @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
+    @NotBlank(message="Full name is required") @Size(min=2,max=100)
     private String fullName;
-
-    @NotBlank(message = "Email is required")
-    @Email(message = "Please provide a valid email address")
-    @Size(max = 150)
+    @NotBlank(message="Email is required") @Email
     private String email;
-
-    @NotBlank(message = "Password is required")
-    @Size(min = 8, max = 100, message = "Password must be at least 8 characters")
+    @NotBlank(message="Password is required") @Size(min=8,max=100)
     private String password;
-
-    @Pattern(regexp = "^[+]?[0-9]{7,15}$", message = "Please provide a valid phone number")
+    @Pattern(regexp="^[+]?[0-9]{7,15}$", message="Invalid phone number")
     private String phone;
-
-    @NotNull(message = "Date of birth is required")
-    @Past(message = "Date of birth must be in the past")
+    @NotNull(message="Date of birth is required") @Past
     private LocalDate dateOfBirth;
+    public String getFullName(){return fullName;} public void setFullName(String v){this.fullName=v;}
+    public String getEmail(){return email;} public void setEmail(String v){this.email=v;}
+    public String getPassword(){return password;} public void setPassword(String v){this.password=v;}
+    public String getPhone(){return phone;} public void setPhone(String v){this.phone=v;}
+    public LocalDate getDateOfBirth(){return dateOfBirth;} public void setDateOfBirth(LocalDate v){this.dateOfBirth=v;}
 }

@@ -1,22 +1,19 @@
 package com.medicore.dto.response;
-
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
 import java.util.List;
-
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 public class AuthResponse {
-
-    private String token;
-    private String type = "Bearer";
+    private String token,type="Bearer",fullName,email;
     private Long id;
-    private String fullName;
-    private String email;
     private List<String> roles;
+    public AuthResponse(){}
+    public static Builder builder(){return new Builder();}
+    public static class Builder{
+        private final AuthResponse r=new AuthResponse();
+        public Builder token(String v){r.token=v;return this;} public Builder type(String v){r.type=v;return this;}
+        public Builder id(Long v){r.id=v;return this;} public Builder fullName(String v){r.fullName=v;return this;}
+        public Builder email(String v){r.email=v;return this;} public Builder roles(List<String> v){r.roles=v;return this;}
+        public AuthResponse build(){return r;}
+    }
+    public String getToken(){return token;} public String getType(){return type;}
+    public Long getId(){return id;} public String getFullName(){return fullName;}
+    public String getEmail(){return email;} public List<String> getRoles(){return roles;}
 }

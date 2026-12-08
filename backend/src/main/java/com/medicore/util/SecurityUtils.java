@@ -5,20 +5,15 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 public final class SecurityUtils {
-
     private SecurityUtils() {}
 
     public static UserDetailsImpl currentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getPrincipal() instanceof UserDetailsImpl) {
-            return (UserDetailsImpl) auth.getPrincipal();
-        }
+        if (auth != null && auth.getPrincipal() instanceof UserDetailsImpl u) return u;
         throw new IllegalStateException("No authenticated user in context");
     }
 
-    public static Long currentUserId() {
-        return currentUser().getId();
-    }
+    public static Long currentUserId() { return currentUser().getId(); }
 
     public static boolean hasRole(String role) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

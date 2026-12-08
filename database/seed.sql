@@ -16,49 +16,49 @@ INSERT IGNORE INTO roles (name) VALUES
 -- Demo Users
 -- All passwords are: MediCore@123
 -- BCrypt hash of MediCore@123 (cost=10):
--- $2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lh3G
+-- $2a$10$JyC/Wgfr5dhBe7tkLrmCJ.thAyOabUzGKic2BdzydaUz82k.OACgm
 -- ====================================================================
 
 -- Demo Admin
 INSERT IGNORE INTO users (full_name, email, password, phone, enabled, created_at, updated_at)
 VALUES ('System Admin', 'admin@medicore.ai',
-        '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lh3G',
+        '$2a$10$JyC/Wgfr5dhBe7tkLrmCJ.thAyOabUzGKic2BdzydaUz82k.OACgm',
         '+1-555-000-0001', 1, NOW(), NOW());
 
 -- Demo Doctors
 INSERT IGNORE INTO users (full_name, email, password, phone, enabled, created_at, updated_at)
 VALUES
   ('Dr. Sarah Chen', 'sarah.chen@medicore.ai',
-   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lh3G',
+   '$2a$10$JyC/Wgfr5dhBe7tkLrmCJ.thAyOabUzGKic2BdzydaUz82k.OACgm',
    '+1-555-100-0001', 1, NOW(), NOW()),
   ('Dr. James Okafor', 'james.okafor@medicore.ai',
-   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lh3G',
+   '$2a$10$JyC/Wgfr5dhBe7tkLrmCJ.thAyOabUzGKic2BdzydaUz82k.OACgm',
    '+1-555-100-0002', 1, NOW(), NOW()),
   ('Dr. Priya Nair', 'priya.nair@medicore.ai',
-   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lh3G',
+   '$2a$10$JyC/Wgfr5dhBe7tkLrmCJ.thAyOabUzGKic2BdzydaUz82k.OACgm',
    '+1-555-100-0003', 1, NOW(), NOW());
 
 -- Demo Nurses
 INSERT IGNORE INTO users (full_name, email, password, phone, enabled, created_at, updated_at)
 VALUES
   ('Nurse Maria Santos', 'maria.santos@medicore.ai',
-   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lh3G',
+   '$2a$10$JyC/Wgfr5dhBe7tkLrmCJ.thAyOabUzGKic2BdzydaUz82k.OACgm',
    '+1-555-200-0001', 1, NOW(), NOW()),
   ('Nurse David Kim', 'david.kim@medicore.ai',
-   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lh3G',
+   '$2a$10$JyC/Wgfr5dhBe7tkLrmCJ.thAyOabUzGKic2BdzydaUz82k.OACgm',
    '+1-555-200-0002', 1, NOW(), NOW());
 
 -- Demo Patients
 INSERT IGNORE INTO users (full_name, email, password, phone, enabled, created_at, updated_at)
 VALUES
   ('Alex Johnson', 'alex.johnson@example.com',
-   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lh3G',
+   '$2a$10$JyC/Wgfr5dhBe7tkLrmCJ.thAyOabUzGKic2BdzydaUz82k.OACgm',
    '+1-555-300-0001', 1, NOW(), NOW()),
   ('Emma Williams', 'emma.williams@example.com',
-   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lh3G',
+   '$2a$10$JyC/Wgfr5dhBe7tkLrmCJ.thAyOabUzGKic2BdzydaUz82k.OACgm',
    '+1-555-300-0002', 1, NOW(), NOW()),
   ('Michael Brown', 'michael.brown@example.com',
-   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lh3G',
+   '$2a$10$JyC/Wgfr5dhBe7tkLrmCJ.thAyOabUzGKic2BdzydaUz82k.OACgm',
    '+1-555-300-0003', 1, NOW(), NOW());
 
 -- ---- Assign Roles ----

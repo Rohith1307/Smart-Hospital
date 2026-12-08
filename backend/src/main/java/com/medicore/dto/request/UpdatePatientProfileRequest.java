@@ -1,36 +1,19 @@
 package com.medicore.dto.request;
-
 import com.medicore.entity.PatientProfile;
-import jakarta.validation.constraints.Size;
-import lombok.Data;
-
 import java.time.LocalDate;
-
-@Data
 public class UpdatePatientProfileRequest {
-
-    @Size(max = 100)
-    private String fullName;
-
-    @Size(max = 20)
-    private String phone;
-
+    private String fullName, phone, bloodType, address, emergencyContactName, emergencyContactPhone, allergies, currentMedications, medicalHistory;
     private LocalDate dateOfBirth;
     private PatientProfile.Gender gender;
-
-    @Size(max = 10)
-    private String bloodType;
-
-    @Size(max = 500)
-    private String address;
-
-    @Size(max = 100)
-    private String emergencyContactName;
-
-    @Size(max = 20)
-    private String emergencyContactPhone;
-
-    private String allergies;
-    private String currentMedications;
-    private String medicalHistory;
+    public String getFullName(){return fullName;} public void setFullName(String v){this.fullName=v;}
+    public String getPhone(){return phone;} public void setPhone(String v){this.phone=v;}
+    public LocalDate getDateOfBirth(){return dateOfBirth;} public void setDateOfBirth(LocalDate v){this.dateOfBirth=v;}
+    public PatientProfile.Gender getGender(){return gender;} public void setGender(PatientProfile.Gender v){this.gender=v;}
+    public String getBloodType(){return bloodType;} public void setBloodType(String v){this.bloodType=v;}
+    public String getAddress(){return address;} public void setAddress(String v){this.address=v;}
+    public String getEmergencyContactName(){return emergencyContactName;} public void setEmergencyContactName(String v){this.emergencyContactName=v;}
+    public String getEmergencyContactPhone(){return emergencyContactPhone;} public void setEmergencyContactPhone(String v){this.emergencyContactPhone=v;}
+    public String getAllergies(){return allergies;} public void setAllergies(String v){this.allergies=v;}
+    public String getCurrentMedications(){return currentMedications;} public void setCurrentMedications(String v){this.currentMedications=v;}
+    public String getMedicalHistory(){return medicalHistory;} public void setMedicalHistory(String v){this.medicalHistory=v;}
 }

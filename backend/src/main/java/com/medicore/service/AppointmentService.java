@@ -6,22 +6,22 @@ import com.medicore.entity.*;
 import com.medicore.exception.ResourceNotFoundException;
 import com.medicore.repository.*;
 import com.medicore.security.UserDetailsImpl;
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class AppointmentService {
-
-    private final AppointmentRepository  appointmentRepository;
-    private final UserRepository         userRepository;
+    private final AppointmentRepository appointmentRepository;
+    private final UserRepository userRepository;
     private final NotificationRepository notificationRepository;
-    private final PatientService         patientService;
+    private final PatientService patientService;
+
+    public AppointmentService(AppointmentRepository a, UserRepository u, NotificationRepository n, PatientService p) {
+        this.appointmentRepository=a; this.userRepository=u; this.notificationRepository=n; this.patientService=p;
+    }
 
     @Transactional
     public AppointmentResponse bookAppointment(AppointmentRequest req, UserDetailsImpl patient) {
@@ -29,52 +29,37 @@ public class AppointmentService {
         User doctor = null;
         if (req.getDoctorId() != null) {
             doctor = userRepository.findById(req.getDoctorId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Doctor", "id", req.getDoctorId()));
+                    .orElseThrow(() -> new ResourceNotFoundException("Doctor","id",req.getDoctorId()));
         }
-
-        Appointment appt = Appointment.builder()
-                .patient(patientUser)
-                .doctor(doctor)
+        Appointment appt = Appointment.builder().patient(patientUser).doctor(doctor)
                 .appointmentDateTime(req.getAppointmentDateTime())
-                .specialty(req.getSpecialty())
-                .reason(req.getReason())
-                .build();
+                .specialty(req.getSpecialty()).reason(req.getReason()).build();
         appointmentRepository.save(appt);
 
-        // Notify patient
-        notificationRepository.save(Notification.builder()
-                .user(patientUser)
+        final User docFinal = doctor;
+        Notification notif = Notification.builder().user(patientUser)
                 .title("Appointment Scheduled")
-                .message("Your appointment on " + req.getAppointmentDateTime() +
-                         (doctor != null ? " with " + doctor.getFullName() : "") + " is confirmed.")
-                .type(Notification.NotificationType.APPOINTMENT_REMINDER)
-                .build());
-
+                .message("Your appointment on "+req.getAppointmentDateTime()
+                        +(docFinal!=null?" with "+docFinal.getFullName():"")+" is confirmed.")
+                .type(Notification.NotificationType.APPOINTMENT_REMINDER).build();
+        notificationRepository.save(notif);
         return patientService.toAppointmentResponse(appt);
     }
 
     @Transactional
-    public AppointmentResponse updateStatus(Long apptId,
-                                            Appointment.AppointmentStatus newStatus,
-                                            UserDetailsImpl currentUser) {
+    public AppointmentResponse updateStatus(Long apptId, Appointment.AppointmentStatus newStatus, UserDetailsImpl cu) {
         Appointment appt = appointmentRepository.findById(apptId)
-                .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", apptId));
-
-        boolean isPatient = appt.getPatient().getId().equals(currentUser.getId());
-        boolean isDoctor  = appt.getDoctor() != null && appt.getDoctor().getId().equals(currentUser.getId());
-        boolean isAdmin   = currentUser.getAuthorities().stream()
-                                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-
-        if (!isPatient && !isDoctor && !isAdmin) {
-            throw new AccessDeniedException("Cannot modify this appointment");
-        }
-
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment","id",apptId));
+        boolean isPatient = appt.getPatient().getId().equals(cu.getId());
+        boolean isDoctor = appt.getDoctor()!=null && appt.getDoctor().getId().equals(cu.getId());
+        boolean isAdmin = cu.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (!isPatient && !isDoctor && !isAdmin) throw new AccessDeniedException("Cannot modify this appointment");
         appt.setStatus(newStatus);
         appointmentRepository.save(appt);
         return patientService.toAppointmentResponse(appt);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly=true)
     public List<AppointmentResponse> getDoctorAppointments(UserDetailsImpl doctor) {
         return appointmentRepository.findByDoctorIdOrderByAppointmentDateTimeAsc(doctor.getId())
                 .stream().map(patientService::toAppointmentResponse).collect(Collectors.toList());

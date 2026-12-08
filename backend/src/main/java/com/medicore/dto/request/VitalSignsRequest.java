@@ -1,44 +1,26 @@
 package com.medicore.dto.request;
-
 import jakarta.validation.constraints.*;
-import lombok.Data;
-
 import java.time.LocalDateTime;
-
-@Data
 public class VitalSignsRequest {
-
-    @NotNull(message = "Patient ID is required")
-    private Long patientId;
-
-    @DecimalMin(value = "30.0", message = "Temperature must be at least 30°C")
-    @DecimalMax(value = "45.0", message = "Temperature must not exceed 45°C")
-    private Double temperature;
-
-    @Min(value = 20, message = "Heart rate must be at least 20 bpm")
-    @Max(value = 300, message = "Heart rate must not exceed 300 bpm")
-    private Integer heartRate;
-
-    @Pattern(regexp = "^\\d{2,3}/\\d{2,3}$", message = "Blood pressure must be in format 120/80")
-    private String bloodPressure;
-
-    @Min(value = 50, message = "SpO2 must be at least 50%")
-    @Max(value = 100, message = "SpO2 cannot exceed 100%")
-    private Integer oxygenSaturation;
-
-    @Min(value = 1,  message = "Respiratory rate must be at least 1")
-    @Max(value = 100, message = "Respiratory rate must not exceed 100")
-    private Integer respiratoryRate;
-
-    @DecimalMin(value = "1.0",   message = "Weight must be at least 1 kg")
-    @DecimalMax(value = "500.0", message = "Weight must not exceed 500 kg")
-    private Double weight;
-
-    @DecimalMin(value = "30.0",   message = "Height must be at least 30 cm")
-    @DecimalMax(value = "300.0",  message = "Height must not exceed 300 cm")
-    private Double height;
-
-    private String notes;
-    private String source;    // PATIENT_REPORTED | STAFF_RECORDED
+    @NotNull private Long patientId;
+    @DecimalMin("30.0") @DecimalMax("45.0") private Double temperature;
+    @Min(20) @Max(300) private Integer heartRate;
+    @Pattern(regexp="^\\d{2,3}/\\d{2,3}$") private String bloodPressure;
+    @Min(50) @Max(100) private Integer oxygenSaturation;
+    @Min(1) @Max(100) private Integer respiratoryRate;
+    @DecimalMin("1.0") @DecimalMax("500.0") private Double weight;
+    @DecimalMin("30.0") @DecimalMax("300.0") private Double height;
+    private String notes, source;
     private LocalDateTime recordedAt;
+    public Long getPatientId(){return patientId;} public void setPatientId(Long v){this.patientId=v;}
+    public Double getTemperature(){return temperature;} public void setTemperature(Double v){this.temperature=v;}
+    public Integer getHeartRate(){return heartRate;} public void setHeartRate(Integer v){this.heartRate=v;}
+    public String getBloodPressure(){return bloodPressure;} public void setBloodPressure(String v){this.bloodPressure=v;}
+    public Integer getOxygenSaturation(){return oxygenSaturation;} public void setOxygenSaturation(Integer v){this.oxygenSaturation=v;}
+    public Integer getRespiratoryRate(){return respiratoryRate;} public void setRespiratoryRate(Integer v){this.respiratoryRate=v;}
+    public Double getWeight(){return weight;} public void setWeight(Double v){this.weight=v;}
+    public Double getHeight(){return height;} public void setHeight(Double v){this.height=v;}
+    public String getNotes(){return notes;} public void setNotes(String v){this.notes=v;}
+    public String getSource(){return source;} public void setSource(String v){this.source=v;}
+    public LocalDateTime getRecordedAt(){return recordedAt;} public void setRecordedAt(LocalDateTime v){this.recordedAt=v;}
 }

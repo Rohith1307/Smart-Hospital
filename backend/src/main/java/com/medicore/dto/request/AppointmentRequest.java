@@ -1,24 +1,13 @@
 package com.medicore.dto.request;
-
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
-import lombok.Data;
-
 import java.time.LocalDateTime;
-
-@Data
 public class AppointmentRequest {
-
     private Long doctorId;
-
-    @NotNull(message = "Appointment date and time are required")
-    @Future(message = "Appointment must be scheduled in the future")
-    private LocalDateTime appointmentDateTime;
-
-    @Size(max = 100)
-    private String specialty;
-
-    @Size(max = 200)
-    private String reason;
+    @NotNull @Future private LocalDateTime appointmentDateTime;
+    private String specialty, reason;
+    public Long getDoctorId(){return doctorId;} public void setDoctorId(Long v){this.doctorId=v;}
+    public LocalDateTime getAppointmentDateTime(){return appointmentDateTime;} public void setAppointmentDateTime(LocalDateTime v){this.appointmentDateTime=v;}
+    public String getSpecialty(){return specialty;} public void setSpecialty(String v){this.specialty=v;}
+    public String getReason(){return reason;} public void setReason(String v){this.reason=v;}
 }
