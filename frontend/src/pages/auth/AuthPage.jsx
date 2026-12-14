@@ -39,7 +39,7 @@ export default function AuthPage({ mode }) {
   }
 
   return <main className="grid min-h-screen lg:grid-cols-2">
-    <div className="flex flex-col bg-white px-5 py-8 sm:px-10 lg:px-16">
+    <div className="flex flex-col bg-[#eef3f4] px-5 py-8 sm:px-10 lg:px-16">
       <div className="flex items-center justify-between"><Link to="/"><img src={LogoFull} alt="MediCore AI home" className="h-12" /></Link><Link to="/" className="inline-flex items-center gap-2 text-sm text-muted hover:text-blue"><ArrowLeft size={16} /> Home</Link></div>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
         <p className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-blue">Welcome to MediCore AI</p>
@@ -56,8 +56,8 @@ export default function AuthPage({ mode }) {
         </form>
         <p className="mt-7 text-center text-sm text-muted">{registerMode ? 'Already have an account?' : 'New to MediCore AI?'} <Link className="font-semibold text-blue hover:underline" to={registerMode ? '/login' : '/register'}>{registerMode ? 'Sign in' : 'Create an account'}</Link></p>
       </div>
-      <p className="text-xs leading-5 text-muted">For demonstration only. Clinical decisions require a qualified professional.</p>
+      <p className="text-xs leading-5 text-muted">Assessment results are reviewed by qualified clinical staff.</p>
     </div>
-    <aside className="hidden bg-navy p-12 text-white lg:flex lg:flex-col lg:justify-between"><div className="text-sm font-bold uppercase tracking-[.2em] text-teal">Smarter care. Healthier tomorrow.</div><div><h2 className="max-w-lg text-5xl font-bold leading-tight">Care feels better when everyone is connected.</h2><p className="mt-5 max-w-md leading-7 text-slate-300">A clearer view of symptoms, appointments, and care team updates in one secure workspace.</p></div><div className="h-1 w-24 rounded-full bg-teal" /></aside>
+    <aside className="hidden bg-[#202c31] p-12 text-white lg:flex lg:flex-col lg:justify-between"><div className="text-sm font-bold uppercase tracking-[.2em] text-teal">Smarter care. Healthier tomorrow.</div><div><h2 className="max-w-lg text-5xl font-bold leading-tight">Care feels better when everyone is connected.</h2><p className="mt-5 max-w-md leading-7 text-slate-300">A clearer view of symptoms, appointments, and care team updates in one secure workspace.</p></div><div className="h-1 w-24 rounded-full bg-teal" /></aside>
   </main>;
 }
