@@ -21,6 +21,7 @@ const links = {
   ],
   nurse: [
     ['Overview', '', LayoutDashboard], ['Patient intake', 'intake', ClipboardList],
+    ['Assigned patients', 'assignments', Users], ['Appointments', 'appointments', CalendarDays],
     ['Vital signs', 'vitals', Activity], ['Patient records', 'records', FileHeart],
     ['Notifications', 'notifications', Bell], ['Settings', 'settings', Settings],
   ],

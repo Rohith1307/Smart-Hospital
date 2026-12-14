@@ -1,27 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button, Card, Field, PanelState } from '../../components/UI';
 import api from '../../services/api';
 
 export default function PatientLookupPage() {
-  const [id, setId] = useState('');
+  const [params] = useSearchParams();
+  const patientId = params.get('patientId');
+  const [id, setId] = useState(patientId || '');
   const [record, setRecord] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  async function submit(event) {
-    event.preventDefault();
+  async function loadRecord(targetId) {
     setError(''); setLoading(true); setRecord(null);
     try {
       const [profile, vitals, assessments, prescriptions] = await Promise.all([
-        api.get(`/api/nurses/patients/${id}`),
-        api.get(`/api/nurses/patients/${id}/vitals`),
-        api.get(`/api/doctors/patients/${id}/triage`),
-        api.get(`/api/doctors/patients/${id}/prescriptions`),
+        api.get(`/api/nurses/patients/${targetId}`),
+        api.get(`/api/nurses/patients/${targetId}/vitals`),
+        api.get(`/api/doctors/patients/${targetId}/triage`),
+        api.get(`/api/doctors/patients/${targetId}/prescriptions`),
       ]);
       setRecord({ profile, vitals, assessments, prescriptions });
     } catch (requestError) { setError(requestError.message); }
     finally { setLoading(false); }
   }
+  useEffect(() => { if (patientId && /^\d+$/.test(patientId)) { setId(patientId); loadRecord(patientId); } }, [patientId]);
+  function submit(event) { event.preventDefault(); loadRecord(id); }
 
   return <div>
     <p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-blue">Patient care</p>

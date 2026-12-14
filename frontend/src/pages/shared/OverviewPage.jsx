@@ -7,7 +7,7 @@ import useApiData from '../../hooks/useApiData';
 const configs = {
   patient: { title: 'Your health, at a glance', stats: [['Upcoming appointments', 'upcomingAppointments', CalendarDays], ['Assessments submitted', 'totalTriageSubmissions', HeartPulse], ['Unread notifications', 'unreadNotifications', Users]], actions: [['Start symptom assessment', 'assessment'], ['View appointments', 'appointments']] },
   doctor: { title: 'Your clinical overview', stats: [['Today’s appointments', 'todayAppointments', CalendarDays], ['Pending assessments', 'pendingAssessments', HeartPulse], ['Critical patients', 'criticalPatients', HeartPulse], ['Unread notifications', 'unreadNotifications', Users]], actions: [['Open patient queue', 'queue'], ['View appointments', 'appointments']] },
-  nurse: { title: 'Your care team overview', stats: [['Pending assessments', 'pendingAssessments', HeartPulse], ['Unread notifications', 'unreadNotifications', Users]], actions: [['Open patient intake', 'intake'], ['Record vital signs', 'vitals']] },
+  nurse: { title: 'Your care team overview', stats: [['Assigned patients', 'assignedPatients', Users], ['Pending assessments', 'pendingAssessments', HeartPulse], ['Unread notifications', 'unreadNotifications', Users]], actions: [['Open patient intake', 'intake'], ['View assigned patients', 'assignments'], ['View appointments', 'appointments'], ['Record vital signs', 'vitals']] },
 };
 
 export default function OverviewPage({ role }) {

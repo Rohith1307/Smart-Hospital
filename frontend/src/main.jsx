@@ -21,6 +21,9 @@ const DoctorAppointmentsPage = lazy(() => import('./pages/doctor/DoctorAppointme
 const ClinicalFormPage = lazy(() => import('./pages/doctor/ClinicalFormPage'));
 const VitalsPage = lazy(() => import('./pages/nurse/VitalsPage'));
 const PatientLookupPage = lazy(() => import('./pages/nurse/PatientLookupPage'));
+const NurseIntakePage = lazy(() => import('./pages/nurse/NurseIntakePage'));
+const NurseAssignmentsPage = lazy(() => import('./pages/nurse/NurseAssignmentsPage'));
+const NurseAppointmentsPage = lazy(() => import('./pages/nurse/NurseAppointmentsPage'));
 import './styles/globals.css';
 
 function App() {
@@ -35,7 +38,7 @@ function App() {
       <Route index element={<OverviewPage role="doctor" />} /><Route path="queue" element={<QueuePage />} /><Route path="patients" element={<PatientsPage />} /><Route path="patients/:id" element={<PatientDetailPage />} /><Route path="appointments" element={<DoctorAppointmentsPage />} /><Route path="consultations" element={<ClinicalFormPage type="consultations" />} /><Route path="prescriptions" element={<ClinicalFormPage type="prescriptions" />} /><Route path="notifications" element={<NotificationsPage />} /><Route path="settings" element={<SettingsPage role="doctor" />} />
     </Route></Route>
     <Route element={<ProtectedRoute role="NURSE" />}><Route path="/nurse" element={<DashboardLayout role="nurse" />}>
-      <Route index element={<OverviewPage role="nurse" />} /><Route path="intake" element={<QueuePage />} /><Route path="vitals" element={<VitalsPage />} /><Route path="records" element={<PatientLookupPage />} /><Route path="notifications" element={<NotificationsPage />} /><Route path="settings" element={<SettingsPage role="nurse" />} />
+      <Route index element={<OverviewPage role="nurse" />} /><Route path="intake" element={<NurseIntakePage />} /><Route path="assignments" element={<NurseAssignmentsPage />} /><Route path="appointments" element={<NurseAppointmentsPage />} /><Route path="vitals" element={<VitalsPage />} /><Route path="records" element={<PatientLookupPage />} /><Route path="notifications" element={<NotificationsPage />} /><Route path="settings" element={<SettingsPage role="nurse" />} />
     </Route></Route>
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes></Suspense></ErrorBoundary></BrowserRouter></AuthProvider>;

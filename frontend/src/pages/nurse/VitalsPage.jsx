@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button, Card, Field } from '../../components/UI';
 import api from '../../services/api';
 
@@ -6,7 +7,8 @@ const empty = { patientId: '', temperature: '', heartRate: '', bloodPressure: ''
 const numeric = new Set(['patientId', 'temperature', 'heartRate', 'oxygenSaturation', 'respiratoryRate', 'weight', 'height']);
 
 export default function VitalsPage() {
-  const [form, setForm] = useState(empty);
+  const [params] = useSearchParams();
+  const [form, setForm] = useState({ ...empty, patientId: params.get('patientId') || '' });
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
   function change(event) { setForm((previous) => ({ ...previous, [event.target.name]: event.target.value })); }
