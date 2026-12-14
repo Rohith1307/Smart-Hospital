@@ -10,13 +10,15 @@ A full-stack healthcare SaaS-style platform connecting patients, doctors, and nu
 
 | Phase | Status | Description |
 |---|---|---|
-| Phase 1 | ✅ In Progress | Backend foundation — Spring Boot, MySQL, JWT auth |
-| Phase 2 | ⏳ Pending | Core backend modules |
-| Phase 3 | ⏳ Pending | Python FastAPI AI microservice |
-| Phase 4 | ⏳ Pending | React frontend |
-| Phase 5 | ⏳ Pending | Full integration |
+| Phase 1 | ✅ Implemented | Backend foundation — Spring Boot, MySQL schema, JWT auth |
+| Phase 2 | ✅ Implemented | Patient, doctor, and nurse backend modules |
+| Phase 3 | ✅ Implemented | Python FastAPI demo triage microservice |
+| Phase 4 | 🚧 In progress | React frontend and role-based portals |
+| Phase 5 | ⏳ Pending | End-to-end integration and verification |
 | Phase 6 | ⏳ Pending | Polish & quality |
 | Phase 7 | ⏳ Pending | Deployment |
+
+Phase 4 currently includes the landing and authentication pages, patient and staff portals, live queue subscription, patient records and prescriptions, and an assessment guide with optional browser voice input. Remaining work includes fuller portal coverage, responsive and accessibility review, and real-service end-to-end checks.
 
 ---
 
@@ -45,7 +47,7 @@ medicore-ai/
 ├── database/
 │   ├── schema.sql     Database schema
 │   └── seed.sql       Synthetic demo data
-└── docs/              Architecture and API docs
+└── README.md           Project overview and setup
 ```
 
 ---
@@ -81,7 +83,7 @@ mvn spring-boot:run
 Backend runs at: http://localhost:8080  
 Swagger UI: http://localhost:8080/swagger-ui.html
 
-### 3. AI Service (Phase 3)
+### 3. AI Service
 
 ```bash
 cd ai-service
@@ -91,7 +93,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-### 4. Frontend (Phase 4)
+### 4. Frontend
 
 ```bash
 cd frontend
