@@ -40,8 +40,8 @@ h1, h2, h3, h4, nav { font-family: 'Samsung Sans', sans-serif; }
 .landing-float-card { max-width: 300px; border: 1px solid #ffffffcc; border-radius: 18px; background: #fffffff0; padding: .7rem 1rem; box-shadow: 0 12px 34px #0a16282e; backdrop-filter: blur(12px); }
 .landing-feature-card { border: 1px solid #e6eef2; border-radius: 26px; background: white; padding: 2rem; transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
 .landing-feature-card:hover { transform: translateY(-5px); border-color: #a8dfe9; box-shadow: 0 18px 40px #0a162810, 0 0 22px #00b5d81c; }
-.landing-care-row { display: flex; align-items: center; gap: 1rem; border: 1px solid #d5e7e8; border-radius: 18px; background: #ffffffd9; padding: 1rem; transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease; }
-.landing-care-row:hover { border-color: #7bd0dc; background: #fff; box-shadow: 0 8px 28px #00b5d81c; }
+.landing-care-row { display: flex; align-items: center; gap: 1rem; border: 1px solid #ffffff24; border-radius: 18px; background: #ffffff0d; padding: 1rem; transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.landing-care-row:hover { border-color: #00b5d878; background: #ffffff17; box-shadow: 0 8px 28px #00b5d81c; }
 .dashboard-nav-link { transition: background-color .25s ease, color .25s ease, box-shadow .25s ease, transform .25s ease; }
 .dashboard-nav-link:hover { transform: translateX(3px); box-shadow: inset 3px 0 #00b5d8, 0 0 20px #00b5d826; }
 @media (prefers-reduced-motion: reduce) {
