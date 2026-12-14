@@ -12,8 +12,8 @@ from app.routers import triage
 app = FastAPI(
     title="MediCore AI — Triage Service",
     description=(
-        "Demo rule-based patient triage microservice. "
-        "NOT clinically validated. For demonstration and development only."
+        "Rule-based patient triage support service. "
+        "Results require qualified clinical review and are not a diagnosis."
     ),
     version="1.0.0",
     docs_url="/docs",

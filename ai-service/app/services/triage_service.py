@@ -1,20 +1,20 @@
 """
 MediCore AI — Triage Assessment Service
 
-IMPORTANT DISCLAIMER:
-This is a DEMONSTRATION rule-based system only.
+IMPORTANT LIMITATIONS:
+This rule-based system has not been clinically validated.
 - It has NOT been clinically validated.
 - It is NOT suitable for real clinical decision-making.
 - Emergency warning rules have NOT been reviewed by qualified clinicians.
 - Do NOT present scores as real medical probabilities.
 - Do NOT use with real patient data without proper authorization.
-- Score type is always labeled DEMO_RULE_BASED to distinguish from validated models.
+- Score type is labeled RULE_BASED_REVIEW_REQUIRED to distinguish it from validated models.
 """
 from typing import List, Tuple, Optional
 from app.models.schemas import TriageRequest, TriageResponse, UrgencyLevel
 
-MODEL_VERSION = "demo-rules-1.0"
-SCORE_TYPE = "DEMO_RULE_BASED"
+MODEL_VERSION = "rules-1.0"
+SCORE_TYPE = "RULE_BASED_REVIEW_REQUIRED"
 
 
 # ── Specialty mapping ──────────────────────────────────────────────────────────
@@ -44,7 +44,7 @@ def map_to_specialty(symptom: str, description: str = "") -> str:
 def evaluate_risk_factors(req: TriageRequest) -> Tuple[List[str], int]:
     """
     Returns (risk_factor_descriptions, cumulative_score_addition).
-    Score additions are illustrative demo values only.
+    Score additions are heuristic values, not medical probabilities.
     """
     factors: List[str] = []
     score_add = 0
@@ -148,7 +148,7 @@ def classify_urgency(score: int) -> Tuple[UrgencyLevel, str]:
 
 def assess_triage(req: TriageRequest) -> TriageResponse:
     """
-    Produce a demo rule-based triage assessment.
+    Produce a rule-based triage assessment for clinician review.
     Base score = severityScore * 7 (max 70), then add risk factor adjustments.
     Total capped at 100.
     """
@@ -160,7 +160,7 @@ def assess_triage(req: TriageRequest) -> TriageResponse:
     specialty = map_to_specialty(req.primarySymptom, req.symptomDescription)
 
     if not risk_factors:
-        risk_factors = ["No specific high-risk vital sign patterns detected in demo assessment"]
+        risk_factors = ["No specific high-risk vital sign patterns detected by the current rules"]
 
     return TriageResponse(
         urgencyLevel=urgency,

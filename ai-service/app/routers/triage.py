@@ -9,10 +9,10 @@ router = APIRouter(prefix="/api/triage", tags=["Triage"])
 @router.post("/assess", response_model=TriageResponse, summary="Submit patient data for triage assessment")
 async def triage_assess(request: TriageRequest) -> TriageResponse:
     """
-    Accepts patient symptom and vital sign data, returns a demo rule-based urgency assessment.
+    Accepts patient symptom and vital sign data, returns a rule-based urgency assessment.
 
-    **DISCLAIMER:** This endpoint produces demonstration output only. It is not clinically validated
-    and must not be used for real patient care decisions.
+    This rule-based output has not been clinically validated. A qualified clinician must review
+    the result before making care decisions.
     """
     return assess_triage(request)
 
@@ -25,20 +25,20 @@ async def health_check() -> HealthResponse:
 @router.get("/model-info", response_model=ModelInfoResponse, summary="Triage model metadata")
 async def model_info() -> ModelInfoResponse:
     return ModelInfoResponse(
-        modelType="DEMO_RULE_BASED",
+        modelType="RULE_BASED",
         modelVersion=MODEL_VERSION,
         scoreType=SCORE_TYPE,
         description=(
-            "A transparent, rule-based demonstration triage system. "
+            "A transparent, rule-based triage support system. "
             "Risk score (0-100) is computed from patient-reported severity and vital sign patterns. "
-            "This system has NOT been clinically validated and is for demonstration purposes only."
+            "This system has not been clinically validated and requires qualified clinical review."
         ),
         limitations=[
             "Not clinically validated",
             "Emergency rules not reviewed by qualified clinicians",
             "Trained on no real patient data",
-            "Score is a demonstration value, not a medical probability",
+            "Score is a heuristic support value, not a medical probability",
             "Should not be used without qualified clinician oversight",
         ],
-        datasetNote="No real patient data used. All logic is rule-based for demonstration.",
+        datasetNote="No real patient data used to develop the rule set. All logic is rule-based.",
     )

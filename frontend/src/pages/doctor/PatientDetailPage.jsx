@@ -29,7 +29,7 @@ function AssessmentCard({ item, reload }) {
       <span className="rounded-full bg-light-blue px-3 py-2 text-xs font-bold text-blue">{item.urgencyLevel}</span>
     </div>
     <p className="mt-3 text-sm">{item.recommendedAction}</p>
-    <p className="mt-2 text-xs text-muted">Demo score {item.riskScore} · {item.status} · Human review required</p>
+    <p className="mt-2 text-xs text-muted">Support score {item.riskScore} · {item.status} · Human review required</p>
     {item.clinicianOverrideNote && <p className="mt-3 rounded-field bg-slate-50 p-3 text-sm"><strong>Clinician note:</strong> {item.clinicianOverrideNote}</p>}
     <form onSubmit={review} className="mt-5 space-y-3 border-t border-slate-100 pt-5">
       <h4 className="font-bold">Record clinical review</h4>

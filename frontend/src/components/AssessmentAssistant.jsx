@@ -68,7 +68,7 @@ export default function AssessmentAssistant({ role }) {
         </div>
         {error && <p role="alert" className="mt-3 text-xs text-red-700">{error}</p>}
         <p className="mt-4 text-xs leading-5 text-muted">Voice input depends on browser support and may use your browser’s speech service. This guide gives no medical advice; every assessment needs a clinician.</p>
-      </> : <><p className="mt-3 text-sm leading-6 text-muted">Open the clinical tools you need. Assessment results remain demo decision support and require your review.</p><div className="mt-4 grid gap-2">{shortcuts[role]?.map(([label, path]) => <Button key={path} variant="secondary" onClick={() => { navigate(path); close(); }}>{label} <ArrowRight size={16} /></Button>)}</div></>}
+      </> : <><p className="mt-3 text-sm leading-6 text-muted">Open the clinical tools you need. Assessment results support your review and clinical judgment.</p><div className="mt-4 grid gap-2">{shortcuts[role]?.map(([label, path]) => <Button key={path} variant="secondary" onClick={() => { navigate(path); close(); }}>{label} <ArrowRight size={16} /></Button>)}</div></>}
     </section>}
     <button onClick={() => open ? close() : setOpen(true)} aria-expanded={open} aria-label={open ? 'Close AI health assistant' : 'Open AI health assistant'} className="ml-auto flex items-center gap-2 rounded-full bg-blue px-5 py-4 font-semibold text-white shadow-xl transition hover:bg-navy"><Sparkles size={19} /><span>Care guide</span></button>
   </div>;

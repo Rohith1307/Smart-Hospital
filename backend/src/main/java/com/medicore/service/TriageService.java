@@ -111,7 +111,7 @@ public class TriageService {
 
         a.setUrgencyLevel(level);
         a.setRiskScore(score);
-        a.setScoreType("DEMO_RULE_BASED");
+        a.setScoreType("RULE_BASED_REVIEW_REQUIRED");
         a.setRecommendedSpecialty(mapSymptomToSpecialty(a.getPrimarySymptom()));
         a.setRecommendedAction(action);
         a.setRequiresHumanReview(true);

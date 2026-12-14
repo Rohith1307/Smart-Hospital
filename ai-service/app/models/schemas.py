@@ -57,8 +57,8 @@ class TriageResponse(BaseModel):
     requiresHumanReview: bool = True
     modelVersion: str
     disclaimer: str = (
-        "This assessment is a demonstration decision-support tool produced by rule-based logic. "
-        "It has NOT been clinically validated and must NOT be used for real clinical decisions. "
+        "This rule-based assessment has not been clinically validated and is not a diagnosis. "
+        "A qualified clinician must review the result before making care decisions. "
         "If you believe you are experiencing a medical emergency, contact emergency services immediately."
     )
 

@@ -51,10 +51,10 @@ def test_score_bounded_0_to_100():
     assert 0 <= result.riskScore <= 100
 
 
-def test_score_type_is_demo():
+def test_score_type_requires_review():
     req = make_request()
     result = assess_triage(req)
-    assert result.scoreType == "DEMO_RULE_BASED"
+    assert result.scoreType == "RULE_BASED_REVIEW_REQUIRED"
 
 
 def test_disclaimer_always_present():
