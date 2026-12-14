@@ -5,6 +5,7 @@ import com.medicore.dto.request.PrescriptionRequest;
 import com.medicore.dto.request.QueueStatusUpdateRequest;
 import com.medicore.dto.response.*;
 import com.medicore.entity.*;
+import com.medicore.exception.BadRequestException;
 import com.medicore.exception.ResourceNotFoundException;
 import com.medicore.repository.*;
 import com.medicore.security.UserDetailsImpl;
@@ -155,17 +156,25 @@ public class DoctorService {
     @Transactional
     public TriageResponse overrideTriageAssessment(Long triageId, String note,
                                                    TriageAssessment.UrgencyLevel newLevel, UserDetailsImpl doctor) {
+        if (note==null || note.isBlank()) throw new BadRequestException("Clinical rationale is required");
         TriageAssessment t = triageRepository.findById(triageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Triage","id",triageId));
         t.setStatus(TriageAssessment.AssessmentStatus.OVERRIDDEN);
         t.setClinicianOverrideNote(note);
         t.setReviewedBy(userRepository.getReferenceById(doctor.getId()));
         t.setReviewedAt(LocalDateTime.now());
-        if (newLevel!=null) t.setUrgencyLevel(newLevel);
+        if (newLevel!=null) {
+            t.setUrgencyLevel(newLevel);
+            queueRepository.findByTriageAssessmentId(triageId).ifPresent(entry -> {
+                entry.setUrgencyLevel(newLevel);
+                queueRepository.save(entry);
+            });
+        }
         triageRepository.save(t);
         auditLogRepository.save(AuditLog.builder().user(userRepository.getReferenceById(doctor.getId()))
                 .action("TRIAGE_OVERRIDE").resourceType("TriageAssessment").resourceId(triageId)
                 .details("Override: "+note+(newLevel!=null?" | New urgency: "+newLevel:"")).build());
+        if (newLevel!=null) wsService.broadcastQueueUpdate(getActiveQueue());
         return patientService.toTriageResponse(t);
     }
 
