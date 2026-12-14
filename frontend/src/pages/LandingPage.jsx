@@ -1,53 +1,39 @@
-import { ArrowRight, CalendarDays, HeartPulse, ShieldCheck, Stethoscope } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CalendarDays, Check, ClipboardCheck, HeartPulse, ShieldCheck, Sparkles, Stethoscope } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { HeroBanner, LogoFull } from '../assets';
-import { Card } from '../components/UI';
+import { LogoFull } from '../assets';
+import CareTeamImage from '../assets/images/hero/care-team-v2.png';
 
-const features = [
-  { icon: HeartPulse, title: 'Symptom assessment', text: 'Share symptoms and vital signs to help your care team prioritize review.' },
-  { icon: Stethoscope, title: 'Connected care teams', text: 'Doctors and nurses see a shared, current patient queue.' },
-  { icon: CalendarDays, title: 'Care in one place', text: 'Manage appointments and stay informed about your care journey.' },
+const steps = [
+  { number: '01', icon: HeartPulse, title: 'Tell us what is happening', text: 'Share symptoms and any vital signs you have in a guided assessment.' },
+  { number: '02', icon: ClipboardCheck, title: 'Get a clear next step', text: 'The demo triage service organizes your information for timely review.' },
+  { number: '03', icon: Stethoscope, title: 'Stay connected to care', text: 'Your care team reviews the assessment and follows up through one shared workspace.' },
 ];
 
 export default function LandingPage() {
   const reduced = useReducedMotion();
-  return <div className="min-h-screen bg-white">
+  const reveal = (delay = 0) => ({ initial: reduced ? false : { opacity: 0, y: 22 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: .18 }, transition: { duration: .55, delay } });
+  return <div className="landing-page min-h-screen bg-white text-navy">
     <a href="#landing-content" className="sr-only fixed left-4 top-4 z-50 rounded-full bg-white px-5 py-3 font-semibold text-navy shadow-lg focus:not-sr-only">Skip to content</a>
-    <header className="mx-auto flex max-w-content items-center justify-between gap-4 px-5 py-6 md:px-8">
-      <Link to="/" aria-label="MediCore AI home"><img src={LogoFull} alt="MediCore AI" className="h-12 w-auto" /></Link>
-      <nav className="flex items-center gap-3" aria-label="Main navigation">
-        <Link className="hidden text-sm font-semibold text-muted hover:text-blue sm:inline" to="/login">Sign in</Link>
-        <Link className="rounded-full bg-navy px-5 py-3 text-sm font-semibold text-white hover:bg-blue" to="/register">Get started</Link>
-      </nav>
-    </header>
+    <header className="landing-header sticky top-0 z-40 border-b border-slate-100/80 bg-white/90 backdrop-blur-xl"><div className="mx-auto flex h-20 max-w-[1320px] items-center justify-between gap-5 px-5 md:px-10">
+      <Link to="/" aria-label="MediCore AI home" className="shrink-0"><img src={LogoFull} alt="MediCore AI" className="h-11 w-auto" /></Link>
+      <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation"><a className="landing-nav-link" href="#how-it-works">How it works</a><a className="landing-nav-link" href="#for-patients">For patients</a><a className="landing-nav-link" href="#care-teams">Care teams</a></nav>
+      <div className="flex items-center gap-3"><Link className="landing-nav-link hidden sm:inline-flex" to="/login">Sign in</Link><Link className="landing-button landing-button-dark px-5 py-3 text-sm" to="/register">Get started <ArrowUpRight size={16} /></Link></div>
+    </div><nav className="mx-auto flex max-w-[1320px] gap-6 overflow-x-auto border-t border-slate-100 px-5 pb-2 text-sm md:hidden" aria-label="Page sections"><a className="landing-nav-link whitespace-nowrap" href="#how-it-works">How it works</a><a className="landing-nav-link whitespace-nowrap" href="#for-patients">For patients</a><a className="landing-nav-link whitespace-nowrap" href="#care-teams">Care teams</a></nav></header>
+
     <main id="landing-content" tabIndex="-1">
-      <section className="mx-auto max-w-[1440px] px-4 pt-5 md:px-8">
-        <motion.div initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .2 }} className="overflow-hidden rounded-card bg-light-blue">
-          <img src={HeroBanner} alt="MediCore AI healthcare banner with a clinician and care team" className="block w-full" />
-        </motion.div>
-        <div className="mx-auto flex max-w-content flex-col items-start justify-between gap-5 py-9 md:flex-row md:items-center">
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-blue">Smarter care. Healthier tomorrow.</p>
-            <h1 className="max-w-2xl text-3xl font-bold leading-tight md:text-4xl">One connected place for patients and care teams.</h1>
-          </div>
-          <Link to="/register" className="inline-flex items-center gap-2 rounded-full bg-blue px-7 py-4 font-semibold text-white hover:bg-blue/90">Create patient account <ArrowRight size={18} /></Link>
-        </div>
-      </section>
-      <section className="mx-auto max-w-content px-5 py-12 md:px-8" aria-labelledby="features-title">
-        <div className="mb-8 flex items-center gap-3"><ShieldCheck className="text-teal" /><h2 id="features-title" className="text-2xl font-bold">Care with a human at the center</h2></div>
-        <div className="grid gap-5 md:grid-cols-3">{features.map(({ icon: Icon, title, text }) => <Card key={title} className="bg-canvas">
-          <div className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-light-blue text-blue"><Icon size={24} /></div>
-          <h3 className="mb-2 text-xl font-bold">{title}</h3><p className="text-sm leading-7 text-muted">{text}</p>
-        </Card>)}</div>
-      </section>
-      <section className="bg-navy px-5 py-14 text-white md:px-8">
-        <div className="mx-auto max-w-content"><p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-teal">How it works</p><h2 className="mb-7 text-2xl font-bold">From intake to informed review</h2>
-          <div className="grid gap-6 md:grid-cols-3">{['Tell us what you are experiencing', 'Receive a demo urgency assessment', 'A clinician reviews and decides next steps'].map((step, index) => <div key={step} className="border-t border-white/20 pt-5"><span className="mb-3 block text-3xl font-bold text-teal">0{index + 1}</span><p>{step}</p></div>)}</div>
-          <p className="mt-9 max-w-3xl text-sm leading-6 text-slate-300">MediCore AI triage is a demonstration decision support tool. It does not diagnose or replace clinical judgment. If you believe you are experiencing a medical emergency, contact emergency services immediately.</p>
-        </div>
-      </section>
+      <section className="relative overflow-hidden px-5 pb-10 pt-16 md:px-10 md:pt-24" aria-labelledby="hero-title"><div className="landing-orb pointer-events-none absolute -right-24 top-4 h-72 w-72 rounded-full bg-teal/10 blur-3xl" /><div className="mx-auto max-w-[1320px]">
+        <motion.div {...reveal()} className="grid items-end gap-8 lg:grid-cols-[1.3fr_.7fr] lg:gap-14"><div><p className="mb-6 inline-flex items-center gap-2 rounded-full border border-teal/30 bg-teal/5 px-4 py-2 text-xs font-bold uppercase tracking-[.16em] text-blue"><Sparkles size={14} /> Smarter care, together</p><h1 id="hero-title" className="landing-display max-w-[850px] font-display text-[clamp(3.2rem,7vw,6.7rem)] leading-[.99] tracking-[-.055em]">Care that feels <span className="landing-gradient-text">more connected.</span></h1></div><div className="pb-2"><p className="max-w-md text-lg leading-8 text-muted">From the first symptom to the next conversation, MediCore AI helps patients and care teams move forward with clarity.</p><div className="mt-7 flex flex-wrap gap-3"><Link className="landing-button landing-button-dark" to="/register">Start your care journey <ArrowRight size={18} /></Link><a className="landing-button landing-button-light" href="#how-it-works">Explore how it works</a></div></div></motion.div>
+        <motion.div {...reveal(.08)} className="relative mt-12 overflow-hidden rounded-[32px] bg-[#d8eaf0] md:mt-16"><img src={CareTeamImage} width="1752" height="897" alt="Doctor and nurse speaking with a patient in a modern care setting" className="h-[340px] w-full object-cover object-[62%_center] sm:h-[470px] lg:h-[590px]" fetchPriority="high" /><div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/40 via-transparent to-transparent" /><div className="absolute bottom-5 left-5 right-5 flex flex-wrap gap-3 md:bottom-8 md:left-8"><div className="landing-float-card flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full bg-teal/15 text-blue"><ShieldCheck size={20} /></span><span><strong className="block text-sm">Human review at every step</strong><span className="text-xs text-muted">Decision support for your care team</span></span></div><div className="landing-float-card hidden items-center gap-3 sm:flex"><span className="grid h-10 w-10 place-items-center rounded-full bg-light-blue text-blue"><CalendarDays size={20} /></span><span><strong className="block text-sm">One care workspace</strong><span className="text-xs text-muted">Appointments, records, and updates</span></span></div></div></motion.div>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-muted"><span>Built for patients, nurses, and doctors</span><span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-teal" /> Care stays in human hands</span></div>
+      </div></section>
+
+      <section id="how-it-works" className="scroll-mt-36 bg-[#f6f9fb] px-5 py-24 md:scroll-mt-24 md:px-10" aria-labelledby="steps-title"><div className="mx-auto max-w-[1320px]"><motion.div {...reveal()} className="max-w-3xl"><p className="landing-eyebrow">A simpler path to care</p><h2 id="steps-title" className="landing-section-title mt-4">Feel heard from the first step.</h2><p className="mt-5 max-w-2xl text-lg leading-8 text-muted">A thoughtful flow makes it easier to share what matters and easier for a clinician to see the full picture.</p></motion.div><div className="mt-12 grid gap-5 md:grid-cols-3">{steps.map(({ number, icon: Icon, title, text }, index) => <motion.article key={number} {...reveal(index * .08)} className="landing-feature-card group"><div className="flex items-start justify-between"><span className="grid h-14 w-14 place-items-center rounded-2xl bg-light-blue text-blue transition duration-300 group-hover:bg-blue group-hover:text-white"><Icon size={25} /></span><span className="font-display text-4xl text-slate-200">{number}</span></div><h3 className="mt-11 text-2xl font-bold tracking-tight">{title}</h3><p className="mt-4 leading-7 text-muted">{text}</p></motion.article>)}</div></div></section>
+
+      <section id="for-patients" className="scroll-mt-36 px-5 py-24 md:scroll-mt-24 md:px-10" aria-labelledby="patients-title"><div className="mx-auto grid max-w-[1320px] items-center gap-12 lg:grid-cols-2 lg:gap-20"><motion.div {...reveal()}><p className="landing-eyebrow">For patients</p><h2 id="patients-title" className="landing-section-title mt-4">Your story, together in one place.</h2><p className="mt-6 max-w-xl text-lg leading-8 text-muted">Share symptoms at your pace, keep track of appointments, and revisit the records your care team makes available to you.</p><div className="mt-8 space-y-4">{['Guided symptom assessment', 'Appointments and care updates', 'A clearer view of your records'].map((item) => <div key={item} className="flex items-center gap-3 text-sm font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-teal/15 text-blue"><Check size={15} /></span>{item}</div>)}</div><Link className="landing-button landing-button-dark mt-9" to="/register">Create a patient account <ArrowRight size={18} /></Link></motion.div><motion.div {...reveal(.08)} className="landing-preview-panel relative overflow-hidden rounded-[32px] bg-[#e9f5f8] p-7 sm:p-10"><div className="relative z-10 rounded-[24px] bg-white p-6 shadow-[0_22px_60px_rgba(10,22,40,.08)] sm:p-8"><div className="flex items-center justify-between gap-3"><span className="text-xs font-bold uppercase tracking-[.18em] text-blue">Your care overview</span><HeartPulse className="text-teal" size={22} /></div><h3 className="mt-8 text-2xl font-bold">Everything in reach.</h3><p className="mt-2 text-sm leading-6 text-muted">A calm, organized view of the next steps in your care.</p><div className="mt-8 grid gap-3 sm:grid-cols-2"><div className="rounded-2xl bg-[#f6f9fb] p-5"><CalendarDays className="text-blue" size={23} /><p className="mt-5 font-semibold">Appointments</p><p className="mt-1 text-sm text-muted">Plan what comes next</p></div><div className="rounded-2xl bg-[#f6f9fb] p-5"><ClipboardCheck className="text-blue" size={23} /><p className="mt-5 font-semibold">Assessments</p><p className="mt-1 text-sm text-muted">See your submissions</p></div></div></div><div className="landing-orb pointer-events-none absolute -bottom-16 -right-16 h-52 w-52 rounded-full bg-teal/20 blur-2xl" /></motion.div></div></section>
+
+      <section id="care-teams" className="scroll-mt-36 px-5 pb-24 md:scroll-mt-24 md:px-10"><motion.div {...reveal()} className="mx-auto grid max-w-[1320px] gap-10 overflow-hidden rounded-[32px] bg-navy px-8 py-12 text-white md:px-14 md:py-16 lg:grid-cols-[1fr_.75fr]"><div><p className="landing-eyebrow !text-teal">For care teams</p><h2 className="landing-section-title mt-4">The right context, at the right moment.</h2><p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">A shared queue, recorded vital signs, and patient history help nurses and doctors coordinate their work. AI organizes information; clinicians make the decisions.</p><Link className="landing-button landing-button-outline mt-8" to="/login">Open your workspace <ArrowRight size={18} /></Link></div><div className="grid content-center gap-3">{[[ClipboardCheck, 'Prioritized review', 'A shared picture of active intake'], [HeartPulse, 'Connected patient context', 'Vitals, assessments, and records'], [ShieldCheck, 'Human-led decisions', 'Every assessment needs clinical review']].map(([Icon, title, detail]) => <div key={title} className="landing-dark-row"><span className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-teal"><Icon size={22} /></span><span><strong className="block">{title}</strong><small className="text-slate-400">{detail}</small></span></div>)}</div></motion.div></section>
     </main>
-    <footer className="px-5 py-8 text-center text-sm text-muted">© {new Date().getFullYear()} MediCore AI · For demonstration purposes</footer>
+    <footer className="border-t border-slate-100 px-5 py-8 md:px-10"><div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-5"><img src={LogoFull} alt="MediCore AI" className="h-10 w-auto" /><p className="max-w-xl text-xs leading-5 text-muted">MediCore AI is demonstration decision support, not a diagnosis or replacement for a qualified clinician. If you believe you are experiencing an emergency, contact emergency services immediately.</p><span className="text-xs text-muted">© {new Date().getFullYear()} MediCore AI</span></div></footer>
   </div>;
 }

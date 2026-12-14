@@ -47,7 +47,7 @@ function DashboardShell({ role }) {
       </div>
       <div className={`px-5 pt-8 text-xs font-bold uppercase tracking-[.2em] text-slate-400 ${collapsed ? 'sr-only' : ''}`}>{role} workspace</div>
       <nav className="mt-4 flex-1 space-y-1 px-3" aria-label={`${role} navigation`}>
-        {links[role].map(([label, path, Icon]) => <NavLink key={label} to={path || '.'} end={!path} title={collapsed ? label : undefined} onClick={() => setOpen(false)} className={({ isActive }) => `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm transition ${isActive ? 'bg-teal text-navy font-bold' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}><Icon size={20} className="shrink-0" /><span className={collapsed ? 'sr-only' : ''}>{label}</span></NavLink>)}
+        {links[role].map(([label, path, Icon]) => <NavLink key={label} to={path || '.'} end={!path} title={collapsed ? label : undefined} onClick={() => setOpen(false)} className={({ isActive }) => `dashboard-nav-link flex items-center gap-3 rounded-2xl px-4 py-3 text-sm ${isActive ? 'bg-teal text-navy font-bold shadow-[0_0_18px_#00b5d833]' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}><Icon size={20} className="shrink-0" /><span className={collapsed ? 'sr-only' : ''}>{label}</span></NavLink>)}
       </nav>
       <div className="border-t border-white/10 p-3">
         <button onClick={signOut} className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm text-slate-300 hover:bg-white/10 hover:text-white"><LogOut size={20} /><span className={collapsed ? 'sr-only' : ''}>Sign out</span></button>

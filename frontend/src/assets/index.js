@@ -14,7 +14,7 @@ export { default as LogoFull } from './images/brand/medicore-logo.svg';
 export { default as LogoIcon } from './images/brand/medicore-icon.svg';
 
 // ── Hero ───────────────────────────────────────────────────────────────────
-export { default as HeroBanner } from './images/hero/hero-banner.png';
+// The original owner-provided banner remains in the asset directory as a reference.
 
 // ── Staff portraits (extracted/cropped from hero banner in Phase 4) ────────
 // export { default as DoctorMale }    from './images/staff/staff-doctor-male.png';
