@@ -5,6 +5,7 @@ import com.medicore.dto.response.*;
 import com.medicore.entity.*;
 import com.medicore.exception.ResourceNotFoundException;
 import com.medicore.repository.*;
+import com.medicore.websocket.QueueWebSocketService;
 import com.medicore.security.UserDetailsImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,11 +20,12 @@ public class NurseService {
     private final NotificationRepository notificationRepository;
     private final TriageAssessmentRepository triageRepository;
     private final AuditLogRepository auditLogRepository;
+    private final QueueWebSocketService wsService;
 
     public NurseService(UserRepository u, VitalSignsRepository vs, NotificationRepository n,
-                        TriageAssessmentRepository t, AuditLogRepository a) {
+                        TriageAssessmentRepository t, AuditLogRepository a, QueueWebSocketService ws) {
         this.userRepository=u; this.vitalSignsRepository=vs; this.notificationRepository=n;
-        this.triageRepository=t; this.auditLogRepository=a;
+        this.triageRepository=t; this.auditLogRepository=a; this.wsService=ws;
     }
 
     @Transactional
@@ -74,6 +76,7 @@ public class NurseService {
             notificationRepository.save(Notification.builder().user(recordedBy)
                     .title("⚠ Abnormal Vitals — "+patient.getFullName())
                     .message(alert.toString()).type(Notification.NotificationType.VITALS_ALERT).build());
+            wsService.sendUserNotification(recordedBy.getEmail());
             auditLogRepository.save(AuditLog.builder().user(recordedBy)
                     .action("ABNORMAL_VITALS_ALERT").resourceType("VitalSigns").resourceId(vs.getId())
                     .details("Patient: "+patient.getFullName()+" | "+alert).build());

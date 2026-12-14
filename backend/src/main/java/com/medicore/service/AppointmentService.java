@@ -5,6 +5,7 @@ import com.medicore.dto.response.AppointmentResponse;
 import com.medicore.entity.*;
 import com.medicore.exception.ResourceNotFoundException;
 import com.medicore.repository.*;
+import com.medicore.websocket.QueueWebSocketService;
 import com.medicore.security.UserDetailsImpl;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -18,9 +19,12 @@ public class AppointmentService {
     private final UserRepository userRepository;
     private final NotificationRepository notificationRepository;
     private final PatientService patientService;
+    private final QueueWebSocketService wsService;
 
-    public AppointmentService(AppointmentRepository a, UserRepository u, NotificationRepository n, PatientService p) {
-        this.appointmentRepository=a; this.userRepository=u; this.notificationRepository=n; this.patientService=p;
+    public AppointmentService(AppointmentRepository a, UserRepository u, NotificationRepository n,
+                              PatientService p, QueueWebSocketService ws) {
+        this.appointmentRepository=a; this.userRepository=u; this.notificationRepository=n;
+        this.patientService=p; this.wsService=ws;
     }
 
     @Transactional
@@ -43,6 +47,7 @@ public class AppointmentService {
                         +(docFinal!=null?" with "+docFinal.getFullName():"")+" is confirmed.")
                 .type(Notification.NotificationType.APPOINTMENT_REMINDER).build();
         notificationRepository.save(notif);
+        wsService.sendUserNotification(patientUser.getEmail());
         return patientService.toAppointmentResponse(appt);
     }
 

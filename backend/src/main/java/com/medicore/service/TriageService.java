@@ -70,6 +70,7 @@ public class TriageService {
                 .title("Triage Assessment Complete")
                 .message("Your triage has been assessed. Urgency: " + assessment.getUrgencyLevel() + ". A clinician will review shortly.")
                 .type(Notification.NotificationType.TRIAGE_RESULT).build());
+        wsService.sendUserNotification(patient.getEmail());
 
         auditLogRepository.save(AuditLog.builder().user(patient).action("TRIAGE_SUBMITTED")
                 .resourceType("TriageAssessment").resourceId(assessment.getId())

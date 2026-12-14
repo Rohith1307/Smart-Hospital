@@ -4,6 +4,8 @@ import com.medicore.dto.response.QueueResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -24,11 +26,20 @@ public class QueueWebSocketService {
         }
     }
 
-    public void sendUserNotification(Long userId, Object payload) {
-        try {
-            messagingTemplate.convertAndSendToUser(userId.toString(), "/queue/notifications", payload);
-        } catch (Exception e) {
-            log.warn("User notification push failed for userId {}: {}", userId, e.getMessage());
+    public void sendUserNotification(String email) {
+        Runnable send = () -> {
+            try {
+                messagingTemplate.convertAndSendToUser(email, "/queue/notifications", "refresh");
+            } catch (Exception e) {
+                log.warn("User notification push failed: {}", e.getMessage());
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() { send.run(); }
+            });
+        } else {
+            send.run();
         }
     }
 }
