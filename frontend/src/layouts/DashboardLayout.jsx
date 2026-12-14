@@ -30,6 +30,8 @@ export default function DashboardLayout({ role }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [query, setQuery] = useState('');
+  const matches = query.trim() ? links[role].filter(([label]) => label.toLowerCase().includes(query.trim().toLowerCase())) : [];
   function signOut() { logout(); navigate('/', { replace: true }); }
   return <div className="min-h-screen bg-canvas lg:flex">
     {open && <button aria-label="Close navigation" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-navy/60 lg:hidden" />}
@@ -50,7 +52,7 @@ export default function DashboardLayout({ role }) {
     <div className="min-w-0 flex-1">
       <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-4 border-b border-slate-100 bg-white px-5 md:px-8">
         <div className="flex items-center gap-3"><button className="rounded-xl p-2 hover:bg-slate-100 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={22} /></button><span className="font-display text-lg font-bold capitalize text-navy">{role} portal</span></div>
-        <div className="flex items-center gap-3"><span className="hidden items-center gap-2 rounded-full bg-canvas px-4 py-2 text-sm text-muted md:flex"><Search size={16} /> Your care workspace</span><NavLink to="notifications" aria-label="Notifications" className="rounded-full p-2 text-muted hover:bg-canvas"><Bell size={20} /></NavLink><div className="grid h-10 w-10 place-items-center rounded-full bg-light-blue font-bold text-blue" title={user?.fullName}>{user?.fullName?.slice(0, 1) || '?'}</div></div>
+        <div className="flex items-center gap-3"><div className="relative hidden md:block"><label className="flex items-center gap-2 rounded-full bg-canvas px-4 py-2 text-sm text-muted"><Search size={16} /><span className="sr-only">Find a page</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Escape') setQuery(''); if (event.key === 'Enter' && matches.length) { navigate(`/${role}/${matches[0][1]}`); setQuery(''); } }} placeholder="Find a page" className="w-36 bg-transparent outline-none placeholder:text-muted" /></label>{query && <div className="absolute right-0 top-full z-30 mt-2 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg">{matches.length ? matches.map(([label, path]) => <NavLink key={label} to={path || '.'} onClick={() => setQuery('')} className="block rounded-xl px-3 py-2 text-sm text-navy hover:bg-light-blue">{label}</NavLink>) : <p className="px-3 py-2 text-sm text-muted">No matching page</p>}</div>}</div><NavLink to="notifications" aria-label="Notifications" className="rounded-full p-2 text-muted hover:bg-canvas"><Bell size={20} /></NavLink><div className="grid h-10 w-10 place-items-center rounded-full bg-light-blue font-bold text-blue" title={user?.fullName}>{user?.fullName?.slice(0, 1) || '?'}</div></div>
       </header>
       <main className="mx-auto max-w-content px-5 py-8 md:px-8"><Outlet /></main>
       <AssessmentAssistant role={role} />
