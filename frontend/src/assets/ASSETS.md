@@ -21,7 +21,7 @@
 # Color theme: White, blue, teal — matches MediCore AI brand perfectly
 
 ## 2. LOGO WITH TEXT
-# File:    src/assets/images/brand/medicore-logo.png
+# File:    src/assets/images/brand/medicore-logo.svg
 # Source:  Provided by project owner
 # Content: Medical cross icon (teal/blue gradient rounded square) + 
 #          "MediCore AI" wordmark (dark navy "MediCore" + blue "AI")
@@ -34,8 +34,8 @@
 # Style: Clean, modern healthcare SaaS branding
 
 ## 3. APP ICON / FAVICON
-# File:    src/assets/images/brand/medicore-icon.png
-#          public/favicon.png  (copy for browser tab)
+# File:    src/assets/images/brand/medicore-icon.svg
+#          public/favicon.svg  (copy for browser tab)
 # Source:  Provided by project owner
 # Content: Rounded square with blue-to-teal gradient, white medical cross
 #          with circular center element (modern medical + tech motif)
@@ -66,14 +66,14 @@
 # Component                    Asset Used
 # ──────────────────────────── ──────────────────────────────────────────────
 # <LandingPage> hero           hero-banner.png
-# <Navbar> logo                medicore-logo.png
-# <Sidebar> logo               medicore-logo.png
-# <Sidebar> collapsed icon     medicore-icon.png
-# <LoginPage> header           medicore-logo.png
+# <Navbar> logo                medicore-logo.svg
+# <Sidebar> logo               medicore-logo.svg
+# <Sidebar> collapsed icon     medicore-icon.svg
+# <LoginPage> header           medicore-logo.svg
 # <DoctorCard> avatar          staff-doctor-*.png (extracted)
-# Browser tab favicon          medicore-icon.png → public/favicon.png
-# PWA manifest icon            medicore-icon.png
-# Loading screen               medicore-icon.png (animated pulse)
+# Browser tab favicon          medicore-icon.svg → public/favicon.svg
+# PWA manifest icon            medicore-icon.svg
+# Loading screen               medicore-icon.svg (animated pulse)
 
 ## FONTS (from project brief — loaded via CDN in index.html)
 # Primary:  Samsung Sans  → https://fonts.cdnfonts.com/css/samsung-sans-4

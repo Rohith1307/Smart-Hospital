@@ -5,13 +5,13 @@
  *
  * PROVIDED BY PROJECT OWNER:
  *   hero-banner.png   — Landing page hero composite image
- *   medicore-logo.png — Full logo with wordmark
- *   medicore-icon.png — App icon / favicon
+ *   medicore-logo.svg — Full logo with wordmark
+ *   medicore-icon.svg — App icon / favicon
  */
 
 // ── Brand ──────────────────────────────────────────────────────────────────
-export { default as LogoFull } from './images/brand/medicore-logo.png';
-export { default as LogoIcon } from './images/brand/medicore-icon.png';
+export { default as LogoFull } from './images/brand/medicore-logo.svg';
+export { default as LogoIcon } from './images/brand/medicore-icon.svg';
 
 // ── Hero ───────────────────────────────────────────────────────────────────
 export { default as HeroBanner } from './images/hero/hero-banner.png';

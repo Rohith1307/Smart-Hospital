@@ -1,0 +1,43 @@
+import React, { lazy, Suspense } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './routes/ProtectedRoute';
+import DashboardLayout from './layouts/DashboardLayout';
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const AuthPage = lazy(() => import('./pages/auth/AuthPage'));
+const OverviewPage = lazy(() => import('./pages/shared/OverviewPage'));
+const NotificationsPage = lazy(() => import('./pages/shared/NotificationsPage'));
+const SettingsPage = lazy(() => import('./pages/shared/SettingsPage'));
+const AssessmentPage = lazy(() => import('./pages/patient/AssessmentPage'));
+const AppointmentsPage = lazy(() => import('./pages/patient/AppointmentsPage'));
+const RecordsPage = lazy(() => import('./pages/patient/RecordsPage'));
+const PrescriptionsPage = lazy(() => import('./pages/patient/PrescriptionsPage'));
+const QueuePage = lazy(() => import('./pages/doctor/QueuePage'));
+const PatientsPage = lazy(() => import('./pages/doctor/PatientsPage'));
+const PatientDetailPage = lazy(() => import('./pages/doctor/PatientDetailPage'));
+const DoctorAppointmentsPage = lazy(() => import('./pages/doctor/DoctorAppointmentsPage'));
+const ClinicalFormPage = lazy(() => import('./pages/doctor/ClinicalFormPage'));
+const VitalsPage = lazy(() => import('./pages/nurse/VitalsPage'));
+const PatientLookupPage = lazy(() => import('./pages/nurse/PatientLookupPage'));
+import './styles/globals.css';
+
+function App() {
+  return <AuthProvider><BrowserRouter><Suspense fallback={<div role="status" className="grid min-h-screen place-items-center text-muted">Loading…</div>}><Routes>
+    <Route path="/" element={<LandingPage />} />
+    <Route path="/login" element={<AuthPage mode="login" />} />
+    <Route path="/register" element={<AuthPage mode="register" />} />
+    <Route element={<ProtectedRoute role="PATIENT" />}><Route path="/patient" element={<DashboardLayout role="patient" />}>
+      <Route index element={<OverviewPage role="patient" />} /><Route path="assessment" element={<AssessmentPage />} /><Route path="appointments" element={<AppointmentsPage />} /><Route path="records" element={<RecordsPage />} /><Route path="prescriptions" element={<PrescriptionsPage />} /><Route path="notifications" element={<NotificationsPage role="patient" />} /><Route path="settings" element={<SettingsPage role="patient" />} />
+    </Route></Route>
+    <Route element={<ProtectedRoute role="DOCTOR" />}><Route path="/doctor" element={<DashboardLayout role="doctor" />}>
+      <Route index element={<OverviewPage role="doctor" />} /><Route path="queue" element={<QueuePage />} /><Route path="patients" element={<PatientsPage />} /><Route path="patients/:id" element={<PatientDetailPage />} /><Route path="appointments" element={<DoctorAppointmentsPage />} /><Route path="consultations" element={<ClinicalFormPage type="consultations" />} /><Route path="prescriptions" element={<ClinicalFormPage type="prescriptions" />} /><Route path="notifications" element={<NotificationsPage role="doctor" />} /><Route path="settings" element={<SettingsPage role="doctor" />} />
+    </Route></Route>
+    <Route element={<ProtectedRoute role="NURSE" />}><Route path="/nurse" element={<DashboardLayout role="nurse" />}>
+      <Route index element={<OverviewPage role="nurse" />} /><Route path="intake" element={<QueuePage />} /><Route path="vitals" element={<VitalsPage />} /><Route path="records" element={<PatientLookupPage />} /><Route path="notifications" element={<NotificationsPage role="nurse" />} /><Route path="settings" element={<SettingsPage role="nurse" />} />
+    </Route></Route>
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes></Suspense></BrowserRouter></AuthProvider>;
+}
+
+createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);

@@ -1,0 +1,57 @@
+import { useState } from 'react';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Activity, Bell, CalendarDays, ClipboardList, FileHeart, HeartPulse, LayoutDashboard, LogOut, Menu, Search, Settings, Stethoscope, Users, X } from 'lucide-react';
+import { LogoFull, LogoIcon } from '../assets';
+import { useAuth } from '../context/AuthContext';
+
+const links = {
+  patient: [
+    ['Overview', '', LayoutDashboard], ['Symptom assessment', 'assessment', HeartPulse],
+    ['Appointments', 'appointments', CalendarDays], ['Medical records', 'records', FileHeart],
+    ['Prescriptions', 'prescriptions', Stethoscope],
+    ['Notifications', 'notifications', Bell], ['Settings', 'settings', Settings],
+  ],
+  doctor: [
+    ['Overview', '', LayoutDashboard], ['Patient queue', 'queue', ClipboardList],
+    ['My patients', 'patients', Users], ['Appointments', 'appointments', CalendarDays],
+    ['Consultation notes', 'consultations', FileHeart], ['Prescriptions', 'prescriptions', Stethoscope],
+    ['Notifications', 'notifications', Bell], ['Settings', 'settings', Settings],
+  ],
+  nurse: [
+    ['Overview', '', LayoutDashboard], ['Patient intake', 'intake', ClipboardList],
+    ['Vital signs', 'vitals', Activity], ['Patient records', 'records', FileHeart],
+    ['Notifications', 'notifications', Bell], ['Settings', 'settings', Settings],
+  ],
+};
+
+export default function DashboardLayout({ role }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  function signOut() { logout(); navigate('/', { replace: true }); }
+  return <div className="min-h-screen bg-canvas lg:flex">
+    {open && <button aria-label="Close navigation" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-navy/60 lg:hidden" />}
+    <aside className={`fixed inset-y-0 left-0 z-40 flex flex-col bg-navy text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'} ${collapsed ? 'w-20' : 'w-72'}`}>
+      <div className="flex h-24 items-center justify-between border-b border-white/10 px-5">
+        <NavLink to={`/${role}`} onClick={() => setOpen(false)} aria-label="MediCore home"><img src={collapsed ? LogoIcon : LogoFull} alt="MediCore AI" className={collapsed ? 'h-10 w-10' : 'w-44 rounded-lg bg-white p-1'} /></NavLink>
+        <button className="rounded-lg p-2 hover:bg-white/10 lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X size={20} /></button>
+      </div>
+      <div className={`px-5 pt-8 text-xs font-bold uppercase tracking-[.2em] text-slate-400 ${collapsed ? 'sr-only' : ''}`}>{role} workspace</div>
+      <nav className="mt-4 flex-1 space-y-1 px-3" aria-label={`${role} navigation`}>
+        {links[role].map(([label, path, Icon]) => <NavLink key={label} to={path || '.'} end={!path} title={collapsed ? label : undefined} onClick={() => setOpen(false)} className={({ isActive }) => `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm transition ${isActive ? 'bg-teal text-navy font-bold' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}><Icon size={20} className="shrink-0" /><span className={collapsed ? 'sr-only' : ''}>{label}</span></NavLink>)}
+      </nav>
+      <div className="border-t border-white/10 p-3">
+        <button onClick={signOut} className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm text-slate-300 hover:bg-white/10 hover:text-white"><LogOut size={20} /><span className={collapsed ? 'sr-only' : ''}>Sign out</span></button>
+        <button onClick={() => setCollapsed((value) => !value)} className="hidden w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm text-slate-400 hover:bg-white/10 lg:flex"><Menu size={20} /><span className={collapsed ? 'sr-only' : ''}>Collapse sidebar</span></button>
+      </div>
+    </aside>
+    <div className="min-w-0 flex-1">
+      <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-4 border-b border-slate-100 bg-white px-5 md:px-8">
+        <div className="flex items-center gap-3"><button className="rounded-xl p-2 hover:bg-slate-100 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={22} /></button><span className="font-display text-lg font-bold capitalize text-navy">{role} portal</span></div>
+        <div className="flex items-center gap-3"><span className="hidden items-center gap-2 rounded-full bg-canvas px-4 py-2 text-sm text-muted md:flex"><Search size={16} /> Your care workspace</span><NavLink to="notifications" aria-label="Notifications" className="rounded-full p-2 text-muted hover:bg-canvas"><Bell size={20} /></NavLink><div className="grid h-10 w-10 place-items-center rounded-full bg-light-blue font-bold text-blue" title={user?.fullName}>{user?.fullName?.slice(0, 1) || '?'}</div></div>
+      </header>
+      <main className="mx-auto max-w-content px-5 py-8 md:px-8"><Outlet /></main>
+    </div>
+  </div>;
+}
