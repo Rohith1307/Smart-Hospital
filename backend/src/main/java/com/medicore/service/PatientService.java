@@ -19,11 +19,15 @@ public class PatientService {
     private final AppointmentRepository appointmentRepository;
     private final TriageAssessmentRepository triageAssessmentRepository;
     private final NotificationRepository notificationRepository;
+    private final ConsultationNoteRepository consultationNoteRepository;
+    private final PrescriptionRepository prescriptionRepository;
 
     public PatientService(UserRepository u, PatientProfileRepository pp, AppointmentRepository a,
-                          TriageAssessmentRepository t, NotificationRepository n) {
+                          TriageAssessmentRepository t, NotificationRepository n,
+                          ConsultationNoteRepository notes, PrescriptionRepository prescriptions) {
         this.userRepository=u; this.patientProfileRepository=pp; this.appointmentRepository=a;
         this.triageAssessmentRepository=t; this.notificationRepository=n;
+        this.consultationNoteRepository=notes; this.prescriptionRepository=prescriptions;
     }
 
     @Transactional(readOnly=true)
@@ -73,6 +77,34 @@ public class PatientService {
     public List<TriageResponse> getMyTriageHistory(UserDetailsImpl cu) {
         return triageAssessmentRepository.findByPatientIdOrderByCreatedAtDesc(cu.getId())
                 .stream().map(this::toTriageResponse).collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly=true)
+    public List<ConsultationNoteResponse> getMyConsultationNotes(UserDetailsImpl cu) {
+        return consultationNoteRepository.findByPatientIdAndIsPrivateFalseOrderByCreatedAtDesc(cu.getId())
+                .stream().map(note -> ConsultationNoteResponse.builder()
+                        .id(note.getId()).patientId(cu.getId())
+                        .doctorId(note.getDoctor().getId()).doctorName(note.getDoctor().getFullName())
+                        .appointmentId(note.getAppointment()!=null?note.getAppointment().getId():null)
+                        .subjective(note.getSubjective()).objective(note.getObjective())
+                        .assessment(note.getAssessment()).plan(note.getPlan())
+                        .diagnosis(note.getDiagnosis()).followUpInstructions(note.getFollowUpInstructions())
+                        .isPrivate(false).createdAt(note.getCreatedAt()).updatedAt(note.getUpdatedAt())
+                        .build()).collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly=true)
+    public List<PrescriptionResponse> getMyPrescriptions(UserDetailsImpl cu) {
+        return prescriptionRepository.findByPatientIdOrderByCreatedAtDesc(cu.getId())
+                .stream().map(rx -> PrescriptionResponse.builder()
+                        .id(rx.getId()).patientId(cu.getId())
+                        .doctorId(rx.getDoctor().getId()).doctorName(rx.getDoctor().getFullName())
+                        .medicationName(rx.getMedicationName()).dosage(rx.getDosage())
+                        .frequency(rx.getFrequency()).duration(rx.getDuration())
+                        .instructions(rx.getInstructions()).prescribedDate(rx.getPrescribedDate())
+                        .expiryDate(rx.getExpiryDate()).status(rx.getStatus())
+                        .notes(rx.getNotes()).createdAt(rx.getCreatedAt())
+                        .build()).collect(Collectors.toList());
     }
 
     @Transactional(readOnly=true)

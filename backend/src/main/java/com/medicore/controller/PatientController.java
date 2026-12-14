@@ -74,6 +74,22 @@ public class PatientController {
         return ResponseEntity.ok(ApiResponse.success(patientService.getMyTriageHistory(me)));
     }
 
+    @GetMapping("/me/consultations")
+    @PreAuthorize("hasRole('PATIENT')")
+    @Operation(summary="My patient-visible consultation notes")
+    public ResponseEntity<ApiResponse<List<ConsultationNoteResponse>>> getMyConsultations(
+            @AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(patientService.getMyConsultationNotes(me)));
+    }
+
+    @GetMapping("/me/prescriptions")
+    @PreAuthorize("hasRole('PATIENT')")
+    @Operation(summary="My prescriptions")
+    public ResponseEntity<ApiResponse<List<PrescriptionResponse>>> getMyPrescriptions(
+            @AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(patientService.getMyPrescriptions(me)));
+    }
+
     @PostMapping("/me/appointments")
     @PreAuthorize("hasRole('PATIENT')")
     @Operation(summary="Book an appointment")

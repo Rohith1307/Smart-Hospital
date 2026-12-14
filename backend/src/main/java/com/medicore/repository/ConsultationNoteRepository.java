@@ -6,5 +6,6 @@ import java.util.List;
 @Repository
 public interface ConsultationNoteRepository extends JpaRepository<ConsultationNote, Long> {
     List<ConsultationNote> findByPatientIdOrderByCreatedAtDesc(Long patientId);
+    List<ConsultationNote> findByPatientIdAndIsPrivateFalseOrderByCreatedAtDesc(Long patientId);
     List<ConsultationNote> findByDoctorIdOrderByCreatedAtDesc(Long doctorId);
 }
