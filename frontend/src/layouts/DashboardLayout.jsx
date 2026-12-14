@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Activity, Bell, CalendarDays, ClipboardList, FileHeart, HeartPulse, LayoutDashboard, LogOut, Menu, Search, Settings, Stethoscope, Users, X } from 'lucide-react';
 import { LogoFull, LogoIcon } from '../assets';
 import { useAuth } from '../context/AuthContext';
+import AssessmentAssistant from '../components/AssessmentAssistant';
 
 const links = {
   patient: [
@@ -52,6 +53,7 @@ export default function DashboardLayout({ role }) {
         <div className="flex items-center gap-3"><span className="hidden items-center gap-2 rounded-full bg-canvas px-4 py-2 text-sm text-muted md:flex"><Search size={16} /> Your care workspace</span><NavLink to="notifications" aria-label="Notifications" className="rounded-full p-2 text-muted hover:bg-canvas"><Bell size={20} /></NavLink><div className="grid h-10 w-10 place-items-center rounded-full bg-light-blue font-bold text-blue" title={user?.fullName}>{user?.fullName?.slice(0, 1) || '?'}</div></div>
       </header>
       <main className="mx-auto max-w-content px-5 py-8 md:px-8"><Outlet /></main>
+      <AssessmentAssistant role={role} />
     </div>
   </div>;
 }

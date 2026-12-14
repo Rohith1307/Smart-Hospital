@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AlertCircle, ArrowRight } from 'lucide-react';
 import { Button, Card, Field } from '../../components/UI';
 import api from '../../services/api';
@@ -7,7 +8,8 @@ const initial = { primarySymptom: '', symptomDescription: '', symptomDuration: '
 const numeric = new Set(['severityScore', 'age', 'temperature', 'heartRate', 'oxygenSaturation', 'respiratoryRate']);
 
 export default function AssessmentPage() {
-  const [form, setForm] = useState(initial);
+  const location = useLocation();
+  const [form, setForm] = useState(() => ({ ...initial, primarySymptom: location.state?.symptomDraft || '' }));
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);

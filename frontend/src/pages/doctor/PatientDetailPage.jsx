@@ -1,13 +1,70 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Card, PanelState } from '../../components/UI';
+import { Button, Card, PanelState } from '../../components/UI';
 import useApiData from '../../hooks/useApiData';
+import api from '../../services/api';
+
+function AssessmentCard({ item, reload }) {
+  const [note, setNote] = useState('');
+  const [level, setLevel] = useState(item.urgencyLevel || 'MODERATE');
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
+
+  async function review(event) {
+    event.preventDefault();
+    setError(''); setPending(true);
+    try {
+      await api.put(`/api/doctors/triage/${item.id}/override`, null, {
+        params: { clinicianNote: note.trim(), newLevel: level },
+      });
+      setNote('');
+      reload();
+    } catch (requestError) { setError(requestError.message); }
+    finally { setPending(false); }
+  }
+
+  return <Card>
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div><h3 className="font-bold">{item.primarySymptom}</h3><p className="mt-1 text-xs text-muted">{item.createdAt && new Date(item.createdAt).toLocaleString()}</p></div>
+      <span className="rounded-full bg-light-blue px-3 py-2 text-xs font-bold text-blue">{item.urgencyLevel}</span>
+    </div>
+    <p className="mt-3 text-sm">{item.recommendedAction}</p>
+    <p className="mt-2 text-xs text-muted">Demo score {item.riskScore} · {item.status} · Human review required</p>
+    {item.clinicianOverrideNote && <p className="mt-3 rounded-field bg-slate-50 p-3 text-sm"><strong>Clinician note:</strong> {item.clinicianOverrideNote}</p>}
+    <form onSubmit={review} className="mt-5 space-y-3 border-t border-slate-100 pt-5">
+      <h4 className="font-bold">Record clinical review</h4>
+      <label className="block text-sm font-semibold">Urgency level
+        <select value={level} onChange={(event) => setLevel(event.target.value)} className="mt-2 w-full rounded-field border border-slate-200 bg-white px-4 py-3 font-normal">
+          {['CRITICAL', 'HIGH', 'MODERATE', 'LOW'].map((value) => <option key={value}>{value}</option>)}
+        </select>
+      </label>
+      <label className="block text-sm font-semibold">Clinical rationale
+        <textarea value={note} onChange={(event) => setNote(event.target.value)} required minLength={3} className="mt-2 min-h-24 w-full rounded-field border border-slate-200 p-4 font-normal" />
+      </label>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      <Button type="submit" disabled={pending || !note.trim()}>{pending ? 'Saving…' : 'Save review'}</Button>
+    </form>
+  </Card>;
+}
 
 export default function PatientDetailPage() {
   const { id } = useParams();
   const profile = useApiData(`/api/doctors/patients/${id}`);
   const triage = useApiData(`/api/doctors/patients/${id}/triage`);
   const vitals = useApiData(`/api/nurses/patients/${id}/vitals`);
-  return <div><p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-blue">Patient record</p><h1 className="text-3xl font-bold">{profile.data?.fullName || 'Patient'}</h1><div className="mt-8"><PanelState loading={profile.loading} error={profile.error}><Card><h2 className="mb-4 text-xl font-bold">Profile</h2><dl className="grid gap-4 sm:grid-cols-2">{[['Email', profile.data?.email], ['Date of birth', profile.data?.dateOfBirth], ['Blood type', profile.data?.bloodType], ['Allergies', profile.data?.allergies], ['Medical history', profile.data?.medicalHistory]].map(([key, value]) => <div key={key}><dt className="text-xs uppercase text-muted">{key}</dt><dd className="mt-1">{value || 'Not recorded'}</dd></div>)}</dl></Card></PanelState></div>
-    <div className="mt-6 grid gap-6 md:grid-cols-2"><Card><h2 className="mb-4 text-xl font-bold">Assessments</h2><PanelState loading={triage.loading} error={triage.error} empty={triage.data?.length === 0}><div className="space-y-3">{triage.data?.map((item) => <p key={item.id} className="border-b border-slate-100 pb-3 text-sm">{item.primarySymptom} · {item.urgencyLevel} · {item.status}</p>)}</div></PanelState></Card><Card><h2 className="mb-4 text-xl font-bold">Vital signs</h2><PanelState loading={vitals.loading} error={vitals.error} empty={vitals.data?.length === 0}><div className="space-y-3">{vitals.data?.map((item) => <p key={item.id} className="border-b border-slate-100 pb-3 text-sm">{item.createdAt && new Date(item.createdAt).toLocaleString()} · HR {item.heartRate ?? '—'} · SpO₂ {item.oxygenSaturation ?? '—'}%</p>)}</div></PanelState></Card></div>
+  const notes = useApiData(`/api/doctors/patients/${id}/consultations`);
+  const prescriptions = useApiData(`/api/doctors/patients/${id}/prescriptions`);
+
+  return <div>
+    <p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-blue">Patient record</p>
+    <h1 className="text-3xl font-bold">{profile.data?.fullName || 'Patient'}</h1>
+    <div className="mt-8"><PanelState loading={profile.loading} error={profile.error}><Card><h2 className="mb-4 text-xl font-bold">Profile</h2><dl className="grid gap-4 sm:grid-cols-2">{[['Email', profile.data?.email], ['Date of birth', profile.data?.dateOfBirth], ['Blood type', profile.data?.bloodType], ['Allergies', profile.data?.allergies], ['Medical history', profile.data?.medicalHistory]].map(([key, value]) => <div key={key}><dt className="text-xs uppercase text-muted">{key}</dt><dd className="mt-1">{value || 'Not recorded'}</dd></div>)}</dl></Card></PanelState></div>
+
+    <section className="mt-8" aria-labelledby="triage-title"><h2 id="triage-title" className="mb-4 text-xl font-bold">Assessments</h2><PanelState loading={triage.loading} error={triage.error} empty={triage.data?.length === 0}><div className="grid gap-4 lg:grid-cols-2">{triage.data?.map((item) => <AssessmentCard key={item.id} item={item} reload={triage.reload} />)}</div></PanelState></section>
+    <div className="mt-8 grid gap-6 lg:grid-cols-2">
+      <section aria-labelledby="vitals-title"><Card><h2 id="vitals-title" className="mb-4 text-xl font-bold">Vital signs</h2><PanelState loading={vitals.loading} error={vitals.error} empty={vitals.data?.length === 0}><div className="space-y-3">{vitals.data?.map((item) => <p key={item.id} className="border-b border-slate-100 pb-3 text-sm">{item.recordedAt && new Date(item.recordedAt).toLocaleString()} · HR {item.heartRate ?? '—'} · SpO₂ {item.oxygenSaturation ?? '—'}%</p>)}</div></PanelState></Card></section>
+      <section aria-labelledby="notes-title"><Card><h2 id="notes-title" className="mb-4 text-xl font-bold">Consultation notes</h2><PanelState loading={notes.loading} error={notes.error} empty={notes.data?.length === 0}><div className="space-y-3">{notes.data?.map((note) => <p key={note.id} className="border-b border-slate-100 pb-3 text-sm">{note.diagnosis || note.assessment || note.subjective} · {note.doctorName}</p>)}</div></PanelState></Card></section>
+      <section aria-labelledby="prescriptions-title"><Card><h2 id="prescriptions-title" className="mb-4 text-xl font-bold">Prescriptions</h2><PanelState loading={prescriptions.loading} error={prescriptions.error} empty={prescriptions.data?.length === 0}><div className="space-y-3">{prescriptions.data?.map((rx) => <p key={rx.id} className="border-b border-slate-100 pb-3 text-sm">{rx.medicationName} · {rx.dosage || 'Dosage not specified'} · {rx.status}</p>)}</div></PanelState></Card></section>
+    </div>
   </div>;
 }
