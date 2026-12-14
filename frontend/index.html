@@ -12,6 +12,16 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      window.addEventListener('error', function (event) {
+        var root = document.getElementById('root');
+        if (!root || root.childElementCount) return;
+        var message = document.createElement('p');
+        message.style.cssText = 'margin:4rem auto;max-width:34rem;padding:1.5rem;font:16px sans-serif;color:#0a1628';
+        message.textContent = 'MediCore AI could not start. Please refresh the page. If this continues, share the browser console error with the developer.';
+        root.replaceChildren(message);
+      });
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
