@@ -33,8 +33,6 @@ h1, h2, h3, h4, nav { font-family: 'Samsung Sans', sans-serif; }
 .landing-button-dark:hover { background: #143b64; box-shadow: 0 10px 30px #1a56db33, 0 0 25px #00b5d833; }
 .landing-button-light { background: #eff6f9; color: #0a1628; }
 .landing-button-light:hover { box-shadow: 0 8px 24px #00b5d825; }
-.landing-button-outline { border: 1px solid #7ed9e8; color: #fff; }
-.landing-button-outline:hover { background: #ffffff12; box-shadow: 0 0 24px #00b5d844; }
 .landing-display { font-weight: 700; }
 .landing-gradient-text { background: linear-gradient(110deg, #1a56db 10%, #00b5d8 90%); background-clip: text; color: transparent; }
 .landing-eyebrow { color: #1a56db; font-size: .75rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
@@ -42,8 +40,8 @@ h1, h2, h3, h4, nav { font-family: 'Samsung Sans', sans-serif; }
 .landing-float-card { max-width: 300px; border: 1px solid #ffffffcc; border-radius: 18px; background: #fffffff0; padding: .7rem 1rem; box-shadow: 0 12px 34px #0a16282e; backdrop-filter: blur(12px); }
 .landing-feature-card { border: 1px solid #e6eef2; border-radius: 26px; background: white; padding: 2rem; transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
 .landing-feature-card:hover { transform: translateY(-5px); border-color: #a8dfe9; box-shadow: 0 18px 40px #0a162810, 0 0 22px #00b5d81c; }
-.landing-dark-row { display: flex; align-items: center; gap: 1rem; border: 1px solid #ffffff1d; border-radius: 18px; background: #ffffff0b; padding: 1rem; transition: background-color .25s ease, border-color .25s ease; }
-.landing-dark-row:hover { border-color: #00b5d87a; background: #ffffff16; }
+.landing-care-row { display: flex; align-items: center; gap: 1rem; border: 1px solid #d5e7e8; border-radius: 18px; background: #ffffffd9; padding: 1rem; transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.landing-care-row:hover { border-color: #7bd0dc; background: #fff; box-shadow: 0 8px 28px #00b5d81c; }
 .dashboard-nav-link { transition: background-color .25s ease, color .25s ease, box-shadow .25s ease, transform .25s ease; }
 .dashboard-nav-link:hover { transform: translateX(3px); box-shadow: inset 3px 0 #00b5d8, 0 0 20px #00b5d826; }
 @media (prefers-reduced-motion: reduce) {
