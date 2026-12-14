@@ -9,7 +9,8 @@ import java.time.LocalDateTime;
 @Table(name = "patient_queue", indexes = {
     @Index(name = "idx_queue_status",   columnList = "status"),
     @Index(name = "idx_queue_urgency",  columnList = "urgencyLevel"),
-    @Index(name = "idx_queue_patient",  columnList = "patient_id")
+    @Index(name = "idx_queue_patient",  columnList = "patient_id"),
+    @Index(name = "idx_queue_nurse",    columnList = "assigned_nurse_id")
 })
 public class PatientQueue {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,6 +27,10 @@ public class PatientQueue {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_doctor_id")
     private User assignedDoctor;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_nurse_id")
+    private User assignedNurse;
 
     @Enumerated(EnumType.STRING) @Column(length = 20, nullable = false)
     private TriageAssessment.UrgencyLevel urgencyLevel;
@@ -54,6 +59,8 @@ public class PatientQueue {
     public void setPatient(User patient) { this.patient = patient; }
     public User getAssignedDoctor() { return assignedDoctor; }
     public void setAssignedDoctor(User v) { this.assignedDoctor = v; }
+    public User getAssignedNurse() { return assignedNurse; }
+    public void setAssignedNurse(User v) { this.assignedNurse = v; }
     public TriageAssessment.UrgencyLevel getUrgencyLevel() { return urgencyLevel; }
     public void setUrgencyLevel(TriageAssessment.UrgencyLevel v) { this.urgencyLevel = v; }
     public QueueStatus getStatus() { return status; }

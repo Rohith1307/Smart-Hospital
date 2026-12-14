@@ -32,6 +32,36 @@ public class NurseController {
         return ResponseEntity.ok(ApiResponse.success(nurseService.getNurseDashboardStats(me)));
     }
 
+    @GetMapping("/me/assignments")
+    @PreAuthorize("hasRole('NURSE')")
+    @Operation(summary="My active patient assignments")
+    public ResponseEntity<ApiResponse<List<QueueResponse>>> getAssignments(@AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(nurseService.getMyAssignments(me)));
+    }
+
+    @GetMapping("/me/appointments")
+    @PreAuthorize("hasRole('NURSE')")
+    @Operation(summary="Upcoming appointments for my active patients")
+    public ResponseEntity<ApiResponse<List<AppointmentResponse>>> getAppointments(@AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(nurseService.getMyAppointments(me)));
+    }
+
+    @PutMapping("/queue/{id}/claim")
+    @PreAuthorize("hasRole('NURSE')")
+    @Operation(summary="Claim an active patient queue entry")
+    public ResponseEntity<ApiResponse<QueueResponse>> claimQueueEntry(
+            @PathVariable Long id, @AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(nurseService.claimQueueEntry(id, me), "Patient assigned"));
+    }
+
+    @PutMapping("/queue/{id}/release")
+    @PreAuthorize("hasRole('NURSE')")
+    @Operation(summary="Release my patient queue assignment")
+    public ResponseEntity<ApiResponse<QueueResponse>> releaseQueueEntry(
+            @PathVariable Long id, @AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(nurseService.releaseQueueEntry(id, me), "Assignment released"));
+    }
+
     @PostMapping("/vitals")
     @PreAuthorize("hasAnyRole('NURSE','DOCTOR','ADMIN')")
     @Operation(summary="Record vital signs for a patient")

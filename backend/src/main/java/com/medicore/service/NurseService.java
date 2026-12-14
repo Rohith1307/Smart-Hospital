@@ -4,6 +4,7 @@ import com.medicore.dto.request.VitalSignsRequest;
 import com.medicore.dto.response.*;
 import com.medicore.entity.*;
 import com.medicore.exception.ResourceNotFoundException;
+import com.medicore.exception.ConflictException;
 import com.medicore.repository.*;
 import com.medicore.websocket.QueueWebSocketService;
 import com.medicore.security.UserDetailsImpl;
@@ -11,6 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
+import java.util.Arrays;
 import java.util.stream.Collectors;
 
 @Service
@@ -21,11 +24,75 @@ public class NurseService {
     private final TriageAssessmentRepository triageRepository;
     private final AuditLogRepository auditLogRepository;
     private final QueueWebSocketService wsService;
+    private final PatientQueueRepository queueRepository;
+    private final AppointmentRepository appointmentRepository;
+    private final DoctorService doctorService;
+    private final PatientService patientService;
+
+    private static final List<PatientQueue.QueueStatus> ACTIVE_STATUSES = Arrays.asList(
+            PatientQueue.QueueStatus.WAITING, PatientQueue.QueueStatus.CALLED,
+            PatientQueue.QueueStatus.IN_PROGRESS);
+    private static final Set<Appointment.AppointmentStatus> UPCOMING_STATUSES = Set.of(
+            Appointment.AppointmentStatus.SCHEDULED, Appointment.AppointmentStatus.CONFIRMED,
+            Appointment.AppointmentStatus.IN_PROGRESS);
 
     public NurseService(UserRepository u, VitalSignsRepository vs, NotificationRepository n,
-                        TriageAssessmentRepository t, AuditLogRepository a, QueueWebSocketService ws) {
+                        TriageAssessmentRepository t, AuditLogRepository a, QueueWebSocketService ws,
+                        PatientQueueRepository q, AppointmentRepository ap, DoctorService d, PatientService ps) {
         this.userRepository=u; this.vitalSignsRepository=vs; this.notificationRepository=n;
         this.triageRepository=t; this.auditLogRepository=a; this.wsService=ws;
+        this.queueRepository=q; this.appointmentRepository=ap; this.doctorService=d; this.patientService=ps;
+    }
+
+    @Transactional(readOnly=true)
+    public List<QueueResponse> getMyAssignments(UserDetailsImpl nurse) {
+        return queueRepository.findByAssignedNurseIdAndStatusInOrderByUrgencyLevelAscCreatedAtAsc(
+                nurse.getId(), ACTIVE_STATUSES).stream().map(doctorService::toQueueResponse).toList();
+    }
+
+    @Transactional(readOnly=true)
+    public List<AppointmentResponse> getMyAppointments(UserDetailsImpl nurse) {
+        List<Long> patientIds = queueRepository.findByAssignedNurseIdAndStatusInOrderByUrgencyLevelAscCreatedAtAsc(
+                nurse.getId(), ACTIVE_STATUSES).stream().map(q -> q.getPatient().getId()).distinct().toList();
+        if (patientIds.isEmpty()) return List.of();
+        return appointmentRepository.findByPatientIdInAndAppointmentDateTimeAfterOrderByAppointmentDateTimeAsc(
+                patientIds, LocalDateTime.now()).stream()
+                .filter(a -> UPCOMING_STATUSES.contains(a.getStatus()))
+                .map(patientService::toAppointmentResponse).toList();
+    }
+
+    @Transactional
+    public QueueResponse claimQueueEntry(Long queueId, UserDetailsImpl nurse) {
+        PatientQueue entry = queueRepository.findByIdForUpdate(queueId)
+                .orElseThrow(() -> new ResourceNotFoundException("QueueEntry", "id", queueId));
+        if (!ACTIVE_STATUSES.contains(entry.getStatus()))
+            throw new ConflictException("This queue entry is no longer active");
+        if (entry.getAssignedNurse()!=null) {
+            if (entry.getAssignedNurse().getId().equals(nurse.getId())) return doctorService.toQueueResponse(entry);
+            throw new ConflictException("This patient is already assigned to another nurse");
+        }
+        User nurseUser = userRepository.getReferenceById(nurse.getId());
+        entry.setAssignedNurse(nurseUser);
+        queueRepository.save(entry);
+        auditLogRepository.save(AuditLog.builder().user(nurseUser).action("QUEUE_NURSE_CLAIM")
+                .resourceType("PatientQueue").resourceId(queueId).details("Patient: "+entry.getPatient().getId()).build());
+        wsService.broadcastQueueUpdate(doctorService.getActiveQueue());
+        return doctorService.toQueueResponse(entry);
+    }
+
+    @Transactional
+    public QueueResponse releaseQueueEntry(Long queueId, UserDetailsImpl nurse) {
+        PatientQueue entry = queueRepository.findByIdForUpdate(queueId)
+                .orElseThrow(() -> new ResourceNotFoundException("QueueEntry", "id", queueId));
+        if (entry.getAssignedNurse()==null || !entry.getAssignedNurse().getId().equals(nurse.getId()))
+            throw new ConflictException("Only the assigned nurse can release this patient");
+        entry.setAssignedNurse(null);
+        queueRepository.save(entry);
+        auditLogRepository.save(AuditLog.builder().user(userRepository.getReferenceById(nurse.getId()))
+                .action("QUEUE_NURSE_RELEASE").resourceType("PatientQueue").resourceId(queueId)
+                .details("Patient: "+entry.getPatient().getId()).build());
+        wsService.broadcastQueueUpdate(doctorService.getActiveQueue());
+        return doctorService.toQueueResponse(entry);
     }
 
     @Transactional
@@ -61,7 +128,10 @@ public class NurseService {
     public DashboardStatsResponse getNurseDashboardStats(UserDetailsImpl nurse) {
         long pending = triageRepository.countByStatus(TriageAssessment.AssessmentStatus.PENDING_REVIEW);
         long unread = notificationRepository.countByUserIdAndIsReadFalse(nurse.getId());
-        return DashboardStatsResponse.builder().pendingAssessments(pending).unreadNotifications(unread).build();
+        long assigned = queueRepository.findByAssignedNurseIdAndStatusInOrderByUrgencyLevelAscCreatedAtAsc(
+                nurse.getId(), ACTIVE_STATUSES).stream().map(q -> q.getPatient().getId()).distinct().count();
+        return DashboardStatsResponse.builder().pendingAssessments(pending).assignedPatients(assigned)
+                .unreadNotifications(unread).build();
     }
 
     private void checkAbnormalVitals(VitalSigns vs, User patient, User recordedBy) {

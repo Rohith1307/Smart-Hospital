@@ -244,6 +244,7 @@ CREATE TABLE IF NOT EXISTS patient_queue (
     triage_id           BIGINT       NOT NULL UNIQUE,
     patient_id          BIGINT       NOT NULL,
     assigned_doctor_id  BIGINT,
+    assigned_nurse_id   BIGINT,
     urgency_level       VARCHAR(20)  NOT NULL,
     status              VARCHAR(30)  NOT NULL DEFAULT 'WAITING',
     position            INT          NOT NULL,
@@ -256,7 +257,9 @@ CREATE TABLE IF NOT EXISTS patient_queue (
     INDEX idx_queue_status  (status),
     INDEX idx_queue_urgency (urgency_level),
     INDEX idx_queue_patient (patient_id),
+    INDEX idx_queue_nurse   (assigned_nurse_id),
     FOREIGN KEY (triage_id)          REFERENCES triage_assessments (id),
     FOREIGN KEY (patient_id)         REFERENCES users (id),
-    FOREIGN KEY (assigned_doctor_id) REFERENCES users (id)
+    FOREIGN KEY (assigned_doctor_id) REFERENCES users (id),
+    FOREIGN KEY (assigned_nurse_id)  REFERENCES users (id)
 );

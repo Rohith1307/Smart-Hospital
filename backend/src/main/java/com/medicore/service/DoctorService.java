@@ -217,6 +217,8 @@ public class DoctorService {
                 .position(q.getPosition())
                 .assignedDoctorId(q.getAssignedDoctor()!=null?q.getAssignedDoctor().getId():null)
                 .assignedDoctorName(q.getAssignedDoctor()!=null?q.getAssignedDoctor().getFullName():null)
+                .assignedNurseId(q.getAssignedNurse()!=null?q.getAssignedNurse().getId():null)
+                .assignedNurseName(q.getAssignedNurse()!=null?q.getAssignedNurse().getFullName():null)
                 .clinicianNote(q.getClinicianNote()).temperature(t.getTemperature())
                 .heartRate(t.getHeartRate()).bloodPressure(t.getBloodPressure())
                 .oxygenSaturation(t.getOxygenSaturation()).createdAt(q.getCreatedAt())

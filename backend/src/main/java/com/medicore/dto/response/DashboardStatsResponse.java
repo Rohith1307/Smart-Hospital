@@ -14,6 +14,7 @@ public class DashboardStatsResponse {
         public Builder upcomingAppointments(Long v){r.upcomingAppointments=v;return this;}
         public Builder totalTriageSubmissions(Long v){r.totalTriageSubmissions=v;return this;}
         public Builder unreadNotifications(Long v){r.unreadNotifications=v;return this;}
+        public Builder assignedPatients(Long v){r.assignedPatients=v;return this;}
         public DashboardStatsResponse build(){return r;}
     }
     public Long getTotalPatients(){return totalPatients;} public Long getTodayAppointments(){return todayAppointments;}
@@ -21,4 +22,5 @@ public class DashboardStatsResponse {
     public Long getHighPriorityPatients(){return highPriorityPatients;} public Long getCompletedConsultations(){return completedConsultations;}
     public Long getUpcomingAppointments(){return upcomingAppointments;} public Long getTotalTriageSubmissions(){return totalTriageSubmissions;}
     public Long getUnreadNotifications(){return unreadNotifications;}
+    public Long getAssignedPatients(){return assignedPatients;}
 }
