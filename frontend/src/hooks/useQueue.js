@@ -9,6 +9,7 @@ export default function useQueue() {
     if (!import.meta.env.VITE_WS_URL) return;
     const client = new Client({
       webSocketFactory: () => new SockJS(`${import.meta.env.VITE_WS_URL}/ws`),
+      connectHeaders: { Authorization: `Bearer ${sessionStorage.getItem('medicore_token')}` },
       reconnectDelay: 5000,
       onConnect: () => client.subscribe('/topic/queue', (message) => {
         try { state.setData(JSON.parse(message.body)); } catch { state.reload(); }

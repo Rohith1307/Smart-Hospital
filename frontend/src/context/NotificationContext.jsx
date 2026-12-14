@@ -1,0 +1,42 @@
+import { createContext, useContext, useEffect } from 'react';
+import { Client } from '@stomp/stompjs';
+import SockJS from 'sockjs-client';
+import { useAuth } from './AuthContext';
+import useApiData from '../hooks/useApiData';
+import api from '../services/api';
+
+const NotificationContext = createContext(null);
+
+export function NotificationProvider({ role, children }) {
+  const { token } = useAuth();
+  const base = `/api/${role === 'patient' ? 'patients' : `${role}s`}/me/notifications`;
+  const state = useApiData(base);
+
+  useEffect(() => {
+    const wsUrl = import.meta.env.VITE_WS_URL;
+    if (!wsUrl || !token) return;
+    const client = new Client({
+      webSocketFactory: () => new SockJS(`${wsUrl}/ws`),
+      connectHeaders: { Authorization: `Bearer ${token}` },
+      reconnectDelay: 5000,
+      onConnect: () => client.subscribe('/user/queue/notifications', () => state.reload()),
+    });
+    client.activate();
+    return () => { client.deactivate(); };
+  }, [token, state.reload]);
+
+  async function markRead(id) {
+    await api.put(`${base}/${id}/read`);
+    state.setData((current) => current?.map((item) => item.id === id ? { ...item, isRead: true } : item));
+  }
+
+  return <NotificationContext.Provider value={{ ...state, markRead }}>
+    {children}
+  </NotificationContext.Provider>;
+}
+
+export function useNotifications() {
+  const value = useContext(NotificationContext);
+  if (!value) throw new Error('useNotifications must be used within NotificationProvider');
+  return value;
+}

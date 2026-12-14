@@ -14,11 +14,11 @@ A full-stack healthcare SaaS-style platform connecting patients, doctors, and nu
 | Phase 2 | ✅ Implemented | Patient, doctor, and nurse backend modules |
 | Phase 3 | ✅ Implemented | Python FastAPI demo triage microservice |
 | Phase 4 | 🚧 In progress | React frontend and role-based portals |
-| Phase 5 | ⏳ Pending | End-to-end integration and verification |
+| Phase 5 | 🚧 In progress | Live queue and notification integration; end-to-end verification pending |
 | Phase 6 | ⏳ Pending | Polish & quality |
 | Phase 7 | ⏳ Pending | Deployment |
 
-Phase 4 currently includes the landing and authentication pages, patient and staff portals, live queue subscription, patient records and prescriptions, and an assessment guide with optional browser voice input. Remaining work includes fuller portal coverage, responsive and accessibility review, and real-service end-to-end checks.
+Phase 4 currently includes the landing and authentication pages, patient and staff portals, patient records and prescriptions, and an assessment guide with optional browser voice input. Phase 5 has authenticated live queue subscriptions and personal notification refresh events. Remaining work includes fuller portal coverage, responsive and accessibility review, and real-service end-to-end checks.
 
 ---
 
@@ -136,6 +136,10 @@ After starting the backend: http://localhost:8080/swagger-ui.html
 | POST | /api/auth/login | Public | Login, returns JWT |
 | GET | /api/auth/me | Authenticated | Current user profile |
 | GET | /api/triage/health | Public | Service health check |
+
+### Live updates
+
+The frontend connects to `/ws` with SockJS and sends `Authorization: Bearer <JWT>` in the STOMP `CONNECT` headers. Doctors, nurses, and admins can subscribe to `/topic/queue`. Any authenticated user can subscribe to `/user/queue/notifications`; that destination sends a `refresh` signal after a new notification is committed, and the frontend reloads the user's own notifications through the REST API.
 
 ---
 
