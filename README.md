@@ -10,15 +10,13 @@ A full-stack healthcare SaaS-style platform connecting patients, doctors, and nu
 
 | Phase | Status | Description |
 |---|---|---|
-| Phase 1 | ✅ Implemented | Backend foundation — Spring Boot, MySQL schema, JWT auth |
-| Phase 2 | ✅ Implemented | Patient, doctor, and nurse backend modules |
-| Phase 3 | ✅ Implemented | Python FastAPI demo triage microservice |
-| Phase 4 | 🚧 In progress | React frontend and role-based portals |
-| Phase 5 | 🚧 In progress | Live queue and notification integration; end-to-end verification pending |
+| Phase 1 | ✅ In Progress | Backend foundation — Spring Boot, MySQL, JWT auth |
+| Phase 2 | ⏳ Pending | Core backend modules |
+| Phase 3 | ⏳ Pending | Python FastAPI AI microservice |
+| Phase 4 | ⏳ Pending | React frontend |
+| Phase 5 | ⏳ Pending | Full integration |
 | Phase 6 | ⏳ Pending | Polish & quality |
 | Phase 7 | ⏳ Pending | Deployment |
-
-Phase 4 currently includes the landing and authentication pages, patient and staff portals, patient records and prescriptions, and an assessment guide with optional browser voice input. Phase 5 has authenticated live queue subscriptions and personal notification refresh events. Remaining work includes fuller portal coverage, responsive and accessibility review, and real-service end-to-end checks.
 
 ---
 
@@ -47,7 +45,7 @@ medicore-ai/
 ├── database/
 │   ├── schema.sql     Database schema
 │   └── seed.sql       Synthetic demo data
-└── README.md           Project overview and setup
+└── docs/              Architecture and API docs
 ```
 
 ---
@@ -83,7 +81,7 @@ mvn spring-boot:run
 Backend runs at: http://localhost:8080  
 Swagger UI: http://localhost:8080/swagger-ui.html
 
-### 3. AI Service
+### 3. AI Service (Phase 3)
 
 ```bash
 cd ai-service
@@ -93,11 +91,10 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-### 4. Frontend
+### 4. Frontend (Phase 4)
 
 ```bash
 cd frontend
-cp .env.example .env.local
 npm install
 npm run dev
 ```
@@ -136,10 +133,6 @@ After starting the backend: http://localhost:8080/swagger-ui.html
 | POST | /api/auth/login | Public | Login, returns JWT |
 | GET | /api/auth/me | Authenticated | Current user profile |
 | GET | /api/triage/health | Public | Service health check |
-
-### Live updates
-
-The frontend connects to `/ws` with SockJS and sends `Authorization: Bearer <JWT>` in the STOMP `CONNECT` headers. Doctors, nurses, and admins can subscribe to `/topic/queue`. Any authenticated user can subscribe to `/user/queue/notifications`; that destination sends a `refresh` signal after a new notification is committed, and the frontend reloads the user's own notifications through the REST API.
 
 ---
 
