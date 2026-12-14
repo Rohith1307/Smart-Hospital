@@ -1,8 +1,11 @@
 import axios from 'axios';
 
-const api = axios.create({ baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080' });
+const api = axios.create({ baseURL: import.meta.env.VITE_API_BASE_URL });
 
 api.interceptors.request.use((config) => {
+  if (!import.meta.env.VITE_API_BASE_URL) {
+    return Promise.reject(new Error('VITE_API_BASE_URL is not configured. See frontend/.env.example.'));
+  }
   const token = sessionStorage.getItem('medicore_token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;

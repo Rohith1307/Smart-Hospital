@@ -6,8 +6,9 @@ import useApiData from './useApiData';
 export default function useQueue() {
   const state = useApiData('/api/doctors/queue');
   useEffect(() => {
+    if (!import.meta.env.VITE_WS_URL) return;
     const client = new Client({
-      webSocketFactory: () => new SockJS(`${import.meta.env.VITE_WS_URL || 'http://localhost:8080'}/ws`),
+      webSocketFactory: () => new SockJS(`${import.meta.env.VITE_WS_URL}/ws`),
       reconnectDelay: 5000,
       onConnect: () => client.subscribe('/topic/queue', (message) => {
         try { state.setData(JSON.parse(message.body)); } catch { state.reload(); }
