@@ -7,11 +7,14 @@ const shortcuts = {
   doctor: [['Review patient queue', '/doctor/queue'], ['Open patient records', '/doctor/patients']],
   nurse: [['Open patient intake', '/nurse/intake'], ['Record vital signs', '/nurse/vitals']],
 };
+const symptomSuggestions = ['Headache', 'Cough', 'Stomach pain', 'Feeling unwell'];
 
 export default function AssessmentAssistant({ role }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
+  const [duration, setDuration] = useState('');
+  const [severity, setSeverity] = useState(5);
   const [listening, setListening] = useState(false);
   const [error, setError] = useState('');
   const recognitionRef = useRef(null);
@@ -42,7 +45,7 @@ export default function AssessmentAssistant({ role }) {
   function close() { recognitionRef.current?.abort(); setListening(false); setOpen(false); }
   function continueToAssessment() {
     if (!draft.trim()) return;
-    navigate('/patient/assessment', { state: { symptomDraft: draft.trim().slice(0, 200) } });
+    navigate('/patient/assessment', { state: { symptomDraft: draft.trim().slice(0, 200), symptomDuration: duration.trim(), severityScore: severity } });
     close();
   }
 
@@ -50,10 +53,15 @@ export default function AssessmentAssistant({ role }) {
     {open && <section role="dialog" aria-label="AI health assistant" className="mb-3 w-[min(22rem,calc(100vw-2.5rem))] rounded-card border border-slate-200 bg-white p-5 shadow-2xl">
       <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-blue">MediCore AI</p><h2 className="mt-1 text-lg font-bold">Assessment guide</h2></div><button aria-label="Close assistant" onClick={close} className="rounded-full p-2 hover:bg-slate-100"><X size={18} /></button></div>
       {role === 'patient' ? <>
-        <p className="mt-3 text-sm leading-6 text-muted">Describe what you’re experiencing. I’ll carry it into the symptom assessment form for clinician review.</p>
+        <p className="mt-3 text-sm leading-6 text-muted">Let’s prepare your assessment together. Your answers will fill the form for clinician review.</p>
+        <p className="mt-4 text-xs font-bold uppercase tracking-wider text-blue">1 · What are you feeling?</p>
+        <div className="mt-2 flex flex-wrap gap-2">{symptomSuggestions.map((item) => <button key={item} type="button" onClick={() => setDraft(item)} className={`rounded-full border px-3 py-2 text-xs font-semibold transition hover:border-teal hover:bg-light-blue ${draft === item ? 'border-teal bg-light-blue text-blue' : 'border-slate-200 text-navy'}`}>{item}</button>)}</div>
         <label className="mt-4 block text-sm font-semibold">Your main symptom
-          <textarea ref={textareaRef} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={200} className="mt-2 min-h-24 w-full rounded-field border border-slate-200 p-3 font-normal" placeholder="For example: headache since this morning" />
+          <textarea ref={textareaRef} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={200} className="mt-2 min-h-20 w-full rounded-field border border-slate-200 p-3 font-normal" placeholder="For example: headache" />
         </label>
+        <p className="mt-4 text-xs font-bold uppercase tracking-wider text-blue">2 · Add a little context</p>
+        <label className="mt-2 block text-sm font-semibold">How long has this been happening?<input type="text" value={duration} onChange={(event) => setDuration(event.target.value)} maxLength={100} placeholder="For example: since this morning" className="mt-2 w-full rounded-field border border-slate-200 p-3 font-normal" /></label>
+        <label className="mt-3 block text-sm font-semibold">How intense does it feel? <span className="font-normal text-muted">{severity}/10</span><input type="range" min="1" max="10" value={severity} onChange={(event) => setSeverity(Number(event.target.value))} className="mt-3 w-full accent-blue" /></label>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {SpeechRecognition && <Button variant="secondary" onClick={startListening} disabled={listening}><Mic size={16} />{listening ? 'Listening…' : 'Use voice'}</Button>}
           <Button onClick={continueToAssessment} disabled={!draft.trim()}>Continue <ArrowRight size={16} /></Button>

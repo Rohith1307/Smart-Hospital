@@ -9,7 +9,7 @@ const numeric = new Set(['severityScore', 'age', 'temperature', 'heartRate', 'ox
 
 export default function AssessmentPage() {
   const location = useLocation();
-  const [form, setForm] = useState(() => ({ ...initial, primarySymptom: location.state?.symptomDraft || '' }));
+  const [form, setForm] = useState(() => ({ ...initial, primarySymptom: location.state?.symptomDraft || '', symptomDuration: location.state?.symptomDuration || '', severityScore: location.state?.severityScore || 5 }));
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);

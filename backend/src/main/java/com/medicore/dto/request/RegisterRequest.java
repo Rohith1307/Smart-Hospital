@@ -4,9 +4,12 @@ import java.time.LocalDate;
 public class RegisterRequest {
     @NotBlank(message="Full name is required") @Size(min=2,max=100)
     private String fullName;
-    @NotBlank(message="Email is required") @Email
+    @NotBlank(message="Email is required")
+    @Pattern(regexp="(?i)^[A-Z0-9._%+-]+@gmail\\.com$", message="Use a valid Gmail address ending in @gmail.com")
     private String email;
-    @NotBlank(message="Password is required") @Size(min=8,max=100)
+    @NotBlank(message="Password is required")
+    @Pattern(regexp="^[A-Za-z](?=[A-Za-z0-9@]*@)[A-Za-z0-9@]{6,99}$",
+             message="Password must start with a letter, contain @, use only letters, numbers or @, and be at least 7 characters")
     private String password;
     @Pattern(regexp="^[+]?[0-9]{7,15}$", message="Invalid phone number")
     private String phone;

@@ -45,7 +45,8 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest req) {
-        if (userRepository.existsByEmail(req.getEmail())) {
+        String email = req.getEmail().trim().toLowerCase();
+        if (userRepository.existsByEmail(email)) {
             throw new BadRequestException("An account with this email already exists");
         }
         Role patientRole = roleRepository.findByName(Role.RoleName.ROLE_PATIENT)
@@ -53,7 +54,7 @@ public class AuthService {
 
         User user = User.builder()
                 .fullName(req.getFullName())
-                .email(req.getEmail().toLowerCase())
+                .email(email)
                 .password(passwordEncoder.encode(req.getPassword()))
                 .phone(req.getPhone())
                 .roles(Set.of(patientRole))
