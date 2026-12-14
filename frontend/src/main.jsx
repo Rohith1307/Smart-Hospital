@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './routes/ProtectedRoute';
 import DashboardLayout from './layouts/DashboardLayout';
+import ErrorBoundary from './components/ErrorBoundary';
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const AuthPage = lazy(() => import('./pages/auth/AuthPage'));
 const OverviewPage = lazy(() => import('./pages/shared/OverviewPage'));
@@ -23,7 +24,7 @@ const PatientLookupPage = lazy(() => import('./pages/nurse/PatientLookupPage'));
 import './styles/globals.css';
 
 function App() {
-  return <AuthProvider><BrowserRouter><Suspense fallback={<div role="status" className="grid min-h-screen place-items-center text-muted">Loading…</div>}><Routes>
+  return <AuthProvider><BrowserRouter><ErrorBoundary><Suspense fallback={<div role="status" className="grid min-h-screen place-items-center text-muted">Loading…</div>}><Routes>
     <Route path="/" element={<LandingPage />} />
     <Route path="/login" element={<AuthPage mode="login" />} />
     <Route path="/register" element={<AuthPage mode="register" />} />
@@ -37,7 +38,7 @@ function App() {
       <Route index element={<OverviewPage role="nurse" />} /><Route path="intake" element={<QueuePage />} /><Route path="vitals" element={<VitalsPage />} /><Route path="records" element={<PatientLookupPage />} /><Route path="notifications" element={<NotificationsPage />} /><Route path="settings" element={<SettingsPage role="nurse" />} />
     </Route></Route>
     <Route path="*" element={<Navigate to="/" replace />} />
-  </Routes></Suspense></BrowserRouter></AuthProvider>;
+  </Routes></Suspense></ErrorBoundary></BrowserRouter></AuthProvider>;
 }
 
 createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);

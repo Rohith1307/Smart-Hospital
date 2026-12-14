@@ -14,6 +14,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response.data.data,
   (error) => {
+    if (axios.isCancel(error)) return Promise.reject(error);
     if (error.response?.status === 401 && !error.config?.url?.startsWith('/api/auth/')) {
       sessionStorage.removeItem('medicore_token');
       window.dispatchEvent(new Event('medicore:unauthorized'));

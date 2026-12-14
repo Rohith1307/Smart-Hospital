@@ -13,6 +13,7 @@ const features = [
 export default function LandingPage() {
   const reduced = useReducedMotion();
   return <div className="min-h-screen bg-white">
+    <a href="#landing-content" className="sr-only fixed left-4 top-4 z-50 rounded-full bg-white px-5 py-3 font-semibold text-navy shadow-lg focus:not-sr-only">Skip to content</a>
     <header className="mx-auto flex max-w-content items-center justify-between gap-4 px-5 py-6 md:px-8">
       <Link to="/" aria-label="MediCore AI home"><img src={LogoFull} alt="MediCore AI" className="h-12 w-auto" /></Link>
       <nav className="flex items-center gap-3" aria-label="Main navigation">
@@ -20,7 +21,7 @@ export default function LandingPage() {
         <Link className="rounded-full bg-navy px-5 py-3 text-sm font-semibold text-white hover:bg-blue" to="/register">Get started</Link>
       </nav>
     </header>
-    <main>
+    <main id="landing-content" tabIndex="-1">
       <section className="mx-auto max-w-[1440px] px-4 pt-5 md:px-8">
         <motion.div initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .2 }} className="overflow-hidden rounded-card bg-light-blue">
           <img src={HeroBanner} alt="MediCore AI healthcare banner with a clinician and care team" className="block w-full" />

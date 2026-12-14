@@ -37,6 +37,7 @@ function DashboardShell({ role }) {
   const matches = query.trim() ? links[role].filter(([label]) => label.toLowerCase().includes(query.trim().toLowerCase())) : [];
   function signOut() { logout(); navigate('/', { replace: true }); }
   return <div className="min-h-screen bg-canvas lg:flex">
+    <a href="#main-content" className="sr-only fixed left-4 top-4 z-50 rounded-full bg-white px-5 py-3 font-semibold text-navy shadow-lg focus:not-sr-only">Skip to content</a>
     {open && <button aria-label="Close navigation" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-navy/60 lg:hidden" />}
     <aside className={`fixed inset-y-0 left-0 z-40 flex flex-col bg-navy text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'} ${collapsed ? 'w-20' : 'w-72'}`}>
       <div className="flex h-24 items-center justify-between border-b border-white/10 px-5">
@@ -57,7 +58,7 @@ function DashboardShell({ role }) {
         <div className="flex items-center gap-3"><button className="rounded-xl p-2 hover:bg-slate-100 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={22} /></button><span className="font-display text-lg font-bold capitalize text-navy">{role} portal</span></div>
         <div className="flex items-center gap-3"><div className="relative hidden md:block"><label className="flex items-center gap-2 rounded-full bg-canvas px-4 py-2 text-sm text-muted"><Search size={16} /><span className="sr-only">Find a page</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Escape') setQuery(''); if (event.key === 'Enter' && matches.length) { navigate(`/${role}/${matches[0][1]}`); setQuery(''); } }} placeholder="Find a page" className="w-36 bg-transparent outline-none placeholder:text-muted" /></label>{query && <div className="absolute right-0 top-full z-30 mt-2 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg">{matches.length ? matches.map(([label, path]) => <NavLink key={label} to={path || '.'} onClick={() => setQuery('')} className="block rounded-xl px-3 py-2 text-sm text-navy hover:bg-light-blue">{label}</NavLink>) : <p className="px-3 py-2 text-sm text-muted">No matching page</p>}</div>}</div><NavLink to="notifications" aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'} className="relative rounded-full p-2 text-muted hover:bg-canvas"><Bell size={20} />{unreadCount > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-teal px-1 text-[10px] font-bold text-navy">{unreadCount > 9 ? '9+' : unreadCount}</span>}</NavLink><div className="grid h-10 w-10 place-items-center rounded-full bg-light-blue font-bold text-blue" title={user?.fullName}>{user?.fullName?.slice(0, 1) || '?'}</div></div>
       </header>
-      <main className="mx-auto max-w-content px-5 py-8 md:px-8"><Outlet /></main>
+      <main id="main-content" tabIndex="-1" className="mx-auto max-w-content px-5 pb-28 pt-8 md:px-8"><Outlet /></main>
       <AssessmentAssistant role={role} />
     </div>
   </div>;
