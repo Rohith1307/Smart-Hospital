@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import java.time.Duration;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 
 @Component
@@ -25,41 +26,48 @@ public class AiServiceClient {
 
     public void assessTriage(TriageAssessment assessment, TriageRequest req) {
         WebClient client = webClientBuilder.baseUrl(aiServiceBaseUrl).build();
-        Map<String, Object> payload = Map.ofEntries(
-                Map.entry("age",                req.getAge() != null ? req.getAge() : 0),
-                Map.entry("primarySymptom",     req.getPrimarySymptom()),
-                Map.entry("symptomDescription", req.getSymptomDescription() != null ? req.getSymptomDescription() : ""),
-                Map.entry("symptomDuration",    req.getSymptomDuration() != null ? req.getSymptomDuration() : ""),
-                Map.entry("severityScore",      req.getSeverityScore()),
-                Map.entry("temperature",        req.getTemperature() != null ? req.getTemperature() : 0),
-                Map.entry("heartRate",          req.getHeartRate() != null ? req.getHeartRate() : 0),
-                Map.entry("bloodPressure",      req.getBloodPressure() != null ? req.getBloodPressure() : ""),
-                Map.entry("oxygenSaturation",   req.getOxygenSaturation() != null ? req.getOxygenSaturation() : 0),
-                Map.entry("respiratoryRate",    req.getRespiratoryRate() != null ? req.getRespiratoryRate() : 0),
-                Map.entry("relevantHistory",    req.getRelevantHistory() != null ? req.getRelevantHistory() : ""),
-                Map.entry("allergies",          req.getAllergies() != null ? req.getAllergies() : ""),
-                Map.entry("currentMedications", req.getCurrentMedications() != null ? req.getCurrentMedications() : "")
-        );
+        Map<String, Object> payload = buildPayload(req);
 
         @SuppressWarnings("unchecked")
         Map<String, Object> response = client.post().uri("/api/triage/assess")
                 .bodyValue(payload).retrieve().bodyToMono(Map.class)
                 .timeout(Duration.ofSeconds(timeoutSeconds)).block();
 
-        if (response != null) {
-            String level = (String) response.get("urgencyLevel");
-            if (level != null) assessment.setUrgencyLevel(TriageAssessment.UrgencyLevel.valueOf(level));
-            assessment.setRiskScore(response.get("riskScore") instanceof Number n ? n.intValue() : null);
-            assessment.setScoreType((String) response.get("scoreType"));
-            assessment.setRecommendedSpecialty((String) response.get("recommendedSpecialty"));
-            assessment.setRecommendedAction((String) response.get("recommendedAction"));
-            assessment.setRequiresHumanReview(response.get("requiresHumanReview") instanceof Boolean b ? b : true);
-            assessment.setModelVersion((String) response.get("modelVersion"));
-            @SuppressWarnings("unchecked")
-            List<String> factors = (List<String>) response.get("riskFactors");
-            if (factors != null) assessment.setRiskFactors(String.join("||", factors));
-            log.info("AI triage complete: urgency={}", assessment.getUrgencyLevel());
+        if (response == null || !(response.get("urgencyLevel") instanceof String level)
+                || !(response.get("riskScore") instanceof Number score)
+                || !(response.get("recommendedSpecialty") instanceof String)
+                || !(response.get("recommendedAction") instanceof String)) {
+            throw new IllegalStateException("AI service returned an incomplete assessment");
         }
+        assessment.setUrgencyLevel(TriageAssessment.UrgencyLevel.valueOf(level));
+        assessment.setRiskScore(score.intValue());
+        assessment.setScoreType((String) response.get("scoreType"));
+        assessment.setRecommendedSpecialty((String) response.get("recommendedSpecialty"));
+        assessment.setRecommendedAction((String) response.get("recommendedAction"));
+        assessment.setRequiresHumanReview(true);
+        assessment.setModelVersion((String) response.get("modelVersion"));
+        @SuppressWarnings("unchecked")
+        List<String> factors = (List<String>) response.get("riskFactors");
+        if (factors != null) assessment.setRiskFactors(String.join("||", factors));
+        log.info("AI triage complete: urgency={}", assessment.getUrgencyLevel());
+    }
+
+    static Map<String, Object> buildPayload(TriageRequest req) {
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("age", req.getAge());
+        payload.put("primarySymptom", req.getPrimarySymptom());
+        payload.put("severityScore", req.getSeverityScore());
+        payload.put("symptomDescription", req.getSymptomDescription() != null ? req.getSymptomDescription() : "");
+        payload.put("symptomDuration", req.getSymptomDuration() != null ? req.getSymptomDuration() : "");
+        payload.put("relevantHistory", req.getRelevantHistory() != null ? req.getRelevantHistory() : "");
+        payload.put("allergies", req.getAllergies() != null ? req.getAllergies() : "");
+        payload.put("currentMedications", req.getCurrentMedications() != null ? req.getCurrentMedications() : "");
+        if (req.getTemperature() != null) payload.put("temperature", req.getTemperature());
+        if (req.getHeartRate() != null) payload.put("heartRate", req.getHeartRate());
+        if (req.getBloodPressure() != null && !req.getBloodPressure().isBlank()) payload.put("bloodPressure", req.getBloodPressure());
+        if (req.getOxygenSaturation() != null) payload.put("oxygenSaturation", req.getOxygenSaturation());
+        if (req.getRespiratoryRate() != null) payload.put("respiratoryRate", req.getRespiratoryRate());
+        return payload;
     }
 
     public boolean isHealthy() {

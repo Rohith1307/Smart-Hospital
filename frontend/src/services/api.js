@@ -19,7 +19,11 @@ api.interceptors.response.use(
       sessionStorage.removeItem('medicore_token');
       window.dispatchEvent(new Event('medicore:unauthorized'));
     }
-    return Promise.reject(new Error(error.response?.data?.message || error.message || 'Request failed'));
+    const fieldErrors = error.response?.data?.data;
+    const details = fieldErrors && typeof fieldErrors === 'object' && !Array.isArray(fieldErrors)
+      ? Object.values(fieldErrors).filter(Boolean).join(' ')
+      : '';
+    return Promise.reject(new Error(details || error.response?.data?.message || error.message || 'Request failed'));
   },
 );
 
