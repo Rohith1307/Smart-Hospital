@@ -25,14 +25,38 @@ export default function AssessmentAssistant({ role }) {
   const [error, setError] = useState('');
   const recognitionRef = useRef(null);
   const textareaRef = useRef(null);
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const triggerRef = useRef(null);
   const draftRef = useRef('');
   const detailsRef = useRef('');
   const SpeechRecognition = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
 
   useEffect(() => {
-    if (open && role === 'patient') textareaRef.current?.focus();
+    if (open) (role === 'patient' ? textareaRef.current : closeButtonRef.current)?.focus();
   }, [open, role]);
   useEffect(() => () => recognitionRef.current?.abort(), []);
+  useEffect(() => {
+    if (!open) return;
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = dialogRef.current?.querySelectorAll('button:not([disabled]), textarea, input');
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus();
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open]);
   useEffect(() => {
     if (!open || role !== 'patient' || draft.trim().length < 3) {
       setGuideQuestion(fallbackQuestion);
@@ -95,7 +119,7 @@ export default function AssessmentAssistant({ role }) {
       setListening(true);
     } catch { setListening(false); setError('Voice input could not start. You can type your symptoms instead.'); }
   }
-  function close() { recognitionRef.current?.abort(); setListening(false); setOpen(false); }
+  function close() { recognitionRef.current?.abort(); setListening(false); setOpen(false); triggerRef.current?.focus(); }
   function continueToAssessment() {
     if (!draft.trim()) return;
     navigate('/patient/assessment', { state: { symptomDraft: draft.trim(), symptomDescription: details.trim(), symptomDuration: duration.trim(), severityScore: severity } });
@@ -103,8 +127,8 @@ export default function AssessmentAssistant({ role }) {
   }
 
   return <div className="fixed bottom-5 right-5 z-30 sm:bottom-7 sm:right-7">
-    {open && <section role="dialog" aria-label="AI health assistant" className="mb-3 w-[min(22rem,calc(100vw-2.5rem))] rounded-card border border-slate-200 bg-white p-5 shadow-2xl">
-      <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-blue">MediCore AI</p><h2 className="mt-1 text-lg font-bold">Assessment guide</h2></div><button aria-label="Close assistant" onClick={close} className="rounded-full p-2 hover:bg-slate-100"><X size={18} /></button></div>
+    {open && <section id="assessment-guide-dialog" ref={dialogRef} role="dialog" aria-modal="true" aria-label="AI health assistant" className="mb-3 w-[min(22rem,calc(100vw-2.5rem))] rounded-card border border-slate-200 bg-white p-5 shadow-2xl">
+      <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-blue">MediCore AI</p><h2 className="mt-1 text-lg font-bold">Assessment guide</h2></div><button ref={closeButtonRef} aria-label="Close assistant" onClick={close} className="rounded-full p-2 hover:bg-slate-100"><X size={18} /></button></div>
       {role === 'patient' ? <>
         <p className="mt-3 text-sm leading-6 text-muted">Let’s prepare your assessment together. Your answers will fill the form for clinician review.</p>
         <p className="mt-4 text-xs font-bold uppercase tracking-wider text-blue">1 · What are you feeling?</p>
@@ -128,6 +152,6 @@ export default function AssessmentAssistant({ role }) {
         <p className="mt-4 text-xs leading-5 text-muted">Voice input depends on browser support and may use your browser’s speech service. This guide gives no medical advice; every assessment needs a clinician.</p>
       </> : <><p className="mt-3 text-sm leading-6 text-muted">Open the clinical tools you need. Assessment results support your review and clinical judgment.</p><div className="mt-4 grid gap-2">{shortcuts[role]?.map(([label, path]) => <Button key={path} variant="secondary" onClick={() => { navigate(path); close(); }}>{label} <ArrowRight size={16} /></Button>)}</div></>}
     </section>}
-    <button onClick={() => open ? close() : setOpen(true)} aria-expanded={open} aria-label={open ? 'Close AI health assistant' : 'Open AI health assistant'} className="ml-auto flex items-center gap-2 rounded-full bg-blue px-5 py-4 font-semibold text-white shadow-xl transition hover:bg-navy"><Sparkles size={19} /><span>Care guide</span></button>
+    <button ref={triggerRef} onClick={() => open ? close() : setOpen(true)} aria-controls="assessment-guide-dialog" aria-expanded={open} aria-label={open ? 'Close AI health assistant' : 'Open AI health assistant'} className="ml-auto flex items-center gap-2 rounded-full bg-blue px-5 py-4 font-semibold text-white shadow-xl transition hover:bg-navy"><Sparkles size={19} /><span>Care guide</span></button>
   </div>;
 }
