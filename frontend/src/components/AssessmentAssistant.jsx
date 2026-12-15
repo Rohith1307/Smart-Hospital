@@ -65,6 +65,8 @@ export default function AssessmentAssistant({ role }) {
       return;
     }
     const controller = new AbortController();
+    setGuideQuestion(fallbackQuestion);
+    setGuideUnavailable(false);
     setGuideLoading(true);
     const timer = window.setTimeout(async () => {
       try {
