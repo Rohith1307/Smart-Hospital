@@ -4,6 +4,7 @@ import com.medicore.dto.request.*;
 import com.medicore.dto.response.*;
 import com.medicore.security.UserDetailsImpl;
 import com.medicore.service.*;
+import com.medicore.integration.AiServiceClient;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -21,9 +22,12 @@ public class PatientController {
     private final TriageService triageService;
     private final AppointmentService appointmentService;
     private final NotificationService notificationService;
+    private final AiServiceClient aiServiceClient;
 
-    public PatientController(PatientService p, TriageService t, AppointmentService a, NotificationService n) {
+    public PatientController(PatientService p, TriageService t, AppointmentService a, NotificationService n,
+                             AiServiceClient ai) {
         this.patientService=p; this.triageService=t; this.appointmentService=a; this.notificationService=n;
+        this.aiServiceClient=ai;
     }
 
     @GetMapping("/me")
@@ -65,6 +69,14 @@ public class PatientController {
             @Valid @RequestBody TriageRequest req) {
         return ResponseEntity.ok(ApiResponse.success(triageService.submitAssessment(req, me),
                 "Assessment submitted. A clinician will review shortly."));
+    }
+
+    @PostMapping("/me/triage/guide")
+    @PreAuthorize("hasRole('PATIENT')")
+    @Operation(summary="Get a follow-up question for the symptom intake form")
+    public ResponseEntity<ApiResponse<IntakeGuideResponse>> getIntakeGuide(
+            @Valid @RequestBody IntakeGuideRequest req) {
+        return ResponseEntity.ok(ApiResponse.success(aiServiceClient.getIntakeGuide(req)));
     }
 
     @GetMapping("/me/triage")

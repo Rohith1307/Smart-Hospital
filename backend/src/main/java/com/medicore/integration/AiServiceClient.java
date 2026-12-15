@@ -1,6 +1,8 @@
 package com.medicore.integration;
 
 import com.medicore.dto.request.TriageRequest;
+import com.medicore.dto.request.IntakeGuideRequest;
+import com.medicore.dto.response.IntakeGuideResponse;
 import com.medicore.entity.TriageAssessment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,6 +52,19 @@ public class AiServiceClient {
         List<String> factors = (List<String>) response.get("riskFactors");
         if (factors != null) assessment.setRiskFactors(String.join("||", factors));
         log.info("AI triage complete: urgency={}", assessment.getUrgencyLevel());
+    }
+
+    public IntakeGuideResponse getIntakeGuide(IntakeGuideRequest request) {
+        IntakeGuideResponse response = webClientBuilder.baseUrl(aiServiceBaseUrl).build()
+                .post().uri("/api/triage/guide")
+                .bodyValue(Map.of("primarySymptom", request.getPrimarySymptom()))
+                .retrieve().bodyToMono(IntakeGuideResponse.class)
+                .timeout(Duration.ofSeconds(timeoutSeconds)).block();
+        if (response == null || response.getFollowUpQuestion() == null
+                || response.getFollowUpQuestion().isBlank()) {
+            throw new IllegalStateException("AI service returned an incomplete intake question");
+        }
+        return response;
     }
 
     static Map<String, Object> buildPayload(TriageRequest req) {

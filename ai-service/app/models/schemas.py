@@ -14,6 +14,14 @@ class UrgencyLevel(str, Enum):
     LOW = "LOW"
 
 
+class IntakeGuideRequest(BaseModel):
+    primarySymptom: str = Field(min_length=1, max_length=200)
+
+
+class IntakeGuideResponse(BaseModel):
+    followUpQuestion: str
+
+
 class TriageRequest(BaseModel):
     age: int = Field(ge=0, le=150, description="Patient age in years")
     primarySymptom: str = Field(min_length=1, max_length=200)

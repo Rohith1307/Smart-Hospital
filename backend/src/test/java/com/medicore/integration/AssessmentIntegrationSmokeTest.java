@@ -1,6 +1,7 @@
 package com.medicore.integration;
 
 import com.medicore.dto.request.TriageRequest;
+import com.medicore.dto.request.IntakeGuideRequest;
 import com.medicore.entity.User;
 import com.medicore.repository.TriageAssessmentRepository;
 import com.medicore.repository.UserRepository;
@@ -23,6 +24,7 @@ class AssessmentIntegrationSmokeTest {
     @Autowired private UserRepository users;
     @Autowired private TriageAssessmentRepository assessments;
     @Autowired private TriageService triage;
+    @Autowired private AiServiceClient ai;
 
     @Test
     void assessmentUsesPythonServiceAndPersistsClinicalReviewData() {
@@ -44,5 +46,15 @@ class AssessmentIntegrationSmokeTest {
         assertThat(result.getScoreType()).isEqualTo("RULE_BASED_REVIEW_REQUIRED");
         assertThat(result.getRequiresHumanReview()).isTrue();
         assertThat(assessments.findByPatientIdOrderByCreatedAtDesc(patient.getId())).hasSize(1);
+    }
+
+    @Test
+    void intakeGuideUsesPythonServiceWithoutReturningAnAssessment() {
+        IntakeGuideRequest request = new IntakeGuideRequest();
+        request.setPrimarySymptom("Headache");
+
+        var guide = ai.getIntakeGuide(request);
+
+        assertThat(guide.getFollowUpQuestion()).contains("changed");
     }
 }

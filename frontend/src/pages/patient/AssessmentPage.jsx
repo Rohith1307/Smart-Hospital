@@ -13,7 +13,7 @@ export default function AssessmentPage() {
   const location = useLocation();
   const profile = useApiData('/api/patients/me');
   const editedFields = useRef(new Set());
-  const [form, setForm] = useState(() => ({ ...initial, primarySymptom: location.state?.symptomDraft || '', symptomDuration: location.state?.symptomDuration || '', severityScore: location.state?.severityScore || 5 }));
+  const [form, setForm] = useState(() => ({ ...initial, primarySymptom: location.state?.symptomDraft || '', symptomDescription: location.state?.symptomDescription || '', symptomDuration: location.state?.symptomDuration || '', severityScore: location.state?.severityScore || 5 }));
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);

@@ -41,3 +41,11 @@ def test_assessment_accepts_saved_profile_context():
     )
 
     assert response.status_code == 200
+
+
+def test_guide_asks_follow_up_without_returning_clinical_assessment():
+    response = client.post("/api/triage/guide", json={"primarySymptom": "Headache"})
+
+    assert response.status_code == 200
+    assert "changed" in response.json()["followUpQuestion"]
+    assert set(response.json()) == {"followUpQuestion"}

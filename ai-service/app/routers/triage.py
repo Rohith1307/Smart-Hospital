@@ -1,9 +1,15 @@
 """Triage router — POST /api/triage/assess, GET /api/triage/health, GET /api/triage/model-info"""
 from fastapi import APIRouter
-from app.models.schemas import TriageRequest, TriageResponse, HealthResponse, ModelInfoResponse
+from app.models.schemas import TriageRequest, TriageResponse, HealthResponse, ModelInfoResponse, IntakeGuideRequest, IntakeGuideResponse
 from app.services.triage_service import assess_triage, MODEL_VERSION, SCORE_TYPE
+from app.services.intake_guide import build_intake_guide
 
 router = APIRouter(prefix="/api/triage", tags=["Triage"])
+
+
+@router.post("/guide", response_model=IntakeGuideResponse, summary="Get a non-diagnostic intake question")
+async def triage_guide(request: IntakeGuideRequest) -> IntakeGuideResponse:
+    return build_intake_guide(request)
 
 
 @router.post("/assess", response_model=TriageResponse, summary="Submit patient data for triage assessment")
