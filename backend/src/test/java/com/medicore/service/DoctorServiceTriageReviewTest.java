@@ -72,7 +72,7 @@ class DoctorServiceTriageReviewTest {
         QueueWebSocketService websocket = new QueueWebSocketService(null) {
             @Override public void broadcastQueueUpdate(List<QueueResponse> queue) { broadcasts.incrementAndGet(); }
         };
-        PatientService patientService = new PatientService(null, null, null, null, null, null, null);
+        PatientService patientService = new PatientService(null, null, null, null, null, null, null, null);
         DoctorService service = new DoctorService(users, null, null, null, null, triageRepo,
                 queueRepo, null, audit, websocket, patientService);
         UserDetailsImpl reviewer = new UserDetailsImpl(4L, "Dr Chen", "doctor@example.com", "", List.of());

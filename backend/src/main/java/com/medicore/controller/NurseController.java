@@ -73,8 +73,9 @@ public class NurseController {
     @GetMapping("/patients/{patientId}/vitals")
     @PreAuthorize("hasAnyRole('NURSE','DOCTOR','ADMIN')")
     @Operation(summary="Get vital sign history for a patient")
-    public ResponseEntity<ApiResponse<List<VitalSignsResponse>>> getVitals(@PathVariable Long patientId) {
-        return ResponseEntity.ok(ApiResponse.success(nurseService.getPatientVitals(patientId)));
+    public ResponseEntity<ApiResponse<List<VitalSignsResponse>>> getVitals(
+            @PathVariable Long patientId, @AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(nurseService.getPatientVitals(patientId, me)));
     }
 
     @GetMapping("/patients/{patientId}")

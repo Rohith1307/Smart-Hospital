@@ -10,6 +10,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.Arrays;
 import java.util.stream.Collectors;
 
 @Service
@@ -21,13 +22,16 @@ public class PatientService {
     private final NotificationRepository notificationRepository;
     private final ConsultationNoteRepository consultationNoteRepository;
     private final PrescriptionRepository prescriptionRepository;
+    private final PatientQueueRepository queueRepository;
 
     public PatientService(UserRepository u, PatientProfileRepository pp, AppointmentRepository a,
                           TriageAssessmentRepository t, NotificationRepository n,
-                          ConsultationNoteRepository notes, PrescriptionRepository prescriptions) {
+                          ConsultationNoteRepository notes, PrescriptionRepository prescriptions,
+                          PatientQueueRepository queue) {
         this.userRepository=u; this.patientProfileRepository=pp; this.appointmentRepository=a;
         this.triageAssessmentRepository=t; this.notificationRepository=n;
         this.consultationNoteRepository=notes; this.prescriptionRepository=prescriptions;
+        this.queueRepository=queue;
     }
 
     @Transactional(readOnly=true)
@@ -39,13 +43,22 @@ public class PatientService {
 
     @Transactional(readOnly=true)
     public PatientProfileResponse getPatientById(Long patientId, UserDetailsImpl viewer) {
-        boolean isSelf = viewer.getId().equals(patientId);
-        boolean isStaff = viewer.getAuthorities().stream().anyMatch(a ->
-                a.getAuthority().equals("ROLE_DOCTOR")||a.getAuthority().equals("ROLE_NURSE")||a.getAuthority().equals("ROLE_ADMIN"));
-        if (!isSelf && !isStaff) throw new AccessDeniedException("Access denied");
+        requirePatientAccess(patientId, viewer);
         User user = userRepository.findById(patientId).orElseThrow(() -> new ResourceNotFoundException("Patient","id",patientId));
         PatientProfile p = patientProfileRepository.findByUserId(patientId).orElseThrow(() -> new ResourceNotFoundException("PatientProfile","userId",patientId));
         return toResponse(user, p);
+    }
+
+    public void requirePatientAccess(Long patientId, UserDetailsImpl viewer) {
+        boolean isSelf = viewer.getId().equals(patientId);
+        boolean isDoctorOrAdmin = viewer.getAuthorities().stream().anyMatch(a ->
+                a.getAuthority().equals("ROLE_DOCTOR") || a.getAuthority().equals("ROLE_ADMIN"));
+        if (isSelf || isDoctorOrAdmin) return;
+        boolean isNurse = viewer.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_NURSE"));
+        boolean isAssigned = isNurse && queueRepository.existsByPatientIdAndAssignedNurseIdAndStatusIn(
+                patientId, viewer.getId(), Arrays.asList(PatientQueue.QueueStatus.WAITING,
+                        PatientQueue.QueueStatus.CALLED, PatientQueue.QueueStatus.IN_PROGRESS));
+        if (!isAssigned) throw new AccessDeniedException("Access to this patient requires an active assignment");
     }
 
     @Transactional

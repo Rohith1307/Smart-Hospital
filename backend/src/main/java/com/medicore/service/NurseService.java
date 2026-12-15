@@ -97,6 +97,7 @@ public class NurseService {
 
     @Transactional
     public VitalSignsResponse recordVitals(VitalSignsRequest req, UserDetailsImpl nurse) {
+        patientService.requirePatientAccess(req.getPatientId(), nurse);
         User patient = userRepository.findById(req.getPatientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Patient","id",req.getPatientId()));
         User nurseUser = userRepository.getReferenceById(nurse.getId());
@@ -109,7 +110,8 @@ public class NurseService {
 
         VitalSigns vs = VitalSigns.builder().patient(patient).recordedBy(nurseUser)
                 .temperature(req.getTemperature()).heartRate(req.getHeartRate())
-                .bloodPressure(req.getBloodPressure()).oxygenSaturation(req.getOxygenSaturation())
+                .bloodPressure(req.getBloodPressure() != null && !req.getBloodPressure().isBlank()
+                        ? req.getBloodPressure() : null).oxygenSaturation(req.getOxygenSaturation())
                 .respiratoryRate(req.getRespiratoryRate()).weight(req.getWeight()).height(req.getHeight())
                 .bmi(bmi).source(req.getSource()!=null?req.getSource():"STAFF_RECORDED").notes(req.getNotes())
                 .recordedAt(req.getRecordedAt()!=null?req.getRecordedAt():LocalDateTime.now()).build();
@@ -119,7 +121,8 @@ public class NurseService {
     }
 
     @Transactional(readOnly=true)
-    public List<VitalSignsResponse> getPatientVitals(Long patientId) {
+    public List<VitalSignsResponse> getPatientVitals(Long patientId, UserDetailsImpl viewer) {
+        patientService.requirePatientAccess(patientId, viewer);
         return vitalSignsRepository.findByPatientIdOrderByRecordedAtDesc(patientId)
                 .stream().map(this::toVitalsResponse).collect(Collectors.toList());
     }

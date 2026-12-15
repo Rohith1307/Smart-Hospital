@@ -133,8 +133,9 @@ public class DoctorController {
     @GetMapping("/patients/{patientId}/prescriptions")
     @PreAuthorize("hasAnyRole('DOCTOR','NURSE','ADMIN')")
     @Operation(summary="Get prescriptions for a patient")
-    public ResponseEntity<ApiResponse<List<PrescriptionResponse>>> getPatientPrescriptions(@PathVariable Long patientId) {
-        return ResponseEntity.ok(ApiResponse.success(doctorService.getPatientPrescriptions(patientId)));
+    public ResponseEntity<ApiResponse<List<PrescriptionResponse>>> getPatientPrescriptions(
+            @PathVariable Long patientId, @AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(doctorService.getPatientPrescriptions(patientId, me)));
     }
 
     @GetMapping("/patients/{patientId}")

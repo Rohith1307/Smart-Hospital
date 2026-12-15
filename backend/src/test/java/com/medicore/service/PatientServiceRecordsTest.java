@@ -33,7 +33,7 @@ class PatientServiceRecordsTest {
                     invokedMethod.set(method.getName() + ":" + args[0]);
                     return List.of(note);
                 });
-        PatientService service = new PatientService(null, null, null, null, null, notes, null);
+        PatientService service = new PatientService(null, null, null, null, null, notes, null, null);
 
         var result = service.getMyConsultationNotes(patient);
 
@@ -58,7 +58,7 @@ class PatientServiceRecordsTest {
                     invokedMethod.set(method.getName() + ":" + args[0]);
                     return List.of(prescription);
                 });
-        PatientService service = new PatientService(null, null, null, null, null, null, prescriptions);
+        PatientService service = new PatientService(null, null, null, null, null, null, prescriptions, null);
 
         var result = service.getMyPrescriptions(patient);
 

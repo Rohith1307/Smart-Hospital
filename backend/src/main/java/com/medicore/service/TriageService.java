@@ -82,6 +82,7 @@ public class TriageService {
 
     @Transactional(readOnly=true)
     public List<TriageResponse> getPatientTriageHistory(Long patientId, UserDetailsImpl viewer) {
+        patientService.requirePatientAccess(patientId, viewer);
         return triageRepository.findByPatientIdOrderByCreatedAtDesc(patientId)
                 .stream().map(patientService::toTriageResponse).collect(Collectors.toList());
     }

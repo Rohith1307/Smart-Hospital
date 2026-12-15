@@ -151,7 +151,8 @@ public class DoctorService {
     }
 
     @Transactional(readOnly=true)
-    public List<PrescriptionResponse> getPatientPrescriptions(Long patientId) {
+    public List<PrescriptionResponse> getPatientPrescriptions(Long patientId, UserDetailsImpl viewer) {
+        patientService.requirePatientAccess(patientId, viewer);
         return prescriptionRepository.findByPatientIdOrderByCreatedAtDesc(patientId)
                 .stream().map(this::toPrescriptionResponse).collect(Collectors.toList());
     }
