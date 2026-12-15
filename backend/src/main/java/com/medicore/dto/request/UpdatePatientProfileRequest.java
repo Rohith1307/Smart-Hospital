@@ -1,9 +1,21 @@
 package com.medicore.dto.request;
 import com.medicore.entity.PatientProfile;
+import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 public class UpdatePatientProfileRequest {
-    private String fullName, phone, bloodType, address, emergencyContactName, emergencyContactPhone, allergies, currentMedications, medicalHistory;
-    private LocalDate dateOfBirth;
+    @Size(max=100) @Pattern(regexp="(?s).*\\S.*\\S.*", message="Enter a full name with at least two characters")
+    private String fullName;
+    @Pattern(regexp="^$|^[+]?[0-9]{7,15}$", message="Invalid phone number")
+    private String phone;
+    @Size(max=10) private String bloodType;
+    @Size(max=500) private String address;
+    @Size(max=100) private String emergencyContactName;
+    @Pattern(regexp="^$|^[+]?[0-9]{7,15}$", message="Invalid emergency contact phone number")
+    private String emergencyContactPhone;
+    @Size(max=5000) private String allergies, currentMedications, medicalHistory;
+    @Past private LocalDate dateOfBirth;
     private PatientProfile.Gender gender;
     public String getFullName(){return fullName;} public void setFullName(String v){this.fullName=v;}
     public String getPhone(){return phone;} public void setPhone(String v){this.phone=v;}

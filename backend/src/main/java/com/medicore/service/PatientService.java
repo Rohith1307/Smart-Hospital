@@ -72,8 +72,8 @@ public class PatientService {
     public PatientProfileResponse updateProfile(UserDetailsImpl cu, UpdatePatientProfileRequest req) {
         User user = userRepository.findById(cu.getId()).orElseThrow(() -> new ResourceNotFoundException("User","id",cu.getId()));
         PatientProfile p = patientProfileRepository.findByUserId(user.getId()).orElseThrow(() -> new ResourceNotFoundException("PatientProfile","userId",user.getId()));
-        if (req.getFullName()!=null) user.setFullName(req.getFullName());
-        if (req.getPhone()!=null) user.setPhone(req.getPhone());
+        if (req.getFullName()!=null) user.setFullName(req.getFullName().trim());
+        if (req.getPhone()!=null) user.setPhone(req.getPhone().isBlank() ? null : req.getPhone());
         if (req.getDateOfBirth()!=null) p.setDateOfBirth(req.getDateOfBirth());
         if (req.getGender()!=null) p.setGender(req.getGender());
         if (req.getBloodType()!=null) p.setBloodType(req.getBloodType());
