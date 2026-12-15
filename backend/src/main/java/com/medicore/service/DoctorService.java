@@ -6,6 +6,7 @@ import com.medicore.dto.request.QueueStatusUpdateRequest;
 import com.medicore.dto.response.*;
 import com.medicore.entity.*;
 import com.medicore.exception.BadRequestException;
+import com.medicore.exception.ConflictException;
 import com.medicore.exception.ResourceNotFoundException;
 import com.medicore.repository.*;
 import com.medicore.security.UserDetailsImpl;
@@ -89,16 +90,26 @@ public class DoctorService {
 
     @Transactional
     public QueueResponse updateQueueStatus(Long queueId, QueueStatusUpdateRequest req, UserDetailsImpl doctor) {
-        PatientQueue entry = queueRepository.findById(queueId)
+        PatientQueue entry = queueRepository.findByIdForUpdate(queueId)
                 .orElseThrow(() -> new ResourceNotFoundException("QueueEntry","id",queueId));
-        entry.setStatus(req.getStatus());
-        if (req.getClinicianNote()!=null) entry.setClinicianNote(req.getClinicianNote());
+        PatientQueue.QueueStatus currentStatus = entry.getStatus();
+        PatientQueue.QueueStatus nextStatus = req.getStatus();
+        if (currentStatus == nextStatus && req.getAssignedDoctorId() == null && req.getClinicianNote() == null)
+            return toQueueResponse(entry);
+        if (currentStatus != nextStatus && !isAllowedQueueTransition(currentStatus, nextStatus))
+            throw new ConflictException("This queue status change is not allowed");
         if (req.getAssignedDoctorId()!=null) {
             User d = userRepository.findById(req.getAssignedDoctorId())
                     .orElseThrow(() -> new ResourceNotFoundException("Doctor","id",req.getAssignedDoctorId()));
+            DoctorProfile profile = doctorProfileRepository.findByUserId(d.getId())
+                    .orElseThrow(() -> new BadRequestException("Select a valid doctor"));
+            if (!Boolean.TRUE.equals(d.getEnabled()) || !Boolean.TRUE.equals(profile.getAvailable()))
+                throw new BadRequestException("This doctor is not available for assignment");
             entry.setAssignedDoctor(d);
         }
-        switch (req.getStatus()) {
+        entry.setStatus(nextStatus);
+        if (req.getClinicianNote()!=null) entry.setClinicianNote(req.getClinicianNote());
+        switch (nextStatus) {
             case CALLED -> entry.setCalledAt(LocalDateTime.now());
             case IN_PROGRESS -> entry.setStartedAt(LocalDateTime.now());
             case COMPLETED, CANCELLED -> entry.setCompletedAt(LocalDateTime.now());
@@ -107,9 +118,19 @@ public class DoctorService {
         queueRepository.save(entry);
         auditLogRepository.save(AuditLog.builder().user(userRepository.getReferenceById(doctor.getId()))
                 .action("QUEUE_STATUS_UPDATE").resourceType("PatientQueue").resourceId(queueId)
-                .details("Status → "+req.getStatus()).build());
+                .details("Status → "+nextStatus).build());
         wsService.broadcastQueueUpdate(getActiveQueue());
         return toQueueResponse(entry);
+    }
+
+    private boolean isAllowedQueueTransition(PatientQueue.QueueStatus current, PatientQueue.QueueStatus next) {
+        return switch (current) {
+            case WAITING -> next == PatientQueue.QueueStatus.CALLED || next == PatientQueue.QueueStatus.CANCELLED;
+            case CALLED -> next == PatientQueue.QueueStatus.IN_PROGRESS || next == PatientQueue.QueueStatus.CANCELLED;
+            case IN_PROGRESS -> next == PatientQueue.QueueStatus.COMPLETED || next == PatientQueue.QueueStatus.CANCELLED;
+            case ON_HOLD -> next == PatientQueue.QueueStatus.WAITING;
+            case COMPLETED, CANCELLED -> false;
+        };
     }
 
     @Transactional
