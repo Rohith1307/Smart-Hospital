@@ -37,6 +37,7 @@ public class StompAuthInterceptor implements ChannelInterceptor {
                 throw new AccessDeniedException("Invalid WebSocket token");
             }
             UserDetails user = userDetailsService.loadUserByUsername(jwtUtils.getEmailFromJwtToken(token));
+            if (!user.isEnabled()) throw new AccessDeniedException("This account is disabled");
             accessor.setUser(new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities()));
         } else if (accessor.getCommand() == StompCommand.SUBSCRIBE) {
             if (!(accessor.getUser() instanceof Authentication auth) || !auth.isAuthenticated()) {

@@ -15,11 +15,17 @@ public class UserDetailsImpl implements UserDetails {
     private final String email;
     @JsonIgnore private final String password;
     private final Collection<? extends GrantedAuthority> authorities;
+    private final boolean enabled;
 
     public UserDetailsImpl(Long id, String fullName, String email, String password,
                            Collection<? extends GrantedAuthority> authorities) {
+        this(id, fullName, email, password, authorities, true);
+    }
+
+    public UserDetailsImpl(Long id, String fullName, String email, String password,
+                           Collection<? extends GrantedAuthority> authorities, boolean enabled) {
         this.id = id; this.fullName = fullName; this.email = email;
-        this.password = password; this.authorities = authorities;
+        this.password = password; this.authorities = authorities; this.enabled = enabled;
     }
 
     public static UserDetailsImpl build(User user) {
@@ -27,7 +33,7 @@ public class UserDetailsImpl implements UserDetails {
                 .map(r -> new SimpleGrantedAuthority(r.getName().name()))
                 .collect(Collectors.toList());
         return new UserDetailsImpl(user.getId(), user.getFullName(),
-                user.getEmail(), user.getPassword(), auths);
+                user.getEmail(), user.getPassword(), auths, Boolean.TRUE.equals(user.getEnabled()));
     }
 
     public Long getId() { return id; }
@@ -38,5 +44,5 @@ public class UserDetailsImpl implements UserDetails {
     @Override public boolean isAccountNonExpired() { return true; }
     @Override public boolean isAccountNonLocked() { return true; }
     @Override public boolean isCredentialsNonExpired() { return true; }
-    @Override public boolean isEnabled() { return true; }
+    @Override public boolean isEnabled() { return enabled; }
 }

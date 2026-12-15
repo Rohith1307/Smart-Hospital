@@ -56,6 +56,22 @@ class StompAuthInterceptorTest {
     }
 
     @Test
+    void disabledAccountCannotOpenWebSocketConnection() {
+        UserDetailsServiceImpl disabledUsers = new UserDetailsServiceImpl(null) {
+            @Override public UserDetails loadUserByUsername(String email) {
+                return new UserDetailsImpl(4L, "Doctor", email, "",
+                        List.of(new SimpleGrantedAuthority("ROLE_DOCTOR")), false);
+            }
+        };
+        StompAuthInterceptor disabledInterceptor = new StompAuthInterceptor(jwt, disabledUsers);
+        StompHeaderAccessor connect = StompHeaderAccessor.create(StompCommand.CONNECT);
+        connect.addNativeHeader("Authorization", "Bearer valid");
+
+        assertThatThrownBy(() -> disabledInterceptor.preSend(message(connect), null))
+                .isInstanceOf(AccessDeniedException.class);
+    }
+
+    @Test
     void onlyStaffCanSubscribeToQueue() {
         StompHeaderAccessor patient = StompHeaderAccessor.create(StompCommand.SUBSCRIBE);
         patient.setDestination("/topic/queue");
