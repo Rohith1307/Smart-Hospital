@@ -5,7 +5,7 @@ import { LogoFull } from '../../assets';
 import { Button, Field } from '../../components/UI';
 import { homeFor, useAuth } from '../../context/AuthContext';
 
-const gmailPattern = /^[A-Z0-9._%+-]+@gmail\.com$/i;
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const passwordPattern = /^[A-Za-z](?=[A-Za-z0-9@]*@)[A-Za-z0-9@]{6,99}$/;
 
 export default function AuthPage({ mode }) {
@@ -15,7 +15,7 @@ export default function AuthPage({ mode }) {
   const [form, setForm] = useState({ fullName: '', email: '', password: '', phone: '', dateOfBirth: '' });
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
-  const gmailValid = gmailPattern.test(form.email.trim());
+  const emailValid = emailPattern.test(form.email.trim());
   const passwordValid = passwordPattern.test(form.password);
   if (user) return <Navigate to={homeFor(user.roles)} replace />;
 
@@ -24,7 +24,7 @@ export default function AuthPage({ mode }) {
     event.preventDefault(); setError('');
     if (registerMode) {
       if (form.fullName.trim().length < 2) { setError('Enter your full name.'); return; }
-      if (!gmailValid) { setError('Enter a valid Gmail address ending in @gmail.com.'); return; }
+      if (!emailValid) { setError('Enter a valid email address.'); return; }
       if (!passwordValid) { setError('Password must start with a letter, include @, be at least 7 characters, and use only letters, numbers, or @.'); return; }
       if (!form.dateOfBirth || form.dateOfBirth >= new Date().toISOString().slice(0, 10)) { setError('Enter a valid date of birth in the past.'); return; }
       if (form.phone && !/^[+]?[0-9]{7,15}$/.test(form.phone)) { setError('Enter a valid phone number or leave it blank.'); return; }
@@ -47,7 +47,7 @@ export default function AuthPage({ mode }) {
         <p className="mb-8 mt-3 text-muted">{registerMode ? 'Start your patient care journey.' : 'Sign in to your care workspace.'}</p>
         <form onSubmit={submit} noValidate={registerMode} className="space-y-5">
           {registerMode && <Field label="Full name" id="fullName" name="fullName" autoComplete="name" value={form.fullName} onChange={change} minLength={2} maxLength={100} required />}
-          <div><Field label={registerMode ? 'Gmail address' : 'Email address'} id="email" name="email" type="email" autoComplete="email" value={form.email} onChange={change} aria-invalid={registerMode && !!form.email && !gmailValid} aria-describedby={registerMode ? 'email-help' : undefined} required />{registerMode && <p id="email-help" className={`mt-2 text-xs ${form.email && !gmailValid ? 'text-red-700' : 'text-muted'}`}>Use your @gmail.com address for a patient account.</p>}</div>
+          <div><Field label="Email address" id="email" name="email" type="email" autoComplete="email" value={form.email} onChange={change} aria-invalid={registerMode && !!form.email && !emailValid} aria-describedby={registerMode ? 'email-help' : undefined} required />{registerMode && <p id="email-help" className={`mt-2 text-xs ${form.email && !emailValid ? 'text-red-700' : 'text-muted'}`}>Use a valid email address for your patient account.</p>}</div>
           <div><Field label="Password" id="password" name="password" type="password" autoComplete={registerMode ? 'new-password' : 'current-password'} value={form.password} onChange={change} aria-invalid={registerMode && !!form.password && !passwordValid} aria-describedby={registerMode ? 'password-help' : undefined} required />{registerMode && <p id="password-help" className={`mt-2 text-xs leading-5 ${form.password && !passwordValid ? 'text-red-700' : 'text-muted'}`}>At least 7 characters. Start with a letter, include @, and use only letters, numbers, or @.</p>}</div>
           {registerMode && <><Field label="Date of birth" id="dateOfBirth" name="dateOfBirth" type="date" value={form.dateOfBirth} onChange={change} max={new Date().toISOString().slice(0, 10)} required />
             <Field label="Phone number (optional)" id="phone" name="phone" type="tel" value={form.phone} onChange={change} pattern="[+]?[0-9]{7,15}" /></>}

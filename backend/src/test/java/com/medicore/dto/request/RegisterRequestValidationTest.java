@@ -12,19 +12,19 @@ class RegisterRequestValidationTest {
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
     @Test
-    void acceptsGmailAndPasswordWithAllowedCharacters() {
+    void acceptsEmailFromAnyDomainAndPasswordWithAllowedCharacters() {
         RegisterRequest request = validRequest();
-        request.setEmail("patient.name+care@gmail.com");
+        request.setEmail("patient.name+care@example.org");
         request.setPassword("Care@123");
         assertThat(validator.validate(request)).isEmpty();
     }
 
     @Test
-    void rejectsOtherDomainsAndPasswordsWithoutRequiredShape() {
+    void rejectsMalformedEmailAndPasswordsWithoutRequiredShape() {
         RegisterRequest request = validRequest();
-        request.setEmail("patient@example.com");
+        request.setEmail("patient-at-example.org");
         assertThat(validator.validate(request)).extracting(v -> v.getPropertyPath().toString()).contains("email");
-        request.setEmail("patient@gmail.com");
+        request.setEmail("patient@example.org");
         for (String password : new String[]{"1Care@12", "Care1234", "Care@1", "Care!123"}) {
             request.setPassword(password);
             assertThat(validator.validate(request)).extracting(v -> v.getPropertyPath().toString())
@@ -35,7 +35,7 @@ class RegisterRequestValidationTest {
     private RegisterRequest validRequest() {
         RegisterRequest request = new RegisterRequest();
         request.setFullName("Demo Patient");
-        request.setEmail("patient@gmail.com");
+        request.setEmail("patient@example.org");
         request.setPassword("Care@123");
         request.setDateOfBirth(LocalDate.of(2000, 1, 1));
         return request;

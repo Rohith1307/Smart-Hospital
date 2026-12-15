@@ -5,7 +5,8 @@ public class RegisterRequest {
     @NotBlank(message="Full name is required") @Size(min=2,max=100)
     private String fullName;
     @NotBlank(message="Email is required")
-    @Pattern(regexp="(?i)^[A-Z0-9._%+-]+@gmail\\.com$", message="Use a valid Gmail address ending in @gmail.com")
+    @Email(message="Use a valid email address")
+    @Pattern(regexp="^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", message="Use a valid email address")
     private String email;
     @NotBlank(message="Password is required")
     @Pattern(regexp="^[A-Za-z](?=[A-Za-z0-9@]*@)[A-Za-z0-9@]{6,99}$",
