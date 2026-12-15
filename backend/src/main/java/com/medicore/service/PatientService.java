@@ -4,6 +4,7 @@ import com.medicore.dto.request.UpdatePatientProfileRequest;
 import com.medicore.dto.response.*;
 import com.medicore.entity.*;
 import com.medicore.exception.ResourceNotFoundException;
+import com.medicore.exception.BadRequestException;
 import com.medicore.repository.*;
 import com.medicore.security.UserDetailsImpl;
 import org.springframework.security.access.AccessDeniedException;
@@ -59,6 +60,12 @@ public class PatientService {
                 patientId, viewer.getId(), Arrays.asList(PatientQueue.QueueStatus.WAITING,
                         PatientQueue.QueueStatus.CALLED, PatientQueue.QueueStatus.IN_PROGRESS));
         if (!isAssigned) throw new AccessDeniedException("Access to this patient requires an active assignment");
+    }
+
+    public void requirePatientAccount(User user) {
+        if (user.getRoles().stream().noneMatch(role -> role.getName() == Role.RoleName.ROLE_PATIENT)) {
+            throw new BadRequestException("Select a patient account");
+        }
     }
 
     @Transactional

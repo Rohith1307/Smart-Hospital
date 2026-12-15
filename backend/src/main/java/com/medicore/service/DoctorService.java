@@ -116,8 +116,17 @@ public class DoctorService {
     public ConsultationNoteResponse addConsultationNote(ConsultationNoteRequest req, UserDetailsImpl doctor) {
         User patient = userRepository.findById(req.getPatientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Patient","id",req.getPatientId()));
+        patientService.requirePatientAccount(patient);
         User docUser = userRepository.getReferenceById(doctor.getId());
-        Appointment appt = req.getAppointmentId()!=null ? appointmentRepository.findById(req.getAppointmentId()).orElse(null) : null;
+        Appointment appt = null;
+        if (req.getAppointmentId() != null) {
+            appt = appointmentRepository.findById(req.getAppointmentId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Appointment", "id", req.getAppointmentId()));
+            if (!appt.getPatient().getId().equals(patient.getId())
+                    || appt.getDoctor() == null || !appt.getDoctor().getId().equals(doctor.getId())) {
+                throw new BadRequestException("Appointment does not belong to this patient and doctor");
+            }
+        }
         ConsultationNote note = ConsultationNote.builder().patient(patient).doctor(docUser).appointment(appt)
                 .subjective(req.getSubjective()).objective(req.getObjective()).assessment(req.getAssessment())
                 .plan(req.getPlan()).diagnosis(req.getDiagnosis()).followUpInstructions(req.getFollowUpInstructions())
@@ -138,6 +147,7 @@ public class DoctorService {
     public PrescriptionResponse createPrescription(PrescriptionRequest req, UserDetailsImpl doctor) {
         User patient = userRepository.findById(req.getPatientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Patient","id",req.getPatientId()));
+        patientService.requirePatientAccount(patient);
         User docUser = userRepository.getReferenceById(doctor.getId());
         Prescription rx = Prescription.builder().patient(patient).doctor(docUser)
                 .medicationName(req.getMedicationName()).dosage(req.getDosage()).frequency(req.getFrequency())

@@ -100,6 +100,7 @@ public class NurseService {
         patientService.requirePatientAccess(req.getPatientId(), nurse);
         User patient = userRepository.findById(req.getPatientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Patient","id",req.getPatientId()));
+        patientService.requirePatientAccount(patient);
         User nurseUser = userRepository.getReferenceById(nurse.getId());
 
         Double bmi = null;
