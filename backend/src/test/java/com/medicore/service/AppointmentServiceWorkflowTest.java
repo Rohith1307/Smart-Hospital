@@ -5,6 +5,7 @@ import com.medicore.entity.Appointment;
 import com.medicore.entity.DoctorProfile;
 import com.medicore.entity.Notification;
 import com.medicore.entity.User;
+import com.medicore.exception.ConflictException;
 import com.medicore.repository.AppointmentRepository;
 import com.medicore.repository.DoctorProfileRepository;
 import com.medicore.repository.NotificationRepository;
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class AppointmentServiceWorkflowTest {
     private final User patient = user(1L, "Patient", "patient@example.com");
@@ -64,12 +66,29 @@ class AppointmentServiceWorkflowTest {
         assertThat(pushedEmails).containsExactly(patient.getEmail());
     }
 
+    @Test
+    void completedVisitCannotBeReopenedOrRenotified() {
+        AppointmentService service = service();
+        Appointment appointment = new Appointment();
+        appointment.setPatient(patient);
+        appointment.setDoctor(doctor);
+        appointment.setAppointmentDateTime(LocalDateTime.now().minusDays(1));
+        appointment.setStatus(Appointment.AppointmentStatus.COMPLETED);
+        savedAppointment = appointment;
+
+        assertThatThrownBy(() -> service.updateStatus(9L, Appointment.AppointmentStatus.SCHEDULED,
+                principal(2L, "ROLE_DOCTOR")))
+                .isInstanceOf(ConflictException.class);
+        assertThat(notices).isEmpty();
+        assertThat(pushedEmails).isEmpty();
+    }
+
     private AppointmentService service() {
         AppointmentRepository appointments = (AppointmentRepository) Proxy.newProxyInstance(
                 getClass().getClassLoader(), new Class<?>[]{AppointmentRepository.class},
                 (proxy, method, args) -> switch (method.getName()) {
                     case "save" -> { savedAppointment = (Appointment) args[0]; yield savedAppointment; }
-                    case "findById" -> Optional.of(savedAppointment);
+                    case "findByIdForUpdate" -> Optional.of(savedAppointment);
                     default -> throw new UnsupportedOperationException(method.getName());
                 });
         UserRepository users = (UserRepository) Proxy.newProxyInstance(

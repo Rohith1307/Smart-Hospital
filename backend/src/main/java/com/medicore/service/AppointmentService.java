@@ -5,6 +5,7 @@ import com.medicore.dto.response.AppointmentResponse;
 import com.medicore.entity.*;
 import com.medicore.exception.ResourceNotFoundException;
 import com.medicore.exception.BadRequestException;
+import com.medicore.exception.ConflictException;
 import com.medicore.repository.*;
 import com.medicore.websocket.QueueWebSocketService;
 import com.medicore.security.UserDetailsImpl;
@@ -62,13 +63,15 @@ public class AppointmentService {
 
     @Transactional
     public AppointmentResponse updateStatus(Long apptId, Appointment.AppointmentStatus newStatus, UserDetailsImpl cu) {
-        Appointment appt = appointmentRepository.findById(apptId)
+        Appointment appt = appointmentRepository.findByIdForUpdate(apptId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment","id",apptId));
         boolean isPatient = appt.getPatient().getId().equals(cu.getId());
         boolean isDoctor = appt.getDoctor()!=null && appt.getDoctor().getId().equals(cu.getId());
         boolean isAdmin = cu.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
         if (!isPatient && !isDoctor && !isAdmin) throw new AccessDeniedException("Cannot modify this appointment");
         if (appt.getStatus() == newStatus) return patientService.toAppointmentResponse(appt);
+        if (!isAllowedAppointmentTransition(appt.getStatus(), newStatus))
+            throw new ConflictException("This appointment status change is not allowed");
         appt.setStatus(newStatus);
         appointmentRepository.save(appt);
         notificationRepository.save(Notification.builder().user(appt.getPatient())
@@ -77,6 +80,21 @@ public class AppointmentService {
                 .type(Notification.NotificationType.APPOINTMENT_UPDATE).build());
         wsService.sendUserNotification(appt.getPatient().getEmail());
         return patientService.toAppointmentResponse(appt);
+    }
+
+    private boolean isAllowedAppointmentTransition(Appointment.AppointmentStatus current,
+                                                   Appointment.AppointmentStatus next) {
+        return switch (current) {
+            case SCHEDULED -> next == Appointment.AppointmentStatus.CONFIRMED
+                    || next == Appointment.AppointmentStatus.IN_PROGRESS
+                    || next == Appointment.AppointmentStatus.CANCELLED
+                    || next == Appointment.AppointmentStatus.NO_SHOW;
+            case CONFIRMED -> next == Appointment.AppointmentStatus.IN_PROGRESS
+                    || next == Appointment.AppointmentStatus.CANCELLED
+                    || next == Appointment.AppointmentStatus.NO_SHOW;
+            case IN_PROGRESS -> next == Appointment.AppointmentStatus.COMPLETED;
+            case COMPLETED, CANCELLED, NO_SHOW -> false;
+        };
     }
 
     @Transactional(readOnly=true)
