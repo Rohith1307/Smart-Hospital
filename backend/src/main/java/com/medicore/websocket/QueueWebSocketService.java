@@ -19,10 +19,19 @@ public class QueueWebSocketService {
     }
 
     public void broadcastQueueUpdate(List<QueueResponse> queue) {
-        try {
-            messagingTemplate.convertAndSend("/topic/queue", queue);
-        } catch (Exception e) {
-            log.warn("WebSocket broadcast failed: {}", e.getMessage());
+        Runnable send = () -> {
+            try {
+                messagingTemplate.convertAndSend("/topic/queue", queue);
+            } catch (Exception e) {
+                log.warn("WebSocket broadcast failed: {}", e.getMessage());
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() { send.run(); }
+            });
+        } else {
+            send.run();
         }
     }
 
