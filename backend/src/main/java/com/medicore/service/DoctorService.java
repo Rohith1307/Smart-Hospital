@@ -44,7 +44,10 @@ public class DoctorService {
 
     @Transactional(readOnly=true)
     public List<DoctorProfileResponse> getAllDoctors() {
-        return doctorProfileRepository.findAll().stream().map(this::toDoctorResponse).collect(Collectors.toList());
+        return doctorProfileRepository.findAll().stream()
+                .filter(profile -> Boolean.TRUE.equals(profile.getAvailable())
+                        && Boolean.TRUE.equals(profile.getUser().getEnabled()))
+                .map(this::toDoctorResponse).collect(Collectors.toList());
     }
 
     @Transactional(readOnly=true)

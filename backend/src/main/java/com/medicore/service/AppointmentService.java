@@ -4,6 +4,7 @@ import com.medicore.dto.request.AppointmentRequest;
 import com.medicore.dto.response.AppointmentResponse;
 import com.medicore.entity.*;
 import com.medicore.exception.ResourceNotFoundException;
+import com.medicore.exception.BadRequestException;
 import com.medicore.repository.*;
 import com.medicore.websocket.QueueWebSocketService;
 import com.medicore.security.UserDetailsImpl;
@@ -17,13 +18,14 @@ import java.util.stream.Collectors;
 public class AppointmentService {
     private final AppointmentRepository appointmentRepository;
     private final UserRepository userRepository;
+    private final DoctorProfileRepository doctorProfileRepository;
     private final NotificationRepository notificationRepository;
     private final PatientService patientService;
     private final QueueWebSocketService wsService;
 
-    public AppointmentService(AppointmentRepository a, UserRepository u, NotificationRepository n,
+    public AppointmentService(AppointmentRepository a, UserRepository u, DoctorProfileRepository dp, NotificationRepository n,
                               PatientService p, QueueWebSocketService ws) {
-        this.appointmentRepository=a; this.userRepository=u; this.notificationRepository=n;
+        this.appointmentRepository=a; this.userRepository=u; this.doctorProfileRepository=dp; this.notificationRepository=n;
         this.patientService=p; this.wsService=ws;
     }
 
@@ -34,6 +36,11 @@ public class AppointmentService {
         if (req.getDoctorId() != null) {
             doctor = userRepository.findById(req.getDoctorId())
                     .orElseThrow(() -> new ResourceNotFoundException("Doctor","id",req.getDoctorId()));
+            DoctorProfile profile = doctorProfileRepository.findByUserId(req.getDoctorId())
+                    .orElseThrow(() -> new BadRequestException("Please select a valid doctor"));
+            if (!Boolean.TRUE.equals(doctor.getEnabled()) || !Boolean.TRUE.equals(profile.getAvailable())) {
+                throw new BadRequestException("This doctor is not available for appointments");
+            }
         }
         Appointment appt = Appointment.builder().patient(patientUser).doctor(doctor)
                 .appointmentDateTime(req.getAppointmentDateTime())
