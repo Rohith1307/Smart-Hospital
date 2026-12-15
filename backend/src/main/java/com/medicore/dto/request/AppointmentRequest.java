@@ -3,7 +3,7 @@ import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 public class AppointmentRequest {
-    private Long doctorId;
+    @NotNull private Long doctorId;
     @NotNull @Future private LocalDateTime appointmentDateTime;
     private String specialty, reason;
     public Long getDoctorId(){return doctorId;} public void setDoctorId(Long v){this.doctorId=v;}
