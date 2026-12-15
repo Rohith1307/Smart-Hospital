@@ -13,8 +13,8 @@ public class TriageRequest {
     @Min(50) @Max(100) private Integer oxygenSaturation;
     @Min(1) @Max(100) private Integer respiratoryRate;
     @NotNull @Min(0) @Max(150) private Integer age;
-    @Size(max=2000) private String relevantHistory;
-    @Size(max=1000) private String allergies, currentMedications;
+    @Size(max=5000) private String relevantHistory;
+    @Size(max=5000) private String allergies, currentMedications;
     public String getPrimarySymptom(){return primarySymptom;} public void setPrimarySymptom(String v){this.primarySymptom=v;}
     public String getSymptomDescription(){return symptomDescription;} public void setSymptomDescription(String v){this.symptomDescription=v;}
     public String getSymptomDuration(){return symptomDuration;} public void setSymptomDuration(String v){this.symptomDuration=v;}

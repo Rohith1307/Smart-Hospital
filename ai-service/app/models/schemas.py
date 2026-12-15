@@ -28,9 +28,9 @@ class TriageRequest(BaseModel):
     oxygenSaturation: Optional[int] = Field(default=None, ge=1, le=100, description="SpO2 %")
     respiratoryRate: Optional[int] = Field(default=None, ge=1, le=100, description="breaths/min")
 
-    relevantHistory: Optional[str] = Field(default="", max_length=2000)
-    allergies: Optional[str] = Field(default="", max_length=1000)
-    currentMedications: Optional[str] = Field(default="", max_length=1000)
+    relevantHistory: Optional[str] = Field(default="", max_length=5000)
+    allergies: Optional[str] = Field(default="", max_length=5000)
+    currentMedications: Optional[str] = Field(default="", max_length=5000)
 
     @field_validator("bloodPressure")
     def validate_blood_pressure(cls, v):

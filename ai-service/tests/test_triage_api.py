@@ -25,3 +25,19 @@ def test_assessment_requires_age():
     )
 
     assert response.status_code == 422
+
+
+def test_assessment_accepts_saved_profile_context():
+    response = client.post(
+        "/api/triage/assess",
+        json={
+            "age": 35,
+            "primarySymptom": "Headache",
+            "severityScore": 5,
+            "relevantHistory": "a" * 4000,
+            "allergies": "b" * 2000,
+            "currentMedications": "c" * 2000,
+        },
+    )
+
+    assert response.status_code == 200
