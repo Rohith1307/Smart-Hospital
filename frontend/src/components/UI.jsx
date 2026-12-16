@@ -24,8 +24,8 @@ export function Field({ label, id, className = '', ...props }) {
 }
 
 export function PanelState({ loading, error, empty, children }) {
-  if (loading) return <div className="animate-pulse rounded-card bg-slate-100 p-8 text-muted" role="status">Loading…</div>;
-  if (error) return <div className="rounded-card border border-red-200 bg-red-50 p-6 text-red-700" role="alert">{error}</div>;
+  if (loading) return <div className="panel-loading animate-pulse rounded-card p-8" role="status">Loading…</div>;
+  if (error) return <div className="panel-error rounded-card border p-6" role="alert">{error}</div>;
   if (empty) return <div className="panel-empty rounded-card border border-dashed p-8 text-center text-muted">Nothing here yet.</div>;
   return children;
 }

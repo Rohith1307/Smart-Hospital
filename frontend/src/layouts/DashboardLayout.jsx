@@ -51,7 +51,7 @@ function DashboardShell({ role }) {
   }, [profileOpen]);
   const matches = query.trim() ? links[role].filter(([label]) => label.toLowerCase().includes(query.trim().toLowerCase())) : [];
   function signOut() { logout(); navigate('/', { replace: true }); }
-  return <div className="min-h-screen bg-canvas lg:flex">
+  return <div className="dashboard-shell min-h-screen bg-canvas lg:flex">
     <a href="#main-content" className="sr-only fixed left-4 top-4 z-50 rounded-full bg-white px-5 py-3 font-semibold text-navy shadow-lg focus:not-sr-only">Skip to content</a>
     {open && <button aria-label="Close navigation" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-navy/60 lg:hidden" />}
     <aside className={`fixed inset-y-0 left-0 z-40 flex flex-col bg-navy text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'} ${collapsed ? 'w-20' : 'w-72'}`}>

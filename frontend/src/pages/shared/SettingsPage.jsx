@@ -7,6 +7,7 @@ import UserAvatar from '../../components/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
 import useApiData from '../../hooks/useApiData';
 import api from '../../services/api';
+import { getThemePreference, setThemePreference } from '../../utils/theme';
 
 const patientFields = [['Full name', 'fullName'], ['Phone', 'phone'], ['Blood type', 'bloodType'], ['Address', 'address'], ['Emergency contact name', 'emergencyContactName'], ['Emergency contact phone', 'emergencyContactPhone'], ['Allergies', 'allergies'], ['Current medications', 'currentMedications'], ['Medical history', 'medicalHistory']];
 const fieldMax = { fullName: 100, phone: 16, bloodType: 10, address: 500, emergencyContactName: 100, emergencyContactPhone: 16, allergies: 5000, currentMedications: 5000, medicalHistory: 5000 };
@@ -21,6 +22,7 @@ export default function SettingsPage({ role }) {
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
   const [largeText, setLargeText] = useState(() => localStorage.getItem('medicore_large_text') === 'true');
+  const [themeChoice, setThemeChoice] = useState(getThemePreference);
   const supportPhone = import.meta.env.VITE_SUPPORT_PHONE;
   useEffect(() => { if (role === 'patient' && profile.data) setForm(profile.data); }, [role, profile.data]);
 
@@ -72,6 +74,11 @@ export default function SettingsPage({ role }) {
     document.documentElement.classList.toggle('medicore-large-text', value);
   }
 
+  function changeTheme(value) {
+    setThemeChoice(value);
+    setThemePreference(value);
+  }
+
   const sections = [['general', 'General'], ...(role === 'patient' ? [['patient', 'Patient details']] : []), ['accessibility', 'Accessibility'], ['help', 'Help'], ['contact', 'Contact']];
   return <div className="max-w-5xl"><p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-blue">Account</p><h1 className="text-3xl font-bold">Settings</h1><p className="mt-2 text-muted">Manage your profile and find help.</p>
     <nav className="mt-7 flex flex-wrap gap-3" aria-label="Settings sections">{sections.map(([value, label]) => <button key={value} type="button" aria-pressed={section === value} onClick={() => { setSection(value); setMessage(''); }} className={`settings-section-button rounded-full px-4 py-2 text-sm font-semibold ${section === value ? 'text-white' : 'text-navy'}`}>{label}</button>)}</nav>
@@ -83,7 +90,11 @@ export default function SettingsPage({ role }) {
 
     {section === 'patient' && role === 'patient' && <Card className="dashboard-form-card mt-6"><h2 className="mb-5 text-xl font-bold">Edit patient details</h2><form onSubmit={save} className="grid gap-5 sm:grid-cols-2">{patientFields.map(([label, key]) => <Field key={key} id={key} label={label} value={form[key] || ''} onChange={(event) => setForm({ ...form, [key]: event.target.value })} required={key === 'fullName'} minLength={key === 'fullName' ? 2 : undefined} maxLength={fieldMax[key]} pattern={['phone', 'emergencyContactPhone'].includes(key) ? '[+]?[0-9]{7,15}' : undefined} type={['phone', 'emergencyContactPhone'].includes(key) ? 'tel' : 'text'} />)}<label className="block text-sm font-semibold">Gender<select value={form.gender || ''} onChange={(event) => setForm({ ...form, gender: event.target.value })} className="mt-2 w-full rounded-field border border-slate-200 bg-white px-4 py-3 font-normal"><option value="">Not specified</option>{['MALE', 'FEMALE', 'OTHER', 'PREFER_NOT_TO_SAY'].map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}</select></label><DateField label="Date of birth" id="dateOfBirth" value={form.dateOfBirth || ''} onChange={(event) => setForm({ ...form, dateOfBirth: event.target.value })} max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} required /><div className="sm:col-span-2"><Button type="submit" disabled={pending || profile.loading}>{pending ? 'Saving…' : 'Save changes'}</Button></div></form></Card>}
 
-    {section === 'accessibility' && <Card className="settings-dark-card mt-6"><h2 className="text-xl font-bold">Accessibility</h2><p className="mt-2 text-sm text-muted">Display preferences are saved on this device.</p><div className="mt-6 flex flex-wrap items-center justify-between gap-4"><div><p className="font-semibold">Larger text</p><p className="text-sm text-muted">Increase the size of text across the application.</p></div><button type="button" role="switch" aria-checked={largeText} onClick={() => changeTextSize(!largeText)} className={`rounded-full px-5 py-2 text-sm font-semibold ${largeText ? 'bg-blue text-white' : 'bg-slate-100 text-navy'}`}>{largeText ? 'On' : 'Off'}</button></div></Card>}
+    {section === 'accessibility' && <Card className="settings-dark-card mt-6">
+      <h2 className="text-xl font-bold">Accessibility</h2><p className="mt-2 text-sm text-muted">Display preferences are saved on this device.</p>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4"><div><p className="font-semibold">Larger text</p><p className="text-sm text-muted">Increase the size of text across the application.</p></div><button type="button" role="switch" aria-checked={largeText} onClick={() => changeTextSize(!largeText)} className={`rounded-full px-5 py-2 text-sm font-semibold ${largeText ? 'bg-blue text-white' : 'bg-slate-100 text-navy'}`}>{largeText ? 'On' : 'Off'}</button></div>
+      <div className="mt-7 border-t border-white/15 pt-6"><p className="font-semibold">Color theme</p><p className="mt-1 text-sm text-muted">Choose a theme or follow your device setting.</p><div className="mt-4 flex flex-wrap gap-3" role="group" aria-label="Color theme">{[['light', 'Light'], ['dark', 'Dark'], ['system', 'System']].map(([value, label]) => <button key={value} type="button" aria-pressed={themeChoice === value} onClick={() => changeTheme(value)} className={`theme-choice rounded-full border px-5 py-2 text-sm font-semibold ${themeChoice === value ? 'theme-choice-selected' : ''}`}>{label}</button>)}</div></div>
+    </Card>}
 
     {section === 'help' && <Card className="settings-dark-card mt-6"><h2 className="text-xl font-bold">Help</h2><div className="mt-5 space-y-5 text-sm leading-6"><div><h3 className="font-semibold">Where do I find my updates?</h3><p className="text-muted">Open <Link to={`/${role}/notifications`} className="font-semibold text-blue hover:underline">Notifications</Link> for recent account and care updates.</p></div><div><h3 className="font-semibold">How do I change my profile image?</h3><p className="text-muted">Open General, then choose Upload image. Your new image appears in the profile menu.</p></div>{role === 'patient' && <div><h3 className="font-semibold">How do I share symptoms?</h3><p className="text-muted">Use the Care Guide or open <Link to="/patient/assessment" className="font-semibold text-blue hover:underline">Symptom assessment</Link> to send details for clinician review.</p></div>}</div></Card>}
 

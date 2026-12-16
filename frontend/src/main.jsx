@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './routes/ProtectedRoute';
 import ErrorBoundary from './components/ErrorBoundary';
+import { initializeTheme } from './utils/theme';
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const DashboardLayout = lazy(() => import('./layouts/DashboardLayout'));
 const AuthPage = lazy(() => import('./pages/auth/AuthPage'));
@@ -27,6 +28,7 @@ const NurseAppointmentsPage = lazy(() => import('./pages/nurse/NurseAppointments
 import './styles/globals.css';
 
 document.documentElement.classList.toggle('medicore-large-text', localStorage.getItem('medicore_large_text') === 'true');
+initializeTheme();
 
 function App() {
   return <AuthProvider><BrowserRouter><ErrorBoundary><Suspense fallback={<div role="status" className="grid min-h-screen place-items-center text-muted">Loading…</div>}><Routes>
