@@ -26,6 +26,8 @@ const NurseAssignmentsPage = lazy(() => import('./pages/nurse/NurseAssignmentsPa
 const NurseAppointmentsPage = lazy(() => import('./pages/nurse/NurseAppointmentsPage'));
 import './styles/globals.css';
 
+document.documentElement.classList.toggle('medicore-large-text', localStorage.getItem('medicore_large_text') === 'true');
+
 function App() {
   return <AuthProvider><BrowserRouter><ErrorBoundary><Suspense fallback={<div role="status" className="grid min-h-screen place-items-center text-muted">Loading…</div>}><Routes>
     <Route path="/" element={<LandingPage />} />

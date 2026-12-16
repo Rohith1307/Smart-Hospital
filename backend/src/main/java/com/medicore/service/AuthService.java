@@ -25,11 +25,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Set;
+import java.util.Base64;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
 public class AuthService {
     private static final Logger log = LoggerFactory.getLogger(AuthService.class);
+    private static final Pattern AVATAR = Pattern.compile("^data:image/(png|jpeg);base64,([A-Za-z0-9+/]+={0,2})$");
+    private static final int MAX_AVATAR_BYTES = 1024 * 1024;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PatientProfileRepository patientProfileRepository;
@@ -81,7 +86,9 @@ public class AuthService {
         List<String> roles = ud.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority).collect(Collectors.toList());
         return AuthResponse.builder().token(jwt).type("Bearer")
-                .id(ud.getId()).fullName(ud.getFullName()).email(ud.getUsername()).roles(roles).build();
+                .id(ud.getId()).fullName(ud.getFullName()).email(ud.getUsername())
+                .avatarDataUrl(userRepository.findById(ud.getId()).map(User::getAvatarDataUrl).orElse(null))
+                .roles(roles).build();
     }
 
     public UserProfileResponse getCurrentUser(UserDetailsImpl cu) {
@@ -91,7 +98,43 @@ public class AuthService {
                 .map(r -> r.getName().name()).collect(Collectors.toList());
         return UserProfileResponse.builder()
                 .id(user.getId()).fullName(user.getFullName()).email(user.getEmail())
-                .phone(user.getPhone()).roles(roles).enabled(user.getEnabled())
+                .phone(user.getPhone()).avatarDataUrl(user.getAvatarDataUrl())
+                .roles(roles).enabled(user.getEnabled())
                 .createdAt(user.getCreatedAt()).build();
+    }
+
+    @Transactional
+    public UserProfileResponse updateAvatar(UserDetailsImpl currentUser, String dataUrl) {
+        Matcher match = dataUrl == null ? null : AVATAR.matcher(dataUrl);
+        if (match == null || !match.matches() || dataUrl.length() > 1_500_000) {
+            throw new BadRequestException("Choose a PNG or JPEG image under 1 MB");
+        }
+        byte[] bytes;
+        try { bytes = Base64.getDecoder().decode(match.group(2)); }
+        catch (IllegalArgumentException ex) { throw new BadRequestException("Choose a valid PNG or JPEG image"); }
+        if (bytes.length == 0 || bytes.length > MAX_AVATAR_BYTES || !matchesImageSignature(match.group(1), bytes)) {
+            throw new BadRequestException("Choose a PNG or JPEG image under 1 MB");
+        }
+        User user = userRepository.findById(currentUser.getId())
+                .orElseThrow(() -> new BadRequestException("User not found"));
+        user.setAvatarDataUrl(dataUrl);
+        userRepository.save(user);
+        return getCurrentUser(currentUser);
+    }
+
+    @Transactional
+    public UserProfileResponse removeAvatar(UserDetailsImpl currentUser) {
+        User user = userRepository.findById(currentUser.getId())
+                .orElseThrow(() -> new BadRequestException("User not found"));
+        user.setAvatarDataUrl(null);
+        userRepository.save(user);
+        return getCurrentUser(currentUser);
+    }
+
+    private boolean matchesImageSignature(String type, byte[] bytes) {
+        if ("png".equals(type)) return bytes.length >= 8 && bytes[0] == (byte) 0x89
+                && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G'
+                && bytes[4] == 13 && bytes[5] == 10 && bytes[6] == 26 && bytes[7] == 10;
+        return bytes.length >= 3 && bytes[0] == (byte) 0xff && bytes[1] == (byte) 0xd8 && bytes[2] == (byte) 0xff;
     }
 }

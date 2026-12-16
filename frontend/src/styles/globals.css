@@ -13,6 +13,7 @@
   --gradient-end: #06b6d4;
   --light-blue-bg: #e8f4fd;
 }
+html.medicore-large-text { font-size: 112.5%; }
 html { scroll-behavior: smooth; }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }

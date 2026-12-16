@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Activity, Bell, CalendarDays, ClipboardList, FileHeart, HeartPulse, LayoutDashboard, LogOut, Menu, Search, Settings, Stethoscope, Users, X } from 'lucide-react';
 import { LogoFull, LogoIcon } from '../assets';
 import { useAuth } from '../context/AuthContext';
 import AssessmentAssistant from '../components/AssessmentAssistant';
+import UserAvatar from '../components/UserAvatar';
 import { NotificationProvider, useNotifications } from '../context/NotificationContext';
 
 const links = {
@@ -35,6 +36,16 @@ function DashboardShell({ role }) {
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState('');
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileMenuRef = useRef(null);
+  useEffect(() => {
+    if (!profileOpen) return;
+    const closeOnOutside = (event) => { if (!profileMenuRef.current?.contains(event.target)) setProfileOpen(false); };
+    const closeOnEscape = (event) => { if (event.key === 'Escape') setProfileOpen(false); };
+    document.addEventListener('pointerdown', closeOnOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => { document.removeEventListener('pointerdown', closeOnOutside); document.removeEventListener('keydown', closeOnEscape); };
+  }, [profileOpen]);
   const matches = query.trim() ? links[role].filter(([label]) => label.toLowerCase().includes(query.trim().toLowerCase())) : [];
   function signOut() { logout(); navigate('/', { replace: true }); }
   return <div className="min-h-screen bg-canvas lg:flex">
@@ -57,7 +68,7 @@ function DashboardShell({ role }) {
     <div className="min-w-0 flex-1">
       <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-4 border-b border-white/10 bg-[#202c31] px-5 text-white md:px-8">
         <div className="flex items-center gap-3"><button className="rounded-xl p-2 hover:bg-white/10 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu size={22} /></button><span className="font-display text-lg font-bold capitalize">{role} portal</span></div>
-        <div className="flex items-center gap-3"><div className="relative hidden md:block"><label className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm text-slate-200"><Search size={16} /><span className="sr-only">Find a page</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Escape') setQuery(''); if (event.key === 'Enter' && matches.length) { navigate(`/${role}/${matches[0][1]}`); setQuery(''); } }} placeholder="Find a page" className="w-36 bg-transparent text-white outline-none placeholder:text-slate-400" /></label>{query && <div className="absolute right-0 top-full z-30 mt-2 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg">{matches.length ? matches.map(([label, path]) => <NavLink key={label} to={path || '.'} onClick={() => setQuery('')} className="block rounded-xl px-3 py-2 text-sm text-navy hover:bg-light-blue">{label}</NavLink>) : <p className="px-3 py-2 text-sm text-muted">No matching page</p>}</div>}</div><NavLink to="notifications" aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'} className="relative rounded-full p-2 text-slate-200 hover:bg-white/10"><Bell size={20} />{unreadCount > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-teal px-1 text-[10px] font-bold text-navy">{unreadCount > 9 ? '9+' : unreadCount}</span>}</NavLink><div className="grid h-10 w-10 place-items-center rounded-full bg-white/10 font-bold text-teal" title={user?.fullName}>{user?.fullName?.slice(0, 1) || '?'}</div></div>
+        <div className="flex items-center gap-3"><div className="relative hidden md:block"><label className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm text-slate-200"><Search size={16} /><span className="sr-only">Find a page</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Escape') setQuery(''); if (event.key === 'Enter' && matches.length) { navigate(`/${role}/${matches[0][1]}`); setQuery(''); } }} placeholder="Find a page" className="w-36 bg-transparent text-white outline-none placeholder:text-slate-400" /></label>{query && <div className="absolute right-0 top-full z-30 mt-2 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg">{matches.length ? matches.map(([label, path]) => <NavLink key={label} to={path || '.'} onClick={() => setQuery('')} className="block rounded-xl px-3 py-2 text-sm text-navy hover:bg-light-blue">{label}</NavLink>) : <p className="px-3 py-2 text-sm text-muted">No matching page</p>}</div>}</div><NavLink to="notifications" aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'} className="relative rounded-full p-2 text-slate-200 hover:bg-white/10"><Bell size={20} />{unreadCount > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-teal px-1 text-[10px] font-bold text-navy">{unreadCount > 9 ? '9+' : unreadCount}</span>}</NavLink><div ref={profileMenuRef} className="relative"><button type="button" onClick={() => setProfileOpen((value) => !value)} aria-label="Open profile menu" aria-expanded={profileOpen} aria-haspopup="menu" className="rounded-full focus-visible:outline"><UserAvatar user={user} className="h-10 w-10" /></button>{profileOpen && <div role="menu" className="absolute right-0 top-full z-50 mt-3 w-64 rounded-2xl border border-slate-200 bg-white p-2 text-navy shadow-xl"><div className="flex items-center gap-3 border-b border-slate-100 px-3 py-3"><UserAvatar user={user} className="h-12 w-12 bg-light-blue text-blue" /><div className="min-w-0"><p className="truncate font-semibold">{user?.fullName}</p><p className="truncate text-xs text-muted">{user?.email}</p></div></div><NavLink role="menuitem" to="settings" onClick={() => setProfileOpen(false)} className="mt-2 block rounded-xl px-3 py-2 text-sm hover:bg-light-blue">Profile and settings</NavLink><button role="menuitem" type="button" onClick={signOut} className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-light-blue">Sign out</button></div>}</div></div>
       </header>
       <main id="main-content" tabIndex="-1" className="mx-auto max-w-content px-5 pb-28 pt-8 md:px-8"><Outlet /></main>
       <AssessmentAssistant role={role} />

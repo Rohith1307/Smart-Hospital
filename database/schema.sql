@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS users (
     email      VARCHAR(150)  NOT NULL UNIQUE,
     password   VARCHAR(255)  NOT NULL,
     phone      VARCHAR(20),
+    avatar_data_url MEDIUMTEXT,
     enabled    TINYINT(1)    NOT NULL DEFAULT 1,
     created_at DATETIME(6)   NOT NULL,
     updated_at DATETIME(6)   NOT NULL,

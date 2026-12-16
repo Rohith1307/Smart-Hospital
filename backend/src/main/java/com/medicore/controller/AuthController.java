@@ -2,6 +2,7 @@ package com.medicore.controller;
 
 import com.medicore.dto.request.LoginRequest;
 import com.medicore.dto.request.RegisterRequest;
+import com.medicore.dto.request.UpdateAvatarRequest;
 import com.medicore.dto.response.ApiResponse;
 import com.medicore.dto.response.AuthResponse;
 import com.medicore.dto.response.UserProfileResponse;
@@ -38,5 +39,20 @@ public class AuthController {
     public ResponseEntity<ApiResponse<UserProfileResponse>> getCurrentUser(
             @AuthenticationPrincipal UserDetailsImpl currentUser) {
         return ResponseEntity.ok(ApiResponse.success(authService.getCurrentUser(currentUser)));
+    }
+
+    @PutMapping("/me/avatar")
+    @Operation(summary="Update my profile image")
+    public ResponseEntity<ApiResponse<UserProfileResponse>> updateAvatar(
+            @AuthenticationPrincipal UserDetailsImpl currentUser,
+            @Valid @RequestBody UpdateAvatarRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(authService.updateAvatar(currentUser, request.getImageDataUrl())));
+    }
+
+    @DeleteMapping("/me/avatar")
+    @Operation(summary="Remove my profile image")
+    public ResponseEntity<ApiResponse<UserProfileResponse>> removeAvatar(
+            @AuthenticationPrincipal UserDetailsImpl currentUser) {
+        return ResponseEntity.ok(ApiResponse.success(authService.removeAvatar(currentUser)));
     }
 }

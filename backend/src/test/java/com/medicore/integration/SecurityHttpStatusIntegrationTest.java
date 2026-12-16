@@ -20,6 +20,7 @@ class SecurityHttpStatusIntegrationTest {
     @Test
     void anonymousApiRequestReturnsUnauthorized() throws Exception {
         mvc.perform(get("/api/patients/me")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
     }
 
     @Test

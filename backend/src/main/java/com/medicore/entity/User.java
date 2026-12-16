@@ -25,6 +25,9 @@ public class User {
     @Column(length = 20)
     private String phone;
 
+    @Column(name = "avatar_data_url", columnDefinition = "MEDIUMTEXT")
+    private String avatarDataUrl;
+
     @Column(nullable = false)
     private Boolean enabled = true;
 
@@ -53,6 +56,8 @@ public class User {
     public void setPassword(String password) { this.password = password; }
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+    public String getAvatarDataUrl() { return avatarDataUrl; }
+    public void setAvatarDataUrl(String avatarDataUrl) { this.avatarDataUrl = avatarDataUrl; }
     public Boolean getEnabled() { return enabled; }
     public void setEnabled(Boolean enabled) { this.enabled = enabled; }
     public Set<Role> getRoles() { return roles; }
