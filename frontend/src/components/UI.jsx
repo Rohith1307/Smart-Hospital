@@ -19,13 +19,13 @@ export function Card({ children, className = '' }) {
 export function Field({ label, id, className = '', ...props }) {
   return <label className={`block text-sm font-semibold text-navy ${className}`} htmlFor={id}>
     <span className="mb-2 block">{label}</span>
-    <input id={id} className="w-full rounded-field border border-slate-200 bg-white px-4 py-3 font-normal outline-none focus:border-teal" {...props} />
+    <input id={id} className="w-full rounded-field border border-slate-200 bg-[#e4f0f3] px-4 py-3 font-normal outline-none focus:border-teal" {...props} />
   </label>;
 }
 
 export function PanelState({ loading, error, empty, children }) {
   if (loading) return <div className="animate-pulse rounded-card bg-slate-100 p-8 text-muted" role="status">Loading…</div>;
   if (error) return <div className="rounded-card border border-red-200 bg-red-50 p-6 text-red-700" role="alert">{error}</div>;
-  if (empty) return <div className="rounded-card border border-dashed border-slate-300 bg-[#dbeaf0] p-8 text-center text-muted">Nothing here yet.</div>;
+  if (empty) return <div className="panel-empty rounded-card border border-dashed p-8 text-center text-muted">Nothing here yet.</div>;
   return children;
 }

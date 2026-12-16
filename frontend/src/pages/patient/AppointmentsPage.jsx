@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button, Card, Field, PanelState } from '../../components/UI';
+import DateField from '../../components/DateField';
 import useApiData from '../../hooks/useApiData';
 import api from '../../services/api';
 
@@ -10,7 +11,7 @@ export default function AppointmentsPage() {
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
   async function submit(event) {
-    event.preventDefault(); setMessage(''); setPending(true);
+    event.preventDefault(); setMessage(''); if (!form.appointmentDateTime) { setMessage('Choose a date and time.'); return; } setPending(true);
     try {
       await api.post('/api/patients/me/appointments', { ...form, doctorId: form.doctorId ? Number(form.doctorId) : null });
       setForm({ doctorId: '', appointmentDateTime: '', specialty: '', reason: '' });
@@ -23,7 +24,7 @@ export default function AppointmentsPage() {
       <label className="block text-sm font-semibold">Doctor<select className="mt-2 w-full rounded-field border border-slate-200 bg-white px-4 py-3 font-normal" value={form.doctorId} onChange={(event) => setForm({ ...form, doctorId: event.target.value })} required><option value="">Select a doctor</option>{doctors.data?.map((doctor) => <option key={doctor.userId} value={doctor.userId}>{doctor.fullName} · {doctor.specialty}</option>)}</select></label>
       {doctors.error && <p role="alert" className="text-sm text-red-700">Could not load available doctors: {doctors.error}</p>}
       {!doctors.loading && !doctors.error && doctors.data?.length === 0 && <p role="status" className="text-sm text-muted">No doctors are available for appointments right now.</p>}
-      <Field label="Date and time" id="appointmentDateTime" type="datetime-local" value={form.appointmentDateTime} onChange={(event) => setForm({ ...form, appointmentDateTime: event.target.value })} required />
+      <DateField label="Date and time" id="appointmentDateTime" value={form.appointmentDateTime} onChange={(event) => setForm({ ...form, appointmentDateTime: event.target.value })} min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} includeTime required />
       <Field label="Specialty" id="specialty" value={form.specialty} onChange={(event) => setForm({ ...form, specialty: event.target.value })} />
       <Field label="Reason for visit" id="reason" value={form.reason} onChange={(event) => setForm({ ...form, reason: event.target.value })} />
       {message && <p role="status" className="text-sm text-blue">{message}</p>}<Button type="submit" disabled={pending || doctors.loading || !!doctors.error || !doctors.data?.length}>{pending ? 'Booking…' : 'Book appointment'}</Button>

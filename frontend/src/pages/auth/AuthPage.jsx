@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { LogoFull } from '../../assets';
 import { Button, Field } from '../../components/UI';
+import DateField from '../../components/DateField';
 import { homeFor, useAuth } from '../../context/AuthContext';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -30,7 +31,7 @@ export default function AuthPage({ mode }) {
       if (form.fullName.trim().length < 2) { setError('Enter your full name.'); return; }
       if (!emailValid) { setError('Enter a valid email address.'); return; }
       if (!passwordValid) { setError('Password must start with a letter, include @, be at least 7 characters, and use only letters, numbers, or @.'); return; }
-      if (!form.dateOfBirth || form.dateOfBirth >= new Date().toISOString().slice(0, 10)) { setError('Enter a valid date of birth in the past.'); return; }
+      if (!form.dateOfBirth || form.dateOfBirth >= new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)) { setError('Enter a valid date of birth in the past.'); return; }
       if (form.phone && !/^[+]?[0-9]{7,15}$/.test(form.phone)) { setError('Enter a valid phone number or leave it blank.'); return; }
     }
     setPending(true);
@@ -61,7 +62,7 @@ export default function AuthPage({ mode }) {
           {registerMode && <Field label="Full name" id="fullName" name="fullName" autoComplete="name" value={form.fullName} onChange={change} minLength={2} maxLength={100} required />}
           <div><Field label="Email address" id="email" name="email" type="email" autoComplete="email" value={form.email} onChange={change} aria-invalid={registerMode && !!form.email && !emailValid} aria-describedby={registerMode ? 'email-help' : undefined} required />{registerMode && <p id="email-help" className={`mt-2 text-xs ${form.email && !emailValid ? 'text-red-700' : 'text-muted'}`}>Use a valid email address for your patient account.</p>}</div>
           <div><Field label="Password" id="password" name="password" type="password" autoComplete={registerMode ? 'new-password' : 'current-password'} value={form.password} onChange={change} aria-invalid={registerMode && !!form.password && !passwordValid} aria-describedby={registerMode ? 'password-help' : undefined} required />{registerMode && <p id="password-help" className={`mt-2 text-xs leading-5 ${form.password && !passwordValid ? 'text-red-700' : 'text-muted'}`}>At least 7 characters. Start with a letter, include @, and use only letters, numbers, or @.</p>}</div>
-          {registerMode && <><Field label="Date of birth" id="dateOfBirth" name="dateOfBirth" type="date" value={form.dateOfBirth} onChange={change} max={new Date().toISOString().slice(0, 10)} required />
+          {registerMode && <><DateField label="Date of birth" id="dateOfBirth" name="dateOfBirth" value={form.dateOfBirth} onChange={change} max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} required />
             <Field label="Phone number (optional)" id="phone" name="phone" type="tel" value={form.phone} onChange={change} pattern="[+]?[0-9]{7,15}" /></>}
           {error && <p role="alert" className="rounded-field bg-red-50 p-4 text-sm text-red-700">{error}</p>}
           <Button type="submit" disabled={pending} className="w-full">{pending ? 'Please wait…' : registerMode ? 'Create account' : 'Sign in'} <ArrowRight size={17} /></Button>
