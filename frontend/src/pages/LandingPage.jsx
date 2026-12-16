@@ -14,7 +14,7 @@ const steps = [
 ];
 
 function LandingBrand({ dark, footer = false }) {
-  return <img src={dark ? LogoDark : LogoFull} alt="MediCore AI" className={`landing-brand-logo w-auto ${footer ? 'h-10' : 'h-11'} ${!dark && footer ? 'rounded-lg bg-white p-1' : ''}`} />;
+  return <img src={dark || footer ? LogoDark : LogoFull} alt="MediCore AI" className={`landing-brand-logo w-auto ${footer ? 'h-10' : 'h-11'}`} />;
 }
 
 export default function LandingPage() {
