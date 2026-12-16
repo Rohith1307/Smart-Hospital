@@ -10,11 +10,12 @@ const passwordPattern = /^[A-Za-z](?=[A-Za-z0-9@]*@)[A-Za-z0-9@]{6,99}$/;
 
 export default function AuthPage({ mode }) {
   const registerMode = mode === 'register';
-  const { user, login, register } = useAuth();
+  const { user, login, register, logout } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ fullName: '', email: '', password: '', phone: '', dateOfBirth: '' });
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+  const [signInFor, setSignInFor] = useState('patient');
   const emailValid = emailPattern.test(form.email.trim());
   const passwordValid = passwordPattern.test(form.password);
   if (user) return <Navigate to={homeFor(user.roles)} replace />;
@@ -33,6 +34,11 @@ export default function AuthPage({ mode }) {
     try {
       const payload = registerMode ? { ...form, fullName: form.fullName.trim(), email: form.email.trim().toLowerCase(), phone: form.phone || null } : { email: form.email.trim(), password: form.password };
       const result = await (registerMode ? register(payload) : login(payload));
+      if (!registerMode && (signInFor === 'patient' ? !result.roles.includes('ROLE_PATIENT') : !result.roles.some((role) => ['ROLE_DOCTOR', 'ROLE_NURSE'].includes(role)))) {
+        logout();
+        setError(signInFor === 'patient' ? 'This is a care team account. Select Care team sign in.' : 'This is a patient account. Select Patient sign in.');
+        return;
+      }
       navigate(homeFor(result.roles), { replace: true });
     } catch (requestError) { setError(requestError.message); }
     finally { setPending(false); }
@@ -44,7 +50,10 @@ export default function AuthPage({ mode }) {
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
         <p className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-blue">Welcome to MediCore AI</p>
         <h1 className="text-4xl font-bold">{registerMode ? 'Create your account' : 'Welcome back'}</h1>
-        <p className="mb-8 mt-3 text-muted">{registerMode ? 'Start your patient care journey.' : 'Sign in to your care workspace.'}</p>
+        <p className="mb-8 mt-3 text-muted">{registerMode ? 'Start your patient care journey.' : signInFor === 'patient' ? 'Sign in to your patient workspace.' : 'Sign in to your doctor or nurse workspace.'}</p>
+        {!registerMode && <div className="mb-6 grid grid-cols-2 rounded-full bg-white p-1 shadow-sm" role="group" aria-label="Choose sign in type">
+          {[['patient', 'Patient'], ['care-team', 'Doctor or nurse']].map(([value, label]) => <button key={value} type="button" aria-pressed={signInFor === value} onClick={() => { setSignInFor(value); setError(''); }} className={`rounded-full px-3 py-3 text-sm font-semibold transition ${signInFor === value ? 'bg-navy text-white' : 'text-muted hover:bg-light-blue hover:text-navy'}`}>{label}</button>)}
+        </div>}
         <form onSubmit={submit} noValidate={registerMode} className="space-y-5">
           {registerMode && <Field label="Full name" id="fullName" name="fullName" autoComplete="name" value={form.fullName} onChange={change} minLength={2} maxLength={100} required />}
           <div><Field label="Email address" id="email" name="email" type="email" autoComplete="email" value={form.email} onChange={change} aria-invalid={registerMode && !!form.email && !emailValid} aria-describedby={registerMode ? 'email-help' : undefined} required />{registerMode && <p id="email-help" className={`mt-2 text-xs ${form.email && !emailValid ? 'text-red-700' : 'text-muted'}`}>Use a valid email address for your patient account.</p>}</div>
@@ -54,7 +63,7 @@ export default function AuthPage({ mode }) {
           {error && <p role="alert" className="rounded-field bg-red-50 p-4 text-sm text-red-700">{error}</p>}
           <Button type="submit" disabled={pending} className="w-full">{pending ? 'Please wait…' : registerMode ? 'Create account' : 'Sign in'} <ArrowRight size={17} /></Button>
         </form>
-        <p className="mt-7 text-center text-sm text-muted">{registerMode ? 'Already have an account?' : 'New to MediCore AI?'} <Link className="font-semibold text-blue hover:underline" to={registerMode ? '/login' : '/register'}>{registerMode ? 'Sign in' : 'Create an account'}</Link></p>
+        {(registerMode || signInFor === 'patient') && <p className="mt-7 text-center text-sm text-muted">{registerMode ? 'Already have an account?' : 'New to MediCore AI?'} <Link className="font-semibold text-blue hover:underline" to={registerMode ? '/login' : '/register'}>{registerMode ? 'Sign in' : 'Create an account'}</Link></p>}
       </div>
       <p className="text-xs leading-5 text-muted">Assessment results are reviewed by qualified clinical staff.</p>
     </div>
