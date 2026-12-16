@@ -19,7 +19,7 @@ export default function AppointmentsPage() {
     finally { setPending(false); }
   }
   return <div><p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-blue">Your care</p><h1 className="text-3xl font-bold">Appointments</h1><p className="mt-2 text-muted">Schedule a visit and see your upcoming care.</p>
-    <div className="mt-8 grid gap-6 xl:grid-cols-[.9fr_1.1fr]"><Card><h2 className="mb-5 text-xl font-bold">Book an appointment</h2><form onSubmit={submit} className="space-y-5">
+    <div className="mt-8 grid gap-6 xl:grid-cols-[.9fr_1.1fr]"><Card className="dashboard-form-card"><h2 className="mb-5 text-xl font-bold">Book an appointment</h2><form onSubmit={submit} className="space-y-5">
       <label className="block text-sm font-semibold">Doctor<select className="mt-2 w-full rounded-field border border-slate-200 bg-white px-4 py-3 font-normal" value={form.doctorId} onChange={(event) => setForm({ ...form, doctorId: event.target.value })} required><option value="">Select a doctor</option>{doctors.data?.map((doctor) => <option key={doctor.userId} value={doctor.userId}>{doctor.fullName} · {doctor.specialty}</option>)}</select></label>
       {doctors.error && <p role="alert" className="text-sm text-red-700">Could not load available doctors: {doctors.error}</p>}
       {!doctors.loading && !doctors.error && doctors.data?.length === 0 && <p role="status" className="text-sm text-muted">No doctors are available for appointments right now.</p>}

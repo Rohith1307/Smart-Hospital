@@ -13,7 +13,7 @@ export function Button({ children, variant = 'primary', className = '', ...props
 
 export function Card({ children, className = '' }) {
   const reduced = useReducedMotion();
-  return <motion.div whileHover={reduced ? undefined : { y: -2 }} className={`rounded-card border border-slate-100 bg-white p-6 shadow-sm ${className}`}>{children}</motion.div>;
+  return <motion.div whileHover={reduced ? undefined : { y: -2 }} className={`dashboard-card rounded-card border p-6 shadow-sm ${className}`}>{children}</motion.div>;
 }
 
 export function Field({ label, id, className = '', ...props }) {
@@ -26,6 +26,6 @@ export function Field({ label, id, className = '', ...props }) {
 export function PanelState({ loading, error, empty, children }) {
   if (loading) return <div className="animate-pulse rounded-card bg-slate-100 p-8 text-muted" role="status">Loading…</div>;
   if (error) return <div className="rounded-card border border-red-200 bg-red-50 p-6 text-red-700" role="alert">{error}</div>;
-  if (empty) return <div className="rounded-card border border-dashed border-slate-300 bg-white p-8 text-center text-muted">Nothing here yet.</div>;
+  if (empty) return <div className="rounded-card border border-dashed border-slate-300 bg-[#dbeaf0] p-8 text-center text-muted">Nothing here yet.</div>;
   return children;
 }
