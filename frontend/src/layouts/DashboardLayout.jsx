@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Activity, Bell, CalendarDays, ClipboardList, FileHeart, HeartPulse, LayoutDashboard, LogOut, Menu, Moon, Search, Settings, Stethoscope, Sun, Users, X } from 'lucide-react';
-import { LogoFull, LogoIcon } from '../assets';
 import { useAuth } from '../context/AuthContext';
 import AssessmentAssistant from '../components/AssessmentAssistant';
 import UserAvatar from '../components/UserAvatar';
@@ -63,7 +62,7 @@ function DashboardShell({ role }) {
     {open && <button aria-label="Close navigation" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-navy/60 lg:hidden" />}
     <aside className={`fixed inset-y-0 left-0 z-40 flex flex-col bg-navy text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'} ${collapsed ? 'w-20' : 'w-72'}`}>
       <div className="flex h-24 items-center justify-between border-b border-white/10 px-5">
-        <NavLink to={`/${role}`} onClick={() => setOpen(false)} aria-label="MediCore home"><img src={collapsed ? LogoIcon : LogoFull} alt="MediCore AI" className={collapsed ? 'h-10 w-10' : 'w-44 rounded-lg bg-[#d5e7eb] p-1'} /></NavLink>
+        <NavLink to={`/${role}`} onClick={() => setOpen(false)} aria-label="MediCore home" className="brand-wordmark rounded-lg px-2 py-2 font-display font-bold tracking-tight"><span aria-hidden="true" className={collapsed ? 'text-2xl' : 'text-xl'}>{collapsed ? 'M' : <>Medi<span className="brand-core">Core</span> <span className="brand-ai">AI</span></>}</span></NavLink>
         <button className="rounded-lg p-2 hover:bg-white/10 lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X size={20} /></button>
       </div>
       <div className={`px-5 pt-8 text-xs font-bold uppercase tracking-[.2em] text-slate-400 ${collapsed ? 'sr-only' : ''}`}>{role} workspace</div>
