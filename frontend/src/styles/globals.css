@@ -53,6 +53,11 @@ h1, h2, h3, h4, nav { font-family: 'Samsung Sans', sans-serif; }
 .dashboard-search-shell:focus-within { background: #ffffff21; box-shadow: 0 0 0 2px #65dce8, 0 0 16px #00b5d82a; }
 .dashboard-search-input:focus, .dashboard-search-input:focus-visible { outline: none; box-shadow: none; }
 .dashboard-profile-menu .text-muted { color: #c7d5dd; }
+.notification-trigger svg { transform-origin: 50% 18%; }
+.notification-trigger:hover svg, .notification-trigger:focus-visible svg { animation: notification-bell .55s ease-in-out; }
+@keyframes notification-bell { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(12deg); } 65% { transform: rotate(-10deg); } }
+.theme-toggle { transition: color .2s ease, background-color .2s ease, transform .2s ease; }
+.theme-toggle:hover, .theme-toggle:focus-visible { color: #80e3ec; transform: translateY(-2px); }
 .auth-stage { position: relative; isolation: isolate; transition: background-color .5s ease, color .5s ease; }
 .auth-stage-patient { background: #fff; color: #0a1628; }
 .auth-stage-staff { background: #202c31; color: #fff; }
@@ -177,4 +182,5 @@ html[data-medicore-theme='dark'] main.bg-canvas .text-muted { color: #b7cad4; }
   .landing-button:hover, .landing-feature-card:hover, .dashboard-nav-link:hover { transform: none; }
   .settings-section-button:hover, .settings-section-button:focus-visible { transform: none; }
   .overview-action-link:hover { transform: none; }
+  .theme-toggle:hover, .theme-toggle:focus-visible { transform: none; }
 }

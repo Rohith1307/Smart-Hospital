@@ -7,7 +7,7 @@ import UserAvatar from '../../components/UserAvatar';
 import { useAuth } from '../../context/AuthContext';
 import useApiData from '../../hooks/useApiData';
 import api from '../../services/api';
-import { getThemePreference, setThemePreference } from '../../utils/theme';
+import { getThemePreference, setThemePreference, THEME_CHANGE_EVENT } from '../../utils/theme';
 
 const patientFields = [['Full name', 'fullName'], ['Phone', 'phone'], ['Blood type', 'bloodType'], ['Address', 'address'], ['Emergency contact name', 'emergencyContactName'], ['Emergency contact phone', 'emergencyContactPhone'], ['Allergies', 'allergies'], ['Current medications', 'currentMedications'], ['Medical history', 'medicalHistory']];
 const fieldMax = { fullName: 100, phone: 16, bloodType: 10, address: 500, emergencyContactName: 100, emergencyContactPhone: 16, allergies: 5000, currentMedications: 5000, medicalHistory: 5000 };
@@ -23,6 +23,11 @@ export default function SettingsPage({ role }) {
   const [pending, setPending] = useState(false);
   const [largeText, setLargeText] = useState(() => localStorage.getItem('medicore_large_text') === 'true');
   const [themeChoice, setThemeChoice] = useState(getThemePreference);
+  useEffect(() => {
+    const sync = () => setThemeChoice(getThemePreference());
+    window.addEventListener(THEME_CHANGE_EVENT, sync);
+    return () => window.removeEventListener(THEME_CHANGE_EVENT, sync);
+  }, []);
   const supportPhone = import.meta.env.VITE_SUPPORT_PHONE;
   useEffect(() => { if (role === 'patient' && profile.data) setForm(profile.data); }, [role, profile.data]);
 
