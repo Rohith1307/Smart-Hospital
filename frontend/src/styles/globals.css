@@ -29,6 +29,7 @@ h1, h2, h3, h4, nav { font-family: 'Samsung Sans', sans-serif; }
 .landing-nav-link:hover, .landing-nav-link:focus-visible { color: #1a56db; text-shadow: 0 0 16px #00b5d855; }
 .landing-nav-link:hover::after, .landing-nav-link:focus-visible::after { right: 0; }
 .landing-brand-logo { transition: filter .25s ease; }
+.landing-brand-logo:hover, a:focus-visible .landing-brand-logo { filter: drop-shadow(0 0 10px #00b5d899) drop-shadow(0 0 18px #2563eb55); }
 html[data-medicore-theme='dark'] .landing-brand-logo:hover, html[data-medicore-theme='dark'] a:focus-visible .landing-brand-logo { filter: drop-shadow(0 0 11px #5bd8cb80); }
 .landing-theme-toggle { color: #0a1628; background: #eff6f9; transition: background-color .25s ease, box-shadow .25s ease, transform .25s ease; }
 .landing-theme-toggle:hover { background: #e0f2f7; box-shadow: 0 0 18px #00b5d855; transform: translateY(-2px); }
