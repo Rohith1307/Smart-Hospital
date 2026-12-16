@@ -49,6 +49,26 @@ h1, h2, h3, h4, nav { font-family: 'Samsung Sans', sans-serif; }
 .landing-dark-tile:hover { border-color: #00b5d878; background: #ffffff17; box-shadow: 0 8px 28px #00b5d81c; }
 .dashboard-nav-link { transition: background-color .25s ease, color .25s ease, box-shadow .25s ease, transform .25s ease; }
 .dashboard-nav-link:hover { transform: translateX(3px); box-shadow: inset 3px 0 #00b5d8, 0 0 20px #00b5d826; }
+.dashboard-sidebar, .dashboard-topbar { transition: background-color .3s ease, color .3s ease, border-color .3s ease; }
+html[data-medicore-theme='light'] .dashboard-sidebar { background: #f3f8fa; color: #0a1628; border-right: 1px solid #d3e3e9; }
+html[data-medicore-theme='light'] .dashboard-sidebar > div:first-child, html[data-medicore-theme='light'] .dashboard-sidebar > div:last-child { border-color: #d3e3e9; }
+html[data-medicore-theme='light'] .dashboard-sidebar .text-slate-400 { color: #61788a; }
+html[data-medicore-theme='light'] .dashboard-sidebar .dashboard-nav-link:not([aria-current='page']), html[data-medicore-theme='light'] .dashboard-sidebar > div:last-child button { color: #354b5c; }
+html[data-medicore-theme='light'] .dashboard-sidebar .dashboard-nav-link:not([aria-current='page']):hover, html[data-medicore-theme='light'] .dashboard-sidebar > div:last-child button:hover, html[data-medicore-theme='light'] .dashboard-sidebar button[aria-label='Close menu']:hover { background: #deedf2; color: #0a1628; }
+html[data-medicore-theme='light'] .dashboard-sidebar .brand-wordmark { color: #0a1628; }
+html[data-medicore-theme='light'] .dashboard-sidebar .brand-core { color: #0a8e89; }
+html[data-medicore-theme='light'] .dashboard-sidebar .brand-ai { color: #1a56db; }
+html[data-medicore-theme='light'] .dashboard-sidebar .brand-wordmark:hover, html[data-medicore-theme='light'] .dashboard-sidebar .brand-wordmark:focus-visible { background: #e4f1f4; text-shadow: 0 0 14px #00b5d87a; }
+html[data-medicore-theme='light'] .dashboard-topbar { background: #f3f8fa; color: #0a1628; border-color: #d3e3e9; }
+html[data-medicore-theme='light'] .dashboard-topbar .text-slate-200 { color: #354b5c; }
+html[data-medicore-theme='light'] .dashboard-topbar .dashboard-search-shell { background: #e2edf1; color: #354b5c; }
+html[data-medicore-theme='light'] .dashboard-topbar .dashboard-search-shell:focus-within { background: #d9ebf0; }
+html[data-medicore-theme='light'] .dashboard-topbar .dashboard-search-input { color: #0a1628; }
+html[data-medicore-theme='light'] .dashboard-topbar .dashboard-search-input::placeholder { color: #61788a; }
+html[data-medicore-theme='light'] .dashboard-topbar .dashboard-search-results { background: #f7fbfc; border-color: #cbdfe6; color: #0a1628; }
+html[data-medicore-theme='light'] .dashboard-topbar .dashboard-search-results a { color: #0a1628; }
+html[data-medicore-theme='light'] .dashboard-topbar .dashboard-search-results a:hover { background: #deedf2; }
+html[data-medicore-theme='light'] .dashboard-topbar button[aria-label='Open profile menu'] > span { background: #d8e9ee; color: #0b7d93; }
 .brand-wordmark { color: #f7fbff; transition: color .25s ease, text-shadow .25s ease, background-color .25s ease; }
 .brand-core { color: #5bd8cb; }
 .brand-ai { color: #8ab5ff; }
