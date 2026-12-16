@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { LogoFull } from '../assets';
+import LogoDark from '../assets/images/brand/medicore-logo-dark.svg';
 import CareTeamImage from '../assets/images/hero/care-team-v2.png';
 import { setThemePreference, THEME_CHANGE_EVENT } from '../utils/theme';
 
@@ -13,9 +14,7 @@ const steps = [
 ];
 
 function LandingBrand({ dark, footer = false }) {
-  return dark
-    ? <span className={`brand-wordmark inline-flex items-center whitespace-nowrap rounded-lg px-1 py-2 font-bold ${footer ? 'text-xl' : 'text-2xl'}`}>Medi<span className="brand-core">Core</span><span className="brand-ai ml-1">AI</span></span>
-    : <img src={LogoFull} alt="MediCore AI" className={footer ? 'h-10 w-auto rounded-lg bg-white p-1' : 'h-11 w-auto'} />;
+  return <img src={dark ? LogoDark : LogoFull} alt="MediCore AI" className={`landing-brand-logo w-auto ${footer ? 'h-10' : 'h-11'} ${!dark && footer ? 'rounded-lg bg-white p-1' : ''}`} />;
 }
 
 export default function LandingPage() {

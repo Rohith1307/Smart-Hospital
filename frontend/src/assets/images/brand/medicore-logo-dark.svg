@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 64" width="580" height="128" role="img" aria-label="MediCore AI">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <path d="M25 13h14v12h12v14H39v12H25V39H13V25h12z" fill="#fff"/>
+  <circle cx="32" cy="32" r="5" fill="url(#g)"/>
+  <circle cx="32" cy="32" r="9.5" fill="none" stroke="url(#g)" stroke-width="1.5" opacity=".55"/>
+  <circle cx="32" cy="16.5" r="2" fill="url(#g)"/><circle cx="32" cy="47.5" r="2" fill="url(#g)"/>
+  <circle cx="16.5" cy="32" r="2" fill="url(#g)"/><circle cx="47.5" cy="32" r="2" fill="url(#g)"/>
+  <text x="76" y="43" font-family="Poppins, 'Segoe UI', Inter, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.5"><tspan fill="#f1f8fb">Medi</tspan><tspan fill="#5bd8cb">Core</tspan><tspan fill="#8ab5ff" dx="6" font-weight="600">AI</tspan></text>
+</svg>
