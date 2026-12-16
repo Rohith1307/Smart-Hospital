@@ -28,6 +28,9 @@ h1, h2, h3, h4, nav { font-family: 'Samsung Sans', sans-serif; }
 .landing-nav-link::after { content: ''; position: absolute; left: 0; right: 100%; bottom: 6px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #1a56db, #00b5d8); box-shadow: 0 0 12px #00b5d8a0; transition: right .25s ease; }
 .landing-nav-link:hover, .landing-nav-link:focus-visible { color: #1a56db; text-shadow: 0 0 16px #00b5d855; }
 .landing-nav-link:hover::after, .landing-nav-link:focus-visible::after { right: 0; }
+.landing-theme-toggle { color: #0a1628; background: #eff6f9; transition: background-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+.landing-theme-toggle:hover { background: #e0f2f7; box-shadow: 0 0 18px #00b5d855; transform: translateY(-2px); }
+.landing-theme-toggle:focus-visible { outline: 2px solid #1a56db; outline-offset: 3px; }
 .landing-button { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px; border-radius: 999px; padding: .75rem 1.4rem; font-weight: 700; font-size: .9rem; transition: transform .25s ease, box-shadow .25s ease, background-color .25s ease; }
 .landing-button:hover { transform: translateY(-2px); }
 .landing-button-dark { background: #0a1628; color: #fff; }
@@ -193,7 +196,8 @@ html[data-medicore-theme='dark'] .landing-page .text-muted { color: #b7cad4; }
 html[data-medicore-theme='dark'] .landing-page .landing-nav-link { color: #d2e4eb; }
 html[data-medicore-theme='dark'] .landing-page .landing-button-light { background: #263f4b; color: #edf7fa; }
 html[data-medicore-theme='dark'] .landing-page .landing-preview-panel { background: #172d38; }
-html[data-medicore-theme='dark'] .landing-header img, html[data-medicore-theme='dark'] .landing-page footer img { background: #d5e7eb; border-radius: 8px; padding: 2px; }
+html[data-medicore-theme='dark'] .landing-theme-toggle { color: #edf7fa; background: #263f4b; }
+html[data-medicore-theme='dark'] .landing-theme-toggle:hover { background: #365665; box-shadow: 0 0 20px #5bd8cb66; }
 html[data-medicore-theme='dark'] .auth-stage-dark, html[data-medicore-theme='dark'] .auth-stage-dark + aside { background: #0f202b; color: #edf7fa; }
 html[data-medicore-theme='dark'] .auth-stage-dark .text-muted, html[data-medicore-theme='dark'] .auth-stage-dark + aside .text-muted { color: #b7cad4; }
 html[data-medicore-theme='dark'] .auth-stage-dark .text-blue { color: #7bdcea; }
@@ -208,7 +212,7 @@ html[data-medicore-theme='dark'] main.bg-canvas .bg-white { background: #1a2c36;
 html[data-medicore-theme='dark'] main.bg-canvas .text-muted { color: #b7cad4; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-  .landing-button:hover, .landing-feature-card:hover, .dashboard-nav-link:hover { transform: none; }
+  .landing-button:hover, .landing-feature-card:hover, .dashboard-nav-link:hover, .landing-theme-toggle:hover { transform: none; }
   .settings-section-button:hover, .settings-section-button:focus-visible { transform: none; }
   .overview-action-link:hover { transform: none; }
   .theme-toggle:hover, .theme-toggle:focus-visible { transform: none; }

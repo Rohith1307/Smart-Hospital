@@ -1,8 +1,10 @@
-import { ArrowRight, ArrowUpRight, CalendarDays, Check, ClipboardCheck, HeartPulse, ShieldCheck, Sparkles, Stethoscope } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CalendarDays, Check, ClipboardCheck, HeartPulse, Moon, ShieldCheck, Sparkles, Stethoscope, Sun } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { LogoFull } from '../assets';
 import CareTeamImage from '../assets/images/hero/care-team-v2.png';
+import { setThemePreference, THEME_CHANGE_EVENT } from '../utils/theme';
 
 const steps = [
   { icon: HeartPulse, title: 'Tell us what is happening', text: 'Share symptoms and any vital signs you have in a guided assessment.' },
@@ -10,19 +12,32 @@ const steps = [
   { icon: Stethoscope, title: 'Stay connected to care', text: 'Your care team reviews the assessment and follows up through one shared workspace.' },
 ];
 
+function LandingBrand({ dark, footer = false }) {
+  return dark
+    ? <span className={`brand-wordmark inline-flex items-center whitespace-nowrap rounded-lg px-1 py-2 font-bold ${footer ? 'text-xl' : 'text-2xl'}`}>Medi<span className="brand-core">Core</span><span className="brand-ai ml-1">AI</span></span>
+    : <img src={LogoFull} alt="MediCore AI" className={footer ? 'h-10 w-auto rounded-lg bg-white p-1' : 'h-11 w-auto'} />;
+}
+
 export default function LandingPage() {
   const reduced = useReducedMotion();
+  const [activeTheme, setActiveTheme] = useState(() => document.documentElement.dataset.medicoreTheme || 'light');
+  useEffect(() => {
+    const syncTheme = () => setActiveTheme(document.documentElement.dataset.medicoreTheme || 'light');
+    window.addEventListener(THEME_CHANGE_EVENT, syncTheme);
+    return () => window.removeEventListener(THEME_CHANGE_EVENT, syncTheme);
+  }, []);
+  const dark = activeTheme === 'dark';
   const reveal = (delay = 0) => ({ initial: reduced ? false : { opacity: 0, y: 22 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: .18 }, transition: { duration: .55, delay } });
   return <div className="landing-page min-h-screen bg-white text-navy">
     <a href="#landing-content" className="sr-only fixed left-4 top-4 z-50 rounded-full bg-white px-5 py-3 font-semibold text-navy shadow-lg focus:not-sr-only">Skip to content</a>
     <header className="landing-header sticky top-0 z-40 border-b border-slate-100/80 bg-white/90 backdrop-blur-xl"><div className="mx-auto flex h-20 max-w-[1320px] items-center justify-between gap-5 px-5 md:px-10">
-      <Link to="/" aria-label="MediCore AI home" className="shrink-0"><img src={LogoFull} alt="MediCore AI" className="h-11 w-auto" /></Link>
+      <Link to="/" aria-label="MediCore AI home" className="shrink-0"><LandingBrand dark={dark} /></Link>
       <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation"><a className="landing-nav-link" href="#how-it-works">How it works</a><a className="landing-nav-link" href="#for-patients">For patients</a><a className="landing-nav-link" href="#care-teams">Care teams</a></nav>
-      <div className="flex items-center gap-3"><Link className="landing-nav-link hidden sm:inline-flex" to="/login">Sign in</Link><Link className="landing-button landing-button-dark px-5 py-3 text-sm" to="/register">Get started <ArrowUpRight size={16} /></Link></div>
+      <div className="flex items-center gap-3"><Link className="landing-nav-link hidden sm:inline-flex" to="/login">Sign in</Link><button type="button" className="landing-theme-toggle grid h-11 w-11 shrink-0 place-items-center rounded-full" onClick={() => setThemePreference(dark ? 'light' : 'dark')} aria-label={`Switch to ${dark ? 'light' : 'dark'} theme`} title={`Switch to ${dark ? 'light' : 'dark'} theme`}>{dark ? <Sun size={21} aria-hidden="true" /> : <Moon size={21} aria-hidden="true" />}</button><Link className="landing-button landing-button-dark px-5 py-3 text-sm" to="/register">Get started <ArrowUpRight size={16} /></Link></div>
     </div><nav className="mx-auto flex max-w-[1320px] gap-6 overflow-x-auto border-t border-slate-100 px-5 pb-2 text-sm md:hidden" aria-label="Page sections"><a className="landing-nav-link whitespace-nowrap" href="#how-it-works">How it works</a><a className="landing-nav-link whitespace-nowrap" href="#for-patients">For patients</a><a className="landing-nav-link whitespace-nowrap" href="#care-teams">Care teams</a></nav></header>
 
     <main id="landing-content" tabIndex="-1">
-      <section className="relative overflow-hidden px-5 pb-10 pt-16 md:px-10 md:pt-24" aria-labelledby="hero-title"><div className="landing-orb pointer-events-none absolute -right-24 top-4 h-72 w-72 rounded-full bg-teal/10 blur-3xl" /><div className="mx-auto max-w-[1320px]">
+      <section className="relative overflow-hidden px-5 pb-10 pt-6 md:px-10 md:pt-10" aria-labelledby="hero-title"><div className="landing-orb pointer-events-none absolute -right-24 top-4 h-72 w-72 rounded-full bg-teal/10 blur-3xl" /><div className="mx-auto max-w-[1320px]">
         <motion.div {...reveal()} className="grid items-end gap-8 lg:grid-cols-[1.3fr_.7fr] lg:gap-14"><div><p className="mb-6 inline-flex items-center gap-2 rounded-full border border-teal/30 bg-teal/5 px-4 py-2 text-xs font-bold uppercase tracking-[.16em] text-blue"><Sparkles size={14} /> Smarter care, together</p><h1 id="hero-title" className="landing-display max-w-[850px] font-display text-[clamp(3.2rem,7vw,6.7rem)] leading-[.99] tracking-[-.055em]">Care that feels <span className="landing-gradient-text">more connected.</span></h1></div><div className="pb-2"><p className="max-w-md text-lg leading-8 text-muted">From the first symptom to the next conversation, MediCore AI helps patients and care teams move forward with clarity.</p><div className="mt-7 flex flex-wrap gap-3"><Link className="landing-button landing-button-dark" to="/register">Start your care journey <ArrowRight size={18} /></Link><a className="landing-button landing-button-light" href="#how-it-works">Explore how it works</a></div></div></motion.div>
         <motion.div {...reveal(.08)} className="relative mt-12 overflow-hidden rounded-[32px] bg-[#d8eaf0] md:mt-16"><img src={CareTeamImage} width="1752" height="897" alt="Doctor and nurse speaking with a patient in a modern care setting" className="h-[340px] w-full object-cover object-[62%_center] sm:h-[470px] lg:h-[590px]" fetchPriority="high" /><div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/40 via-transparent to-transparent" /><div className="absolute bottom-5 left-5 right-5 flex flex-wrap gap-3 md:bottom-8 md:left-8"><div className="landing-float-card flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full bg-teal/15 text-blue"><ShieldCheck size={20} /></span><span><strong className="block text-sm">Human review at every step</strong><span className="text-xs text-muted">Decision support for your care team</span></span></div><div className="landing-float-card hidden items-center gap-3 sm:flex"><span className="grid h-10 w-10 place-items-center rounded-full bg-light-blue text-blue"><CalendarDays size={20} /></span><span><strong className="block text-sm">One care workspace</strong><span className="text-xs text-muted">Appointments, records, and updates</span></span></div></div></motion.div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-muted"><span>Built for patients, nurses, and doctors</span><span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-teal" /> Care stays in human hands</span></div>
@@ -36,6 +51,6 @@ export default function LandingPage() {
 
       <section id="care-teams" className="scroll-mt-36 px-5 pb-24 md:scroll-mt-24 md:px-10"><motion.div {...reveal()} className="mx-auto grid max-w-[1320px] gap-10 overflow-hidden rounded-[32px] landing-dark-surface px-8 py-12 md:px-14 md:py-16 lg:grid-cols-[1fr_.75fr]"><div><p className="landing-eyebrow !text-teal">For care teams</p><h2 className="landing-section-title mt-4">The right context, at the right moment.</h2><p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">A shared queue, recorded vital signs, and patient history help nurses and doctors coordinate their work. AI organizes information; clinicians make the decisions.</p><Link className="landing-button mt-8 border border-teal/50 bg-white/10 text-white hover:bg-white/15 hover:shadow-[0_0_26px_#00b5d833]" to="/login">Open your workspace <ArrowRight size={18} /></Link></div><div className="grid content-center gap-3">{[[ClipboardCheck, 'Prioritized review', 'A shared picture of active intake'], [HeartPulse, 'Connected patient context', 'Vitals, assessments, and records'], [ShieldCheck, 'Human-led decisions', 'Every assessment needs clinical review']].map(([Icon, title, detail]) => <div key={title} className="landing-care-row"><span className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-teal"><Icon size={22} /></span><span><strong className="block">{title}</strong><small className="text-slate-400">{detail}</small></span></div>)}</div></motion.div></section>
     </main>
-    <footer className="bg-[#202c31] px-5 py-10 text-white md:px-10"><div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-5"><img src={LogoFull} alt="MediCore AI" className="h-10 w-auto rounded-lg bg-white p-1" /><p className="max-w-xl text-xs leading-5 text-slate-300">Assessment results support clinical review and do not replace a qualified clinician. If you believe you are experiencing an emergency, contact emergency services immediately.</p><span className="text-xs text-slate-400">© {new Date().getFullYear()} MediCore AI</span></div></footer>
+    <footer className="bg-[#202c31] px-5 py-10 text-white md:px-10"><div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-5"><LandingBrand dark={dark} footer /><p className="max-w-xl text-xs leading-5 text-slate-300">Assessment results support clinical review and do not replace a qualified clinician. If you believe you are experiencing an emergency, contact emergency services immediately.</p><span className="text-xs text-slate-400">© {new Date().getFullYear()} MediCore AI</span></div></footer>
   </div>;
 }
