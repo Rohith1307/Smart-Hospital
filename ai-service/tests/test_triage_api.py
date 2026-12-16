@@ -72,6 +72,12 @@ def test_care_guide_reports_online_unavailable_without_key(monkeypatch):
     assert answer.json()["source"] == "built_in"
 
 
+def test_care_guide_introduces_itself_with_options():
+    response = client.post("/api/triage/chat", json={"message": "who are you", "role": "patient"})
+    assert response.json()["reply"].startswith("Hi, I’m the MediCore AI personal assistant")
+    assert response.json()["showOptions"] is True
+
+
 def test_online_care_guide_only_sends_opted_in_app_questions(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
     monkeypatch.setenv("CARE_GUIDE_ONLINE_ENABLED", "true")

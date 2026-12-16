@@ -54,6 +54,10 @@ async def answer_online(request: CareGuideRequest) -> CareGuideResponse | None:
 def reply_to_care_question(request: CareGuideRequest) -> CareGuideResponse:
     text = request.message.lower().strip()
     role = request.role
+    introduction = ("Hi, I’m the MediCore AI personal assistant. How can I help you today? "
+                    "I can help you find appointments, records, notifications, settings, and ways to share information with your care team. Choose an option below or ask a question.")
+    if _has(text, "who are you", "what can you do", "ask some questions", "how can you help"):
+        return CareGuideResponse(reply=introduction, showOptions=True)
     if _has(text, "emergency", "chest pain", "can't breathe", "cannot breathe", "severe bleeding", "unconscious"):
         return CareGuideResponse(reply="If this may be an emergency, contact local emergency services immediately. The Care Guide cannot assess an emergency or replace urgent care.")
     if is_health_question(text):
@@ -72,4 +76,4 @@ def reply_to_care_question(request: CareGuideRequest) -> CareGuideResponse:
     if _has(text, "queue", "assigned", "assignment", "intake", "vital", "vitals") and role != "patient":
         path = "/doctor/queue" if role == "doctor" else "/nurse/intake"
         return CareGuideResponse(reply="Your workspace has the current patient worklist. Open it to review the items assigned to your care team.", actionLabel="Open worklist", actionPath=path)
-    return CareGuideResponse(reply="How can I help you with MediCore AI? I can help you find appointments, records, notifications, settings, or the symptom assessment. Tell me what you want to do, or choose an option below.")
+    return CareGuideResponse(reply=introduction, showOptions=True)

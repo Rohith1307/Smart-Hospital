@@ -16,8 +16,8 @@ export default function OverviewPage({ role }) {
   const config = configs[role];
   return <div>
     <p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-blue">Overview</p><h1 className="text-3xl font-bold">Hello, {user?.fullName?.split(' ')[0]}</h1><p className="mt-2 text-muted">{config.title}</p>
-    <PanelState loading={loading} error={error}><div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{config.stats.map(([label, key, Icon], index) => <Card key={key} className={index === 0 ? 'border-[#26343b] bg-[#26343b] text-white' : ''}><Icon className="mb-6 text-teal" size={24} /><p className="text-3xl font-bold">{data?.[key] ?? '—'}</p><p className={`mt-1 text-sm ${index === 0 ? 'text-slate-300' : 'text-muted'}`}>{label}</p></Card>)}</div></PanelState>
-    <div className="mt-8 grid gap-4 md:grid-cols-2">{config.actions.map(([label, path]) => <Link to={path} key={path} className="flex items-center justify-between rounded-card bg-navy p-6 font-semibold text-white hover:bg-blue">{label}<ArrowRight size={20} /></Link>)}</div>
+    <PanelState loading={loading} error={error}><div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{config.stats.map(([label, key, Icon], index) => <Card key={key} className={index % 2 === 0 ? 'overview-dark-card' : ''}><Icon className="mb-6 text-teal" size={24} /><p className="text-3xl font-bold">{data?.[key] ?? '—'}</p><p className={`mt-1 text-sm ${index % 2 === 0 ? 'text-slate-300' : 'text-muted'}`}>{label}</p></Card>)}</div></PanelState>
+    <div className="mt-8 grid gap-4 md:grid-cols-2">{config.actions.map(([label, path]) => <Link to={path} key={path} className="overview-action-link flex items-center justify-between rounded-card bg-navy p-6 font-semibold text-white hover:bg-blue">{label}<ArrowRight size={20} /></Link>)}</div>
     <p className="mt-10 text-xs leading-6 text-muted">Assessment results support care teams and require clinician review.</p>
   </div>;
 }

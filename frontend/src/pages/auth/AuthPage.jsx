@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { LogoFull } from '../../assets';
 import { Button, Field } from '../../components/UI';
 import { homeFor, useAuth } from '../../context/AuthContext';
@@ -16,6 +17,8 @@ export default function AuthPage({ mode }) {
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [signInFor, setSignInFor] = useState('patient');
+  const reducedMotion = useReducedMotion();
+  const staffSignIn = !registerMode && signInFor === 'care-team';
   const emailValid = emailPattern.test(form.email.trim());
   const passwordValid = passwordPattern.test(form.password);
   if (user) return <Navigate to={homeFor(user.roles)} replace />;
@@ -36,7 +39,7 @@ export default function AuthPage({ mode }) {
       const result = await (registerMode ? register(payload) : login(payload));
       if (!registerMode && (signInFor === 'patient' ? !result.roles.includes('ROLE_PATIENT') : !result.roles.some((role) => ['ROLE_DOCTOR', 'ROLE_NURSE'].includes(role)))) {
         logout();
-        setError(signInFor === 'patient' ? 'This is a care team account. Select Care team sign in.' : 'This is a patient account. Select Patient sign in.');
+        setError(signInFor === 'patient' ? 'This is a care team account. Select Doctor/Nurse sign in.' : 'This is a patient account. Select Patient sign in.');
         return;
       }
       navigate(homeFor(result.roles), { replace: true });
@@ -45,14 +48,14 @@ export default function AuthPage({ mode }) {
   }
 
   return <main className="grid min-h-screen lg:grid-cols-2">
-    <div className="flex flex-col bg-[#eef3f4] px-5 py-8 sm:px-10 lg:px-16">
-      <div className="flex items-center justify-between"><Link to="/"><img src={LogoFull} alt="MediCore AI home" className="h-12" /></Link><Link to="/" className="inline-flex items-center gap-2 text-sm text-muted hover:text-blue"><ArrowLeft size={16} /> Home</Link></div>
+    <div className={`auth-stage flex flex-col px-5 py-8 sm:px-10 lg:px-16 ${staffSignIn ? 'auth-stage-staff' : 'auth-stage-patient'}`}>
+      <div className="relative z-10 flex items-center justify-between"><Link to="/"><img src={LogoFull} alt="MediCore AI home" className="h-12 rounded-lg bg-white p-0.5" /></Link><Link to="/" className={`inline-flex items-center gap-2 text-sm transition hover:text-teal ${staffSignIn ? 'text-slate-200' : 'text-muted'}`}><ArrowLeft size={16} /> Home</Link></div>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
-        <p className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-blue">Welcome to MediCore AI</p>
+        <p className={`mb-3 text-xs font-bold uppercase tracking-[.2em] ${staffSignIn ? 'text-teal' : 'text-blue'}`}>Welcome to MediCore AI</p>
         <h1 className="text-4xl font-bold">{registerMode ? 'Create your account' : 'Welcome back'}</h1>
-        <p className="mb-8 mt-3 text-muted">{registerMode ? 'Start your patient care journey.' : signInFor === 'patient' ? 'Sign in to your patient workspace.' : 'Sign in to your doctor or nurse workspace.'}</p>
-        {!registerMode && <div className="mb-6 grid grid-cols-2 rounded-full bg-white p-1 shadow-sm" role="group" aria-label="Choose sign in type">
-          {[['patient', 'Patient'], ['care-team', 'Doctor or nurse']].map(([value, label]) => <button key={value} type="button" aria-pressed={signInFor === value} onClick={() => { setSignInFor(value); setError(''); }} className={`rounded-full px-3 py-3 text-sm font-semibold transition ${signInFor === value ? 'bg-navy text-white' : 'text-muted hover:bg-light-blue hover:text-navy'}`}>{label}</button>)}
+        <p className={`mb-8 mt-3 ${staffSignIn ? 'text-slate-300' : 'text-muted'}`}>{registerMode ? 'Start your patient care journey.' : signInFor === 'patient' ? 'Sign in to your patient workspace.' : 'Sign in to your doctor or nurse workspace.'}</p>
+        {!registerMode && <div className={`mb-6 grid grid-cols-2 rounded-full p-1 shadow-sm transition-colors duration-500 ${staffSignIn ? 'border border-white/20 bg-white/10' : 'bg-slate-100'}`} role="group" aria-label="Choose sign in type">
+          {[['patient', 'Patient'], ['care-team', 'Doctor/Nurse']].map(([value, label]) => <button key={value} type="button" aria-pressed={signInFor === value} onClick={() => { setSignInFor(value); setError(''); }} className={`relative isolate rounded-full px-3 py-3 text-sm font-semibold transition-colors duration-300 ${signInFor === value ? staffSignIn ? 'text-navy' : 'text-white' : staffSignIn ? 'text-slate-200 hover:text-white' : 'text-muted hover:text-navy'}`}>{signInFor === value && <motion.span layoutId="sign-in-choice" transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 340, damping: 30 }} className={`absolute inset-0 -z-10 rounded-full ${staffSignIn ? 'bg-teal shadow-[0_0_22px_#00b5d866]' : 'bg-navy'}`} />}{label}</button>)}
         </div>}
         <form onSubmit={submit} noValidate={registerMode} className="space-y-5">
           {registerMode && <Field label="Full name" id="fullName" name="fullName" autoComplete="name" value={form.fullName} onChange={change} minLength={2} maxLength={100} required />}
@@ -65,8 +68,8 @@ export default function AuthPage({ mode }) {
         </form>
         {(registerMode || signInFor === 'patient') && <p className="mt-7 text-center text-sm text-muted">{registerMode ? 'Already have an account?' : 'New to MediCore AI?'} <Link className="font-semibold text-blue hover:underline" to={registerMode ? '/login' : '/register'}>{registerMode ? 'Sign in' : 'Create an account'}</Link></p>}
       </div>
-      <p className="text-xs leading-5 text-muted">Assessment results are reviewed by qualified clinical staff.</p>
+      <p className={`relative z-10 text-xs leading-5 ${staffSignIn ? 'text-slate-300' : 'text-muted'}`}>Assessment results are reviewed by qualified clinical staff.</p>
     </div>
-    <aside className="hidden bg-[#202c31] p-12 text-white lg:flex lg:flex-col lg:justify-between"><div className="text-sm font-bold uppercase tracking-[.2em] text-teal">Smarter care. Healthier tomorrow.</div><div><h2 className="max-w-lg text-5xl font-bold leading-tight">Care feels better when everyone is connected.</h2><p className="mt-5 max-w-md leading-7 text-slate-300">A clearer view of symptoms, appointments, and care team updates in one secure workspace.</p></div><div className="h-1 w-24 rounded-full bg-teal" /></aside>
+    <aside className={`hidden p-12 transition-colors duration-500 lg:flex lg:flex-col lg:justify-between ${staffSignIn ? 'bg-[#10272f] text-white' : 'bg-[#f1f6f7] text-navy'}`}><div className={`text-sm font-bold uppercase tracking-[.2em] ${staffSignIn ? 'text-teal' : 'text-blue'}`}>Smarter care. Healthier tomorrow.</div><div><h2 className="max-w-lg text-5xl font-bold leading-tight">Care feels better when everyone is connected.</h2><p className={`mt-5 max-w-md leading-7 ${staffSignIn ? 'text-slate-300' : 'text-muted'}`}>A clearer view of symptoms, appointments, and care team updates in one secure workspace.</p></div><div className="h-1 w-24 rounded-full bg-teal" /></aside>
   </main>;
 }

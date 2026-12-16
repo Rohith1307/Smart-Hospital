@@ -33,6 +33,7 @@ class CareGuideResponse(BaseModel):
     actionLabel: Optional[str] = None
     actionPath: Optional[str] = None
     source: Literal["built_in", "hosted"] = "built_in"
+    showOptions: bool = False
 
 
 class CareGuideCapabilities(BaseModel):
