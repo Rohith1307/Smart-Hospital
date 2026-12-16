@@ -3,7 +3,7 @@ Pydantic schemas for MediCore AI triage microservice.
 All fields validated before processing.
 """
 from pydantic import BaseModel, Field, field_validator
-from typing import Optional, List
+from typing import Optional, List, Literal
 from enum import Enum
 
 
@@ -20,6 +20,23 @@ class IntakeGuideRequest(BaseModel):
 
 class IntakeGuideResponse(BaseModel):
     followUpQuestion: str
+
+
+class CareGuideRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=1000)
+    role: Literal["patient", "doctor", "nurse"]
+    allowOnline: bool = False
+
+
+class CareGuideResponse(BaseModel):
+    reply: str
+    actionLabel: Optional[str] = None
+    actionPath: Optional[str] = None
+    source: Literal["built_in", "hosted"] = "built_in"
+
+
+class CareGuideCapabilities(BaseModel):
+    onlineAvailable: bool
 
 
 class TriageRequest(BaseModel):

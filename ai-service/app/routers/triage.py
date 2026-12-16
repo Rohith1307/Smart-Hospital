@@ -1,10 +1,24 @@
 """Triage router — POST /api/triage/assess, GET /api/triage/health, GET /api/triage/model-info"""
 from fastapi import APIRouter
-from app.models.schemas import TriageRequest, TriageResponse, HealthResponse, ModelInfoResponse, IntakeGuideRequest, IntakeGuideResponse
+from app.models.schemas import TriageRequest, TriageResponse, HealthResponse, ModelInfoResponse, IntakeGuideRequest, IntakeGuideResponse, CareGuideRequest, CareGuideResponse, CareGuideCapabilities
 from app.services.triage_service import assess_triage, MODEL_VERSION, SCORE_TYPE
 from app.services.intake_guide import build_intake_guide
+from app.services.care_guide import reply_to_care_question, answer_online, online_available
 
 router = APIRouter(prefix="/api/triage", tags=["Triage"])
+
+
+@router.post("/chat", response_model=CareGuideResponse, summary="Answer a Care Guide app question")
+async def care_guide_chat(request: CareGuideRequest) -> CareGuideResponse:
+    local_reply = reply_to_care_question(request)
+    if local_reply.actionPath or local_reply.reply.startswith("If this may be an emergency") or local_reply.reply.startswith("I can help you share"):
+        return local_reply
+    return await answer_online(request) or local_reply
+
+
+@router.get("/chat-capabilities", response_model=CareGuideCapabilities)
+async def care_guide_capabilities() -> CareGuideCapabilities:
+    return CareGuideCapabilities(onlineAvailable=online_available())
 
 
 @router.post("/guide", response_model=IntakeGuideResponse, summary="Get a non-diagnostic intake question")

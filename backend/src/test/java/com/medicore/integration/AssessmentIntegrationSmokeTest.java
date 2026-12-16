@@ -57,4 +57,10 @@ class AssessmentIntegrationSmokeTest {
 
         assertThat(guide.getFollowUpQuestion()).contains("changed");
     }
+
+    @Test
+    void careGuideRepliesToAppQuestionThroughPythonService() {
+        var reply = ai.chat("How do I book an appointment?", "patient");
+        assertThat(reply.getActionPath()).isEqualTo("/patient/appointments");
+    }
 }

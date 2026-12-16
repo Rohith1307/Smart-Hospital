@@ -3,6 +3,7 @@ package com.medicore.integration;
 import com.medicore.dto.request.TriageRequest;
 import com.medicore.dto.request.IntakeGuideRequest;
 import com.medicore.dto.response.IntakeGuideResponse;
+import com.medicore.dto.response.CareGuideResponse;
 import com.medicore.entity.TriageAssessment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,6 +66,29 @@ public class AiServiceClient {
             throw new IllegalStateException("AI service returned an incomplete intake question");
         }
         return response;
+    }
+
+    public CareGuideResponse chat(String message, String role) { return chat(message, role, false); }
+
+    public CareGuideResponse chat(String message, String role, boolean allowOnline) {
+        CareGuideResponse response = webClientBuilder.baseUrl(aiServiceBaseUrl).build()
+                .post().uri("/api/triage/chat")
+                .bodyValue(Map.of("message", message, "role", role, "allowOnline", allowOnline))
+                .retrieve().bodyToMono(CareGuideResponse.class)
+                .timeout(Duration.ofSeconds(timeoutSeconds)).block();
+        if (response == null || response.getReply() == null || response.getReply().isBlank()) {
+            throw new IllegalStateException("AI service returned an incomplete care guide reply");
+        }
+        return response;
+    }
+
+    public boolean isOnlineChatAvailable() {
+        @SuppressWarnings("unchecked")
+        Map<String, Object> response = webClientBuilder.baseUrl(aiServiceBaseUrl).build()
+                .get().uri("/api/triage/chat-capabilities")
+                .retrieve().bodyToMono(Map.class)
+                .timeout(Duration.ofSeconds(timeoutSeconds)).block();
+        return response != null && Boolean.TRUE.equals(response.get("onlineAvailable"));
     }
 
     static Map<String, Object> buildPayload(TriageRequest req) {

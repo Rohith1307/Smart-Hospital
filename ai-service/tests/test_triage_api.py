@@ -1,6 +1,10 @@
 from fastapi.testclient import TestClient
+import asyncio
+import httpx
 
 from app.main import app
+from app.models.schemas import CareGuideRequest
+from app.services import care_guide
 
 
 client = TestClient(app)
@@ -49,3 +53,39 @@ def test_guide_asks_follow_up_without_returning_clinical_assessment():
     assert response.status_code == 200
     assert "changed" in response.json()["followUpQuestion"]
     assert set(response.json()) == {"followUpQuestion"}
+
+
+def test_care_guide_routes_app_question_and_avoids_treatment_advice():
+    appointment = client.post("/api/triage/chat", json={"message": "How do I book an appointment?", "role": "patient"})
+    assert appointment.status_code == 200
+    assert appointment.json()["actionPath"] == "/patient/appointments"
+    health = client.post("/api/triage/chat", json={"message": "What medicine should I take for my fever?", "role": "patient"})
+    assert health.status_code == 200
+    assert "cannot diagnose or recommend treatment" in health.json()["reply"]
+
+
+def test_care_guide_reports_online_unavailable_without_key(monkeypatch):
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    capabilities = client.get("/api/triage/chat-capabilities")
+    assert capabilities.json() == {"onlineAvailable": False}
+    answer = client.post("/api/triage/chat", json={"message": "Tell me about MediCore AI", "role": "patient", "allowOnline": True})
+    assert answer.json()["source"] == "built_in"
+
+
+def test_online_care_guide_only_sends_opted_in_app_questions(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("CARE_GUIDE_ONLINE_ENABLED", "true")
+    calls = []
+
+    def handle(request):
+        calls.append(request)
+        return httpx.Response(200, json={"choices": [{"message": {"content": "Open the dashboard to begin."}}]})
+
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(care_guide.httpx, "AsyncClient", lambda **kwargs: real_client(transport=httpx.MockTransport(handle), **kwargs))
+    answer = asyncio.run(care_guide.answer_online(CareGuideRequest(message="What does the MediCore dashboard do?", role="patient", allowOnline=True)))
+    assert answer.source == "hosted"
+    assert len(calls) == 1
+    blocked = asyncio.run(care_guide.answer_online(CareGuideRequest(message="What dose should I take?", role="patient", allowOnline=True)))
+    assert blocked is None
+    assert len(calls) == 1
