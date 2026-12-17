@@ -6,14 +6,18 @@ import useApiData from './useApiData';
 export default function useQueue() {
   const state = useApiData('/api/doctors/queue');
   useEffect(() => {
-    if (!import.meta.env.VITE_WS_URL) return;
+    const wsUrl = import.meta.env.VITE_WS_URL || import.meta.env.VITE_API_BASE_URL;
+    if (!wsUrl) return;
     const client = new Client({
-      webSocketFactory: () => new SockJS(`${import.meta.env.VITE_WS_URL}/ws`),
+      webSocketFactory: () => new SockJS(`${wsUrl.replace(/\/$/, '')}/ws`),
       connectHeaders: { Authorization: `Bearer ${sessionStorage.getItem('medicore_token')}` },
       reconnectDelay: 5000,
-      onConnect: () => client.subscribe('/topic/queue', (message) => {
-        try { state.setData(JSON.parse(message.body)); } catch { state.reload(); }
-      }),
+      onConnect: () => {
+        client.subscribe('/topic/queue', (message) => {
+          try { state.setData(JSON.parse(message.body)); } catch { state.reload(); }
+        });
+        state.reload();
+      },
     });
     client.activate();
     return () => { client.deactivate(); };

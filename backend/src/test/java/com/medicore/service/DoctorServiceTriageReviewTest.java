@@ -2,11 +2,13 @@ package com.medicore.service;
 
 import com.medicore.dto.response.QueueResponse;
 import com.medicore.entity.PatientQueue;
+import com.medicore.entity.Notification;
 import com.medicore.entity.TriageAssessment;
 import com.medicore.entity.User;
 import com.medicore.exception.BadRequestException;
 import com.medicore.repository.AuditLogRepository;
 import com.medicore.repository.PatientQueueRepository;
+import com.medicore.repository.NotificationRepository;
 import com.medicore.repository.TriageAssessmentRepository;
 import com.medicore.repository.UserRepository;
 import com.medicore.security.UserDetailsImpl;
@@ -37,6 +39,7 @@ class DoctorServiceTriageReviewTest {
         User patient = new User();
         patient.setId(17L);
         patient.setFullName("Patient");
+        patient.setEmail("patient@example.com");
         User doctor = new User();
         doctor.setId(4L);
         doctor.setFullName("Dr Chen");
@@ -47,6 +50,7 @@ class DoctorServiceTriageReviewTest {
                 .urgencyLevel(TriageAssessment.UrgencyLevel.MODERATE).build();
         AtomicInteger queueSaves = new AtomicInteger();
         AtomicInteger broadcasts = new AtomicInteger();
+        AtomicInteger patientNotifications = new AtomicInteger();
 
         TriageAssessmentRepository triageRepo = (TriageAssessmentRepository) Proxy.newProxyInstance(
                 getClass().getClassLoader(), new Class<?>[]{TriageAssessmentRepository.class},
@@ -69,12 +73,23 @@ class DoctorServiceTriageReviewTest {
         AuditLogRepository audit = (AuditLogRepository) Proxy.newProxyInstance(
                 getClass().getClassLoader(), new Class<?>[]{AuditLogRepository.class},
                 (proxy, method, args) -> args[0]);
+        NotificationRepository notifications = (NotificationRepository) Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[]{NotificationRepository.class},
+                (proxy, method, args) -> {
+                    if ("save".equals(method.getName())) {
+                        assertThat(((Notification) args[0]).getUser()).isSameAs(patient);
+                        patientNotifications.incrementAndGet();
+                        return args[0];
+                    }
+                    throw new UnsupportedOperationException(method.getName());
+                });
         QueueWebSocketService websocket = new QueueWebSocketService(null) {
             @Override public void broadcastQueueUpdate(List<QueueResponse> queue) { broadcasts.incrementAndGet(); }
+            @Override public void sendUserNotification(String email) { assertThat(email).isEqualTo(patient.getEmail()); }
         };
         PatientService patientService = new PatientService(null, null, null, null, null, null, null, null);
         DoctorService service = new DoctorService(users, null, null, null, null, triageRepo,
-                queueRepo, null, audit, websocket, patientService);
+                queueRepo, notifications, audit, websocket, patientService);
         UserDetailsImpl reviewer = new UserDetailsImpl(4L, "Dr Chen", "doctor@example.com", "", List.of());
 
         var result = service.overrideTriageAssessment(8L, "Reviewed symptoms", TriageAssessment.UrgencyLevel.HIGH, reviewer);
@@ -84,5 +99,6 @@ class DoctorServiceTriageReviewTest {
         assertThat(queueEntry.getUrgencyLevel()).isEqualTo(TriageAssessment.UrgencyLevel.HIGH);
         assertThat(queueSaves.get()).isEqualTo(1);
         assertThat(broadcasts.get()).isEqualTo(1);
+        assertThat(patientNotifications.get()).isEqualTo(1);
     }
 }

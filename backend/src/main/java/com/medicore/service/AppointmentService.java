@@ -1,6 +1,7 @@
 package com.medicore.service;
 
 import com.medicore.dto.request.AppointmentRequest;
+import com.medicore.dto.request.DoctorAppointmentRequest;
 import com.medicore.dto.response.AppointmentResponse;
 import com.medicore.entity.*;
 import com.medicore.exception.ResourceNotFoundException;
@@ -59,6 +60,26 @@ public class AppointmentService {
         wsService.sendUserNotification(patientUser.getEmail());
         wsService.sendUserNotification(doctor.getEmail());
         return patientService.toAppointmentResponse(appt);
+    }
+
+    @Transactional
+    public AppointmentResponse bookForPatient(DoctorAppointmentRequest req, UserDetailsImpl doctor) {
+        User patient = userRepository.findById(req.patientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Patient", "id", req.patientId()));
+        patientService.requirePatientAccount(patient);
+        User doctorUser = userRepository.getReferenceById(doctor.getId());
+        Appointment appointment = Appointment.builder().patient(patient).doctor(doctorUser)
+                .appointmentDateTime(req.appointmentDateTime()).specialty(req.specialty())
+                .reason(req.reason()).build();
+        appointment.setStatus(Appointment.AppointmentStatus.CONFIRMED);
+        appointmentRepository.save(appointment);
+        notificationRepository.save(Notification.builder().user(patient)
+                .title("Appointment Scheduled")
+                .message("Dr. " + doctorUser.getFullName().replaceFirst("^Dr\\.\\s*", "")
+                        + " scheduled an appointment for " + req.appointmentDateTime() + ".")
+                .type(Notification.NotificationType.APPOINTMENT_UPDATE).build());
+        wsService.sendUserNotification(patient.getEmail());
+        return patientService.toAppointmentResponse(appointment);
     }
 
     @Transactional

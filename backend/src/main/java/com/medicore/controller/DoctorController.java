@@ -79,6 +79,13 @@ public class DoctorController {
         return ResponseEntity.ok(ApiResponse.success(triageService.getPatientTriageHistory(patientId, me)));
     }
 
+    @GetMapping("/patients/lookup")
+    @PreAuthorize("hasRole('DOCTOR')")
+    @Operation(summary="Find a patient by exact email to schedule a visit")
+    public ResponseEntity<ApiResponse<PatientLookupResponse>> lookupPatient(@RequestParam String email) {
+        return ResponseEntity.ok(ApiResponse.success(doctorService.lookupPatient(email)));
+    }
+
     @PutMapping("/triage/{triageId}/override")
     @PreAuthorize("hasRole('DOCTOR')")
     @Operation(summary="Override AI triage with clinical judgment")
@@ -95,6 +102,14 @@ public class DoctorController {
     @Operation(summary="My appointments")
     public ResponseEntity<ApiResponse<List<AppointmentResponse>>> getMyAppointments(@AuthenticationPrincipal UserDetailsImpl me) {
         return ResponseEntity.ok(ApiResponse.success(appointmentService.getDoctorAppointments(me)));
+    }
+
+    @PostMapping("/me/appointments")
+    @PreAuthorize("hasRole('DOCTOR')")
+    @Operation(summary="Schedule an appointment for a patient")
+    public ResponseEntity<ApiResponse<AppointmentResponse>> bookForPatient(
+            @Valid @RequestBody DoctorAppointmentRequest req, @AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(appointmentService.bookForPatient(req, me), "Appointment scheduled"));
     }
 
     @PutMapping("/appointments/{id}/status")

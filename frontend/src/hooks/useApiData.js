@@ -16,5 +16,10 @@ export default function useApiData(path) {
     finally { if (!controller.signal.aborted) setLoading(false); }
   }, [path]);
   useEffect(() => { reload(); return () => controllerRef.current?.abort(); }, [reload]);
+  useEffect(() => {
+    if (!path.startsWith('/api/patients/') || path.includes('/notifications')) return;
+    window.addEventListener('medicore:patient-data-changed', reload);
+    return () => window.removeEventListener('medicore:patient-data-changed', reload);
+  }, [path, reload]);
   return { data, loading, error, reload, setData };
 }

@@ -13,17 +13,24 @@ export function NotificationProvider({ role, children }) {
   const state = useApiData(base);
 
   useEffect(() => {
-    const wsUrl = import.meta.env.VITE_WS_URL;
+    const wsUrl = import.meta.env.VITE_WS_URL || import.meta.env.VITE_API_BASE_URL;
     if (!wsUrl || !token) return;
     const client = new Client({
-      webSocketFactory: () => new SockJS(`${wsUrl}/ws`),
+      webSocketFactory: () => new SockJS(`${wsUrl.replace(/\/$/, '')}/ws`),
       connectHeaders: { Authorization: `Bearer ${token}` },
       reconnectDelay: 5000,
-      onConnect: () => client.subscribe('/user/queue/notifications', () => state.reload()),
+      onConnect: () => {
+        const refresh = () => {
+          state.reload();
+          if (role === 'patient') window.dispatchEvent(new Event('medicore:patient-data-changed'));
+        };
+        client.subscribe('/user/queue/notifications', refresh);
+        refresh();
+      },
     });
     client.activate();
     return () => { client.deactivate(); };
-  }, [token, state.reload]);
+  }, [token, role, state.reload]);
 
   async function markRead(id) {
     await api.put(`${base}/${id}/read`);

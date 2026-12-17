@@ -65,6 +65,15 @@ public class DoctorService {
         return toDoctorResponse(dp);
     }
 
+    @Transactional(readOnly = true)
+    public PatientLookupResponse lookupPatient(String email) {
+        if (email == null || email.isBlank()) throw new BadRequestException("Enter a patient email address");
+        User patient = userRepository.findByEmail(email.trim().toLowerCase())
+                .orElseThrow(() -> new ResourceNotFoundException("Patient", "email", email));
+        patientService.requirePatientAccount(patient);
+        return new PatientLookupResponse(patient.getId(), patient.getFullName(), patient.getEmail());
+    }
+
     @Transactional(readOnly=true)
     public DashboardStatsResponse getDoctorDashboardStats(UserDetailsImpl me) {
         long critical = queueRepository.countByUrgencyLevel(TriageAssessment.UrgencyLevel.CRITICAL);
@@ -119,6 +128,13 @@ public class DoctorService {
         auditLogRepository.save(AuditLog.builder().user(userRepository.getReferenceById(doctor.getId()))
                 .action("QUEUE_STATUS_UPDATE").resourceType("PatientQueue").resourceId(queueId)
                 .details("Status → "+nextStatus).build());
+        if (currentStatus != nextStatus) {
+            User patient = entry.getTriageAssessment().getPatient();
+            notificationRepository.save(Notification.builder().user(patient)
+                    .title("Care Status Updated").message("Your care status is now " + nextStatus.name().toLowerCase().replace('_', ' ') + ".")
+                    .type(Notification.NotificationType.QUEUE_UPDATE).build());
+            wsService.sendUserNotification(patient.getEmail());
+        }
         wsService.broadcastQueueUpdate(getActiveQueue());
         return toQueueResponse(entry);
     }
@@ -155,6 +171,12 @@ public class DoctorService {
         consultationNoteRepository.save(note);
         auditLogRepository.save(AuditLog.builder().user(docUser).action("CONSULTATION_NOTE_CREATED")
                 .resourceType("ConsultationNote").resourceId(note.getId()).details("Patient: "+patient.getFullName()).build());
+        if (!Boolean.TRUE.equals(note.getIsPrivate())) {
+            notificationRepository.save(Notification.builder().user(patient)
+                    .title("Consultation Note Shared").message("Your care team shared a consultation note with you.")
+                    .type(Notification.NotificationType.SYSTEM).build());
+            wsService.sendUserNotification(patient.getEmail());
+        }
         return toNoteResponse(note);
     }
 
@@ -178,6 +200,10 @@ public class DoctorService {
         auditLogRepository.save(AuditLog.builder().user(docUser).action("PRESCRIPTION_CREATED")
                 .resourceType("Prescription").resourceId(rx.getId())
                 .details("Medication: "+req.getMedicationName()+" | Patient: "+patient.getFullName()).build());
+        notificationRepository.save(Notification.builder().user(patient)
+                .title("New Prescription").message("Your care team added a prescription to your records.")
+                .type(Notification.NotificationType.SYSTEM).build());
+        wsService.sendUserNotification(patient.getEmail());
         return toPrescriptionResponse(rx);
     }
 
@@ -209,6 +235,11 @@ public class DoctorService {
         auditLogRepository.save(AuditLog.builder().user(userRepository.getReferenceById(doctor.getId()))
                 .action("TRIAGE_OVERRIDE").resourceType("TriageAssessment").resourceId(triageId)
                 .details("Override: "+note+(newLevel!=null?" | New urgency: "+newLevel:"")).build());
+        User patient = t.getPatient();
+        notificationRepository.save(Notification.builder().user(patient)
+                .title("Assessment Reviewed").message("A clinician reviewed your symptom assessment.")
+                .type(Notification.NotificationType.TRIAGE_RESULT).build());
+        wsService.sendUserNotification(patient.getEmail());
         if (newLevel!=null) wsService.broadcastQueueUpdate(getActiveQueue());
         return patientService.toTriageResponse(t);
     }
