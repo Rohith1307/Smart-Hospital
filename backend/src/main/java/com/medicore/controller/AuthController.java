@@ -2,12 +2,14 @@ package com.medicore.controller;
 
 import com.medicore.dto.request.LoginRequest;
 import com.medicore.dto.request.RegisterRequest;
+import com.medicore.dto.request.StaffRegisterRequest;
 import com.medicore.dto.request.UpdateAvatarRequest;
 import com.medicore.dto.response.ApiResponse;
 import com.medicore.dto.response.AuthResponse;
 import com.medicore.dto.response.UserProfileResponse;
 import com.medicore.security.UserDetailsImpl;
 import com.medicore.service.AuthService;
+import com.medicore.service.StaffAccountService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -20,12 +22,22 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name="Authentication")
 public class AuthController {
     private final AuthService authService;
-    public AuthController(AuthService authService) { this.authService = authService; }
+    private final StaffAccountService staffAccountService;
+    public AuthController(AuthService authService, StaffAccountService staffAccountService) {
+        this.authService = authService; this.staffAccountService = staffAccountService;
+    }
 
     @PostMapping("/register")
     @Operation(summary="Register a new patient account")
     public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest req) {
         return ResponseEntity.ok(ApiResponse.success(authService.register(req), "Registration successful"));
+    }
+
+    @PostMapping("/staff/register")
+    @Operation(summary="Request a doctor or nurse account pending administrator approval")
+    public ResponseEntity<ApiResponse<String>> registerStaff(@Valid @RequestBody StaffRegisterRequest req) {
+        staffAccountService.requestAccount(req);
+        return ResponseEntity.ok(ApiResponse.success("Your account request is awaiting administrator approval"));
     }
 
     @PostMapping("/login")

@@ -97,6 +97,9 @@ html[data-medicore-theme='dark'] .brand-wordmark:hover, html[data-medicore-theme
 .auth-stage-dark label { color: #f8fbff; }
 .auth-stage-dark input { color: #0a1628; }
 .auth-stage-dark input:focus { box-shadow: 0 0 0 3px #00b5d855, 0 0 22px #00b5d833; }
+html[data-medicore-theme='dark'] .staff-register-stage { background: #0f202b; color: #edf7fa; }
+html[data-medicore-theme='dark'] .staff-register-stage img { background: transparent; }
+html[data-medicore-theme='dark'] .staff-register-stage .text-muted { color: #b7cad4; }
 @property --settings-ring-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 .settings-section-button { --settings-fill: #fff; --settings-ring-angle: 0deg; border: 2px solid transparent; background: linear-gradient(var(--settings-fill), var(--settings-fill)) padding-box, linear-gradient(#d7e4eb, #d7e4eb) border-box; transition: color .25s ease, box-shadow .25s ease, transform .25s ease; }
 .settings-section-button[aria-pressed='true'] { --settings-fill: #0a1628; }

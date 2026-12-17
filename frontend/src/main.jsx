@@ -8,6 +8,8 @@ import { initializeTheme } from './utils/theme';
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const DashboardLayout = lazy(() => import('./layouts/DashboardLayout'));
 const AuthPage = lazy(() => import('./pages/auth/AuthPage'));
+const StaffRegisterPage = lazy(() => import('./pages/auth/StaffRegisterPage'));
+const StaffApprovalsPage = lazy(() => import('./pages/admin/StaffApprovalsPage'));
 const OverviewPage = lazy(() => import('./pages/shared/OverviewPage'));
 const NotificationsPage = lazy(() => import('./pages/shared/NotificationsPage'));
 const SettingsPage = lazy(() => import('./pages/shared/SettingsPage'));
@@ -35,6 +37,8 @@ function App() {
     <Route path="/" element={<LandingPage />} />
     <Route path="/login" element={<AuthPage mode="login" />} />
     <Route path="/register" element={<AuthPage mode="register" />} />
+    <Route path="/register/staff" element={<StaffRegisterPage />} />
+    <Route element={<ProtectedRoute role="ADMIN" />}><Route path="/admin/staff" element={<StaffApprovalsPage />} /></Route>
     <Route element={<ProtectedRoute role="PATIENT" />}><Route path="/patient" element={<DashboardLayout role="patient" />}>
       <Route index element={<OverviewPage role="patient" />} /><Route path="assessment" element={<AssessmentPage />} /><Route path="appointments" element={<AppointmentsPage />} /><Route path="records" element={<RecordsPage />} /><Route path="prescriptions" element={<PrescriptionsPage />} /><Route path="notifications" element={<NotificationsPage />} /><Route path="settings" element={<SettingsPage role="patient" />} />
     </Route></Route>

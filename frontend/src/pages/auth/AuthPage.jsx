@@ -44,7 +44,7 @@ export default function AuthPage({ mode }) {
     try {
       const payload = registerMode ? { ...form, fullName: form.fullName.trim(), email: form.email.trim().toLowerCase(), phone: form.phone || null } : { email: form.email.trim(), password: form.password };
       const result = await (registerMode ? register(payload) : login(payload));
-      if (!registerMode && (signInFor === 'patient' ? !result.roles.includes('ROLE_PATIENT') : !result.roles.some((role) => ['ROLE_DOCTOR', 'ROLE_NURSE'].includes(role)))) {
+      if (!registerMode && (signInFor === 'patient' ? !result.roles.includes('ROLE_PATIENT') : !result.roles.some((role) => ['ROLE_DOCTOR', 'ROLE_NURSE', 'ROLE_ADMIN'].includes(role)))) {
         logout();
         setError(signInFor === 'patient' ? 'This is a care team account. Select Doctor/Nurse sign in.' : 'This is a patient account. Select Patient sign in.');
         return;
@@ -74,6 +74,7 @@ export default function AuthPage({ mode }) {
           <Button type="submit" disabled={pending} className="w-full">{pending ? 'Please wait…' : registerMode ? 'Create account' : 'Sign in'} <ArrowRight size={17} /></Button>
         </form>
         {(registerMode || signInFor === 'patient') && <p className="mt-7 text-center text-sm text-muted">{registerMode ? 'Already have an account?' : 'New to MediCore AI?'} <Link className="font-semibold text-blue hover:underline" to={registerMode ? '/login' : '/register'}>{registerMode ? 'Sign in' : 'Create an account'}</Link></p>}
+        {!registerMode && signInFor === 'care-team' && <p className="mt-7 text-center text-sm text-muted">New doctor or nurse? <Link className="font-semibold text-blue hover:underline" to="/register/staff">Request a staff account</Link></p>}
       </div>
       <p className={`relative z-10 text-xs leading-5 ${darkTheme ? 'text-slate-300' : 'text-muted'}`}>Assessment results are reviewed by qualified clinical staff.</p>
     </div>

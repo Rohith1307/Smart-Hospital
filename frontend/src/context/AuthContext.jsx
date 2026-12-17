@@ -51,6 +51,7 @@ export function useAuth() {
 }
 
 export function homeFor(roles = []) {
+  if (roles.includes('ROLE_ADMIN')) return '/admin/staff';
   if (roles.includes('ROLE_DOCTOR')) return '/doctor';
   if (roles.includes('ROLE_NURSE')) return '/nurse';
   if (roles.includes('ROLE_PATIENT')) return '/patient';
