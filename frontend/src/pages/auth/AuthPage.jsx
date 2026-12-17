@@ -20,6 +20,7 @@ export default function AuthPage({ mode }) {
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [signInFor, setSignInFor] = useState('patient');
+  const [signInAttempt, setSignInAttempt] = useState(0);
   const reducedMotion = useReducedMotion();
   const [darkTheme, setDarkTheme] = useState(() => document.documentElement.dataset.medicoreTheme === 'dark');
   useEffect(() => {
@@ -34,6 +35,7 @@ export default function AuthPage({ mode }) {
   const change = (event) => setForm((previous) => ({ ...previous, [event.target.name]: event.target.value }));
   async function submit(event) {
     event.preventDefault(); setError('');
+    if (!registerMode) setSignInAttempt((count) => count + 1);
     if (registerMode) {
       if (form.fullName.trim().length < 2) { setError('Enter your full name.'); return; }
       if (!emailValid) { setError('Enter a valid email address.'); return; }
@@ -68,7 +70,7 @@ export default function AuthPage({ mode }) {
         <form onSubmit={submit} noValidate={registerMode} className="space-y-5">
           {registerMode && <Field label="Full name" id="fullName" name="fullName" autoComplete="name" value={form.fullName} onChange={change} minLength={2} maxLength={100} required />}
           <div><Field label="Email address" id="email" name="email" type="email" autoComplete="email" value={form.email} onChange={change} aria-invalid={registerMode && !!form.email && !emailValid} aria-describedby={registerMode ? 'email-help' : undefined} required />{registerMode && <p id="email-help" className={`mt-2 text-xs ${form.email && !emailValid ? 'text-red-700' : 'text-muted'}`}>Use a valid email address for your patient account.</p>}</div>
-          <div><PasswordField id="password" name="password" autoComplete={registerMode ? 'new-password' : 'current-password'} value={form.password} onChange={change} aria-invalid={registerMode && !!form.password && !passwordValid} aria-describedby={registerMode ? 'password-help' : undefined} required />{registerMode && <p id="password-help" className={`mt-2 text-xs leading-5 ${form.password && !passwordValid ? 'text-red-700' : 'text-muted'}`}>At least 7 characters. Start with a letter, include @, and use only letters, numbers, or @.</p>}</div>
+          <div><PasswordField key={`${mode}-${signInFor}-${signInAttempt}`} id="password" name="password" autoComplete={registerMode ? 'new-password' : 'current-password'} value={form.password} onChange={change} aria-invalid={registerMode && !!form.password && !passwordValid} aria-describedby={registerMode ? 'password-help' : undefined} required />{registerMode && <p id="password-help" className={`mt-2 text-xs leading-5 ${form.password && !passwordValid ? 'text-red-700' : 'text-muted'}`}>At least 7 characters. Start with a letter, include @, and use only letters, numbers, or @.</p>}</div>
           {registerMode && <><DateField label="Date of birth" id="dateOfBirth" name="dateOfBirth" value={form.dateOfBirth} onChange={change} max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} required />
             <Field label="Phone number (optional)" id="phone" name="phone" type="tel" value={form.phone} onChange={change} pattern="[+]?[0-9]{7,15}" /></>}
           {error && <p role="alert" className="rounded-field bg-red-50 p-4 text-sm text-red-700">{error}</p>}
