@@ -97,6 +97,11 @@ html[data-medicore-theme='dark'] .brand-wordmark:hover, html[data-medicore-theme
 .auth-stage-dark label { color: #f8fbff; }
 .auth-stage-dark input { color: #0a1628; }
 .auth-stage-dark input:focus { box-shadow: 0 0 0 3px #00b5d855, 0 0 22px #00b5d833; }
+.password-visibility-button { color: #40586a; transition: color .2s ease, background-color .2s ease; }
+.password-visibility-button:hover { color: #0a1628; background: #00b5d81f; }
+.password-visibility-button:focus-visible { outline: 2px solid #00b5d8; outline-offset: 1px; }
+.auth-stage-dark .password-visibility-button { color: #d2e4eb; }
+.auth-stage-dark .password-visibility-button:hover { color: #fff; background: #00b5d833; }
 html[data-medicore-theme='dark'] .staff-register-stage { background: #0f202b; color: #edf7fa; }
 html[data-medicore-theme='dark'] .staff-register-stage .text-muted { color: #b7cad4; }
 @property --settings-ring-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }

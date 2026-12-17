@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import BrandLogo from '../../components/BrandLogo';
+import PasswordField from '../../components/PasswordField';
 import { Button, Field } from '../../components/UI';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
@@ -52,7 +53,7 @@ export default function StaffRegisterPage() {
           <Field label="Full name" name="fullName" value={form.fullName} onChange={change} minLength={2} maxLength={100} required />
           <Field label="Email address" name="email" type="email" autoComplete="email" value={form.email} onChange={change} required />
           <Field label="Phone number (optional)" name="phone" type="tel" value={form.phone} onChange={change} />
-          <div className="sm:col-span-2"><Field label="Password" name="password" type="password" autoComplete="new-password" value={form.password} onChange={change} required /><p className="mt-2 text-xs text-muted">At least 7 characters. Start with a letter, include @, and use only letters, numbers, or @.</p></div>
+          <div className="sm:col-span-2"><PasswordField id="staff-password" name="password" autoComplete="new-password" value={form.password} onChange={change} required /><p className="mt-2 text-xs text-muted">At least 7 characters. Start with a letter, include @, and use only letters, numbers, or @.</p></div>
           <Field label={form.role === 'DOCTOR' ? 'Medical license number' : 'Nurse registration ID'} name="professionalId" value={form.professionalId} onChange={change} maxLength={50} required />
           <Field label="Department" name="department" value={form.department} onChange={change} maxLength={100} required />
           <div className="sm:col-span-2"><Field label={form.role === 'DOCTOR' ? 'Specialty' : 'Ward'} name="specialtyOrWard" value={form.specialtyOrWard} onChange={change} maxLength={100} required /></div>
