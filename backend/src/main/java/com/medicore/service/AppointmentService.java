@@ -13,11 +13,21 @@ import com.medicore.security.UserDetailsImpl;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Service
 public class AppointmentService {
+    private static final DateTimeFormatter NOTIFICATION_DATE_TIME =
+            DateTimeFormatter.ofPattern("d MMM uuuu 'at' h:mm a", Locale.ENGLISH);
+
+    private static String notificationDateTime(LocalDateTime value) {
+        return value.format(NOTIFICATION_DATE_TIME);
+    }
+
     private final AppointmentRepository appointmentRepository;
     private final UserRepository userRepository;
     private final DoctorProfileRepository doctorProfileRepository;
@@ -49,13 +59,13 @@ public class AppointmentService {
 
         Notification patientNotice = Notification.builder().user(patientUser)
                 .title("Appointment Scheduled")
-                .message("Your appointment on "+req.getAppointmentDateTime()
+                .message("Your appointment on "+notificationDateTime(req.getAppointmentDateTime())
                         +" with "+doctor.getFullName()+" is scheduled and awaiting confirmation.")
                 .type(Notification.NotificationType.APPOINTMENT_UPDATE).build();
         notificationRepository.save(patientNotice);
         notificationRepository.save(Notification.builder().user(doctor)
                 .title("New Appointment")
-                .message(patientUser.getFullName()+" requested an appointment on "+req.getAppointmentDateTime()+".")
+                .message(patientUser.getFullName()+" requested an appointment on "+notificationDateTime(req.getAppointmentDateTime())+".")
                 .type(Notification.NotificationType.APPOINTMENT_UPDATE).build());
         wsService.sendUserNotification(patientUser.getEmail());
         wsService.sendUserNotification(doctor.getEmail());
@@ -76,7 +86,7 @@ public class AppointmentService {
         notificationRepository.save(Notification.builder().user(patient)
                 .title("Appointment Scheduled")
                 .message("Dr. " + doctorUser.getFullName().replaceFirst("^Dr\\.\\s*", "")
-                        + " scheduled an appointment for " + req.appointmentDateTime() + ".")
+                        + " scheduled an appointment for " + notificationDateTime(req.appointmentDateTime()) + ".")
                 .type(Notification.NotificationType.APPOINTMENT_UPDATE).build());
         wsService.sendUserNotification(patient.getEmail());
         return patientService.toAppointmentResponse(appointment);
@@ -97,7 +107,7 @@ public class AppointmentService {
         appointmentRepository.save(appt);
         notificationRepository.save(Notification.builder().user(appt.getPatient())
                 .title("Appointment Updated")
-                .message("Your appointment on "+appt.getAppointmentDateTime()+" is now "+newStatus.name().toLowerCase().replace('_', ' ')+".")
+                .message("Your appointment on "+notificationDateTime(appt.getAppointmentDateTime())+" is now "+newStatus.name().toLowerCase().replace('_', ' ')+".")
                 .type(Notification.NotificationType.APPOINTMENT_UPDATE).build());
         wsService.sendUserNotification(appt.getPatient().getEmail());
         return patientService.toAppointmentResponse(appt);

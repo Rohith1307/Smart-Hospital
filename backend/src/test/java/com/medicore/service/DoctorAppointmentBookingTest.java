@@ -46,7 +46,7 @@ class DoctorAppointmentBookingTest {
         when(users.findById(7L)).thenReturn(Optional.of(patient));
         when(users.getReferenceById(3L)).thenReturn(doctor);
         when(appointments.save(any(Appointment.class))).thenAnswer(call -> call.getArgument(0));
-        var date = LocalDateTime.now().plusDays(2);
+        var date = LocalDateTime.of(2026, 12, 17, 22, 1);
 
         service.bookForPatient(new DoctorAppointmentRequest(7L, date, "Cardiology", "Follow up"),
                 new UserDetailsImpl(3L, "Dr. Lee", "doctor@example.com", "", List.of()));
@@ -59,5 +59,8 @@ class DoctorAppointmentBookingTest {
         assertThat(appointment.getValue().getStatus()).isEqualTo(Appointment.AppointmentStatus.CONFIRMED);
         assertThat(appointment.getValue().getPatient()).isSameAs(patient);
         assertThat(notification.getValue().getUser()).isSameAs(patient);
+        assertThat(notification.getValue().getMessage())
+                .contains("17 Dec 2026 at 10:01 PM")
+                .doesNotContain("2026-12-17T22:01");
     }
 }

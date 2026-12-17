@@ -3,6 +3,25 @@ import { Bell, CheckCheck, ListChecks, Trash2 } from 'lucide-react';
 import { Card, PanelState } from '../../components/UI';
 import { useNotifications } from '../../context/NotificationContext';
 
+const legacyDateTime = /\b(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?\b/g;
+
+function formatNotificationMessage(message) {
+  return message?.replace(legacyDateTime, (match, year, month, day, hour, minute, second) => {
+    const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second || 0));
+    if (Number.isNaN(date.getTime())) return match;
+    return formatNotificationTimestamp(date);
+  });
+}
+
+function formatNotificationTimestamp(value) {
+  if (!value) return '';
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  const day = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(date);
+  const time = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(date);
+  return `${day} at ${time}`;
+}
+
 export default function NotificationsPage() {
   const { data, loading, error, markRead, deleteOne, deleteSelected, clearAll } = useNotifications();
   const [actionError, setActionError] = useState('');
@@ -63,8 +82,8 @@ export default function NotificationsPage() {
       <div className="space-y-4">{data?.map((item) => <Card key={item.id} className={`notification-card flex items-start gap-4 ${selected.has(item.id) ? 'notification-card-selected' : ''}`}>
         {selecting && <label className="notification-checkbox mt-3"><input type="checkbox" checked={selected.has(item.id)} onChange={() => toggleSelected(item.id)} aria-label={`Select notification: ${item.title}`} /></label>}
         <span className="rounded-2xl bg-light-blue p-3 text-blue"><Bell size={20} /></span>
-        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><h2 className="font-bold">{item.title}</h2><time className="mt-1 block text-xs text-muted">{item.createdAt && new Date(item.createdAt).toLocaleString()}</time></div>{!selecting && <button type="button" className="notification-delete-button" onClick={() => removeOne(item.id)} disabled={!!busy} aria-label={`Delete notification: ${item.title}`} title="Delete notification"><Trash2 size={18} /></button>}</div>
-          <p className="mt-2 text-sm leading-6 text-muted">{item.message}</p>
+        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><h2 className="font-bold">{item.title}</h2><time dateTime={item.createdAt} className="mt-1 block text-xs text-muted">{formatNotificationTimestamp(item.createdAt)}</time></div>{!selecting && <button type="button" className="notification-delete-button" onClick={() => removeOne(item.id)} disabled={!!busy} aria-label={`Delete notification: ${item.title}`} title="Delete notification"><Trash2 size={18} /></button>}</div>
+          <p className="mt-2 text-sm leading-6 text-muted">{formatNotificationMessage(item.message)}</p>
           {!item.isRead && <button type="button" className="mt-3 text-sm font-semibold text-blue hover:underline" onClick={() => act(`read-${item.id}`, () => markRead(item.id))} disabled={!!busy}>Mark as read</button>}
         </div>
       </Card>)}</div>
