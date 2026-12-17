@@ -149,7 +149,8 @@ public class NurseService {
         if (!alert.isEmpty()) {
             notificationRepository.save(Notification.builder().user(recordedBy)
                     .title("⚠ Abnormal Vitals — "+patient.getFullName())
-                    .message(alert.toString()).type(Notification.NotificationType.VITALS_ALERT).build());
+                    .message(alert.toString()).resource("vitals", vs.getId())
+                    .type(Notification.NotificationType.VITALS_ALERT).build());
             wsService.sendUserNotification(recordedBy.getEmail());
             auditLogRepository.save(AuditLog.builder().user(recordedBy)
                     .action("ABNORMAL_VITALS_ALERT").resourceType("VitalSigns").resourceId(vs.getId())

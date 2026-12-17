@@ -96,6 +96,7 @@ html[data-medicore-theme='dark'] .brand-wordmark:hover, html[data-medicore-theme
 .notification-confirm, .notification-selection-bar { background: #202c31; border-color: #3d545d; color: #f7fbff; }
 .notification-confirm .text-muted { color: #c7d5dd; }
 .notification-card-selected { border-color: #65c9d8; box-shadow: 0 0 0 2px #00b5d833; }
+.notification-open:hover h2, .notification-open:focus-visible h2 { color: #76dce8; }
 .notification-checkbox input { width: 19px; height: 19px; accent-color: #00b5d8; cursor: pointer; }
 .notification-delete-button { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: #c7d5dd; transition: color .2s ease, background-color .2s ease; }
 .notification-delete-button:hover:not(:disabled) { background: #70414b; color: #ffe5e9; }
@@ -123,6 +124,7 @@ html[data-medicore-theme='dark'] .staff-register-stage .text-muted { color: #b7c
 @keyframes settings-border-sweep { to { --settings-ring-angle: 360deg; } }
 .dashboard-card { background: #202c31; border-color: #3d545d; color: #f7fbff; transition: border-color .25s ease, box-shadow .25s ease; }
 .dashboard-card:hover { border-color: #65c9d8; box-shadow: 0 10px 30px #0a16282b; }
+.dashboard-card.notification-target, .dashboard-card.notification-target:hover { border-color: #00b5d8; box-shadow: 0 0 0 2px #00b5d855, 0 0 24px #00b5d83d; }
 .dashboard-card .text-muted { color: #c7d5dd; }
 .dashboard-card .text-blue { color: #77dce9; }
 .dashboard-card .bg-light-blue.text-blue, .dashboard-card .bg-light-blue .text-blue { color: #164b99; }

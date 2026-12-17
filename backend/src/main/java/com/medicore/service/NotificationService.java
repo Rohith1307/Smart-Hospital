@@ -75,7 +75,8 @@ public class NotificationService {
 
     public NotificationResponse toResponse(Notification n) {
         return NotificationResponse.builder().id(n.getId()).title(n.getTitle())
-                .message(n.getMessage()).type(n.getType()).isRead(n.getIsRead())
+                .message(n.getMessage()).resource(n.getResourceType(), n.getResourceId())
+                .type(n.getType()).isRead(n.getIsRead())
                 .createdAt(n.getCreatedAt()).build();
     }
 }

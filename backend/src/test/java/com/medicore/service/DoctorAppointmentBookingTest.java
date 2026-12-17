@@ -59,6 +59,7 @@ class DoctorAppointmentBookingTest {
         assertThat(appointment.getValue().getStatus()).isEqualTo(Appointment.AppointmentStatus.CONFIRMED);
         assertThat(appointment.getValue().getPatient()).isSameAs(patient);
         assertThat(notification.getValue().getUser()).isSameAs(patient);
+        assertThat(notification.getValue().getResourceType()).isEqualTo("appointment");
         assertThat(notification.getValue().getMessage())
                 .contains("17 Dec 2026 at 10:01 PM")
                 .doesNotContain("2026-12-17T22:01");

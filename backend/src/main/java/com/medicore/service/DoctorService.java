@@ -132,6 +132,7 @@ public class DoctorService {
             User patient = entry.getTriageAssessment().getPatient();
             notificationRepository.save(Notification.builder().user(patient)
                     .title("Care Status Updated").message("Your care status is now " + nextStatus.name().toLowerCase().replace('_', ' ') + ".")
+                    .resource("triage", entry.getTriageAssessment().getId())
                     .type(Notification.NotificationType.QUEUE_UPDATE).build());
             wsService.sendUserNotification(patient.getEmail());
         }
@@ -174,6 +175,7 @@ public class DoctorService {
         if (!Boolean.TRUE.equals(note.getIsPrivate())) {
             notificationRepository.save(Notification.builder().user(patient)
                     .title("Consultation Note Shared").message("Your care team shared a consultation note with you.")
+                    .resource("consultation", note.getId())
                     .type(Notification.NotificationType.SYSTEM).build());
             wsService.sendUserNotification(patient.getEmail());
         }
@@ -202,6 +204,7 @@ public class DoctorService {
                 .details("Medication: "+req.getMedicationName()+" | Patient: "+patient.getFullName()).build());
         notificationRepository.save(Notification.builder().user(patient)
                 .title("New Prescription").message("Your care team added a prescription to your records.")
+                .resource("prescription", rx.getId())
                 .type(Notification.NotificationType.SYSTEM).build());
         wsService.sendUserNotification(patient.getEmail());
         return toPrescriptionResponse(rx);
@@ -238,6 +241,7 @@ public class DoctorService {
         User patient = t.getPatient();
         notificationRepository.save(Notification.builder().user(patient)
                 .title("Assessment Reviewed").message("A clinician reviewed your symptom assessment.")
+                .resource("triage", t.getId())
                 .type(Notification.NotificationType.TRIAGE_RESULT).build());
         wsService.sendUserNotification(patient.getEmail());
         if (newLevel!=null) wsService.broadcastQueueUpdate(getActiveQueue());

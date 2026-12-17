@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Bell, CheckCheck, ListChecks, Trash2 } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 import { Card, PanelState } from '../../components/UI';
 import { useNotifications } from '../../context/NotificationContext';
 
@@ -22,7 +23,33 @@ function formatNotificationTimestamp(value) {
   return `${day} at ${time}`;
 }
 
+function notificationDestination(role, item) {
+  const resource = item.resourceType || ({
+    'New Prescription': 'prescription',
+    'Consultation Note Shared': 'consultation',
+    'Assessment Reviewed': 'triage',
+    'Triage Assessment Complete': 'triage',
+    'Care Status Updated': 'triage',
+    'New Appointment': 'appointment',
+    'Appointment Scheduled': 'appointment',
+    'Appointment Updated': 'appointment',
+  })[item.title];
+  const pages = {
+    patient: { prescription: 'prescriptions', consultation: 'records', triage: 'records', appointment: 'appointments' },
+    doctor: { appointment: 'appointments', triage: 'queue' },
+    nurse: { appointment: 'appointments' },
+  };
+  const page = pages[role]?.[resource];
+  if (!page) return null;
+  const params = new URLSearchParams();
+  if (item.resourceId) params.set('item', item.resourceId);
+  else if (resource === 'prescription' && item.createdAt) params.set('at', item.createdAt);
+  if (resource === 'consultation' || resource === 'triage') params.set('section', resource);
+  return `/${role}/${page}${params.size ? `?${params}` : ''}`;
+}
+
 export default function NotificationsPage() {
+  const role = useLocation().pathname.split('/')[1];
   const { data, loading, error, markRead, deleteOne, deleteSelected, clearAll } = useNotifications();
   const [actionError, setActionError] = useState('');
   const [selecting, setSelecting] = useState(false);
@@ -82,8 +109,7 @@ export default function NotificationsPage() {
       <div className="space-y-4">{data?.map((item) => <Card key={item.id} className={`notification-card flex items-start gap-4 ${selected.has(item.id) ? 'notification-card-selected' : ''}`}>
         {selecting && <label className="notification-checkbox mt-3"><input type="checkbox" checked={selected.has(item.id)} onChange={() => toggleSelected(item.id)} aria-label={`Select notification: ${item.title}`} /></label>}
         <span className="rounded-2xl bg-light-blue p-3 text-blue"><Bell size={20} /></span>
-        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><h2 className="font-bold">{item.title}</h2><time dateTime={item.createdAt} className="mt-1 block text-xs text-muted">{formatNotificationTimestamp(item.createdAt)}</time></div>{!selecting && <button type="button" className="notification-delete-button" onClick={() => removeOne(item.id)} disabled={!!busy} aria-label={`Delete notification: ${item.title}`} title="Delete notification"><Trash2 size={18} /></button>}</div>
-          <p className="mt-2 text-sm leading-6 text-muted">{formatNotificationMessage(item.message)}</p>
+        <div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><div className="min-w-0 flex-1">{!selecting && notificationDestination(role, item) ? <Link to={notificationDestination(role, item)} className="notification-open block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal" onClick={() => { if (!item.isRead) markRead(item.id).catch(() => {}); }} aria-label={`Open ${item.title}`}><h2 className="font-bold">{item.title}</h2><time dateTime={item.createdAt} className="mt-1 block text-xs text-muted">{formatNotificationTimestamp(item.createdAt)}</time><p className="mt-2 text-sm leading-6 text-muted">{formatNotificationMessage(item.message)}</p><span className="mt-2 block text-xs font-semibold text-teal">Open details →</span></Link> : <><h2 className="font-bold">{item.title}</h2><time dateTime={item.createdAt} className="mt-1 block text-xs text-muted">{formatNotificationTimestamp(item.createdAt)}</time><p className="mt-2 text-sm leading-6 text-muted">{formatNotificationMessage(item.message)}</p></>}</div>{!selecting && <button type="button" className="notification-delete-button" onClick={() => removeOne(item.id)} disabled={!!busy} aria-label={`Delete notification: ${item.title}`} title="Delete notification"><Trash2 size={18} /></button>}</div>
           {!item.isRead && <button type="button" className="mt-3 text-sm font-semibold text-blue hover:underline" onClick={() => act(`read-${item.id}`, () => markRead(item.id))} disabled={!!busy}>Mark as read</button>}
         </div>
       </Card>)}</div>

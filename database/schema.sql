@@ -148,6 +148,8 @@ CREATE TABLE IF NOT EXISTS notifications (
     user_id    BIGINT       NOT NULL,
     title      VARCHAR(200) NOT NULL,
     message    TEXT,
+    resource_type VARCHAR(40),
+    resource_id BIGINT,
     type       VARCHAR(30),
     is_read    TINYINT(1)   NOT NULL DEFAULT 0,
     created_at DATETIME(6)  NOT NULL,

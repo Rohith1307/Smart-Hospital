@@ -61,11 +61,13 @@ public class AppointmentService {
                 .title("Appointment Scheduled")
                 .message("Your appointment on "+notificationDateTime(req.getAppointmentDateTime())
                         +" with "+doctor.getFullName()+" is scheduled and awaiting confirmation.")
+                .resource("appointment", appt.getId())
                 .type(Notification.NotificationType.APPOINTMENT_UPDATE).build();
         notificationRepository.save(patientNotice);
         notificationRepository.save(Notification.builder().user(doctor)
                 .title("New Appointment")
                 .message(patientUser.getFullName()+" requested an appointment on "+notificationDateTime(req.getAppointmentDateTime())+".")
+                .resource("appointment", appt.getId())
                 .type(Notification.NotificationType.APPOINTMENT_UPDATE).build());
         wsService.sendUserNotification(patientUser.getEmail());
         wsService.sendUserNotification(doctor.getEmail());
@@ -87,6 +89,7 @@ public class AppointmentService {
                 .title("Appointment Scheduled")
                 .message("Dr. " + doctorUser.getFullName().replaceFirst("^Dr\\.\\s*", "")
                         + " scheduled an appointment for " + notificationDateTime(req.appointmentDateTime()) + ".")
+                .resource("appointment", appointment.getId())
                 .type(Notification.NotificationType.APPOINTMENT_UPDATE).build());
         wsService.sendUserNotification(patient.getEmail());
         return patientService.toAppointmentResponse(appointment);
@@ -108,6 +111,7 @@ public class AppointmentService {
         notificationRepository.save(Notification.builder().user(appt.getPatient())
                 .title("Appointment Updated")
                 .message("Your appointment on "+notificationDateTime(appt.getAppointmentDateTime())+" is now "+newStatus.name().toLowerCase().replace('_', ' ')+".")
+                .resource("appointment", appt.getId())
                 .type(Notification.NotificationType.APPOINTMENT_UPDATE).build());
         wsService.sendUserNotification(appt.getPatient().getEmail());
         return patientService.toAppointmentResponse(appt);

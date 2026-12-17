@@ -69,6 +69,7 @@ public class TriageService {
         notificationRepository.save(Notification.builder().user(patient)
                 .title("Triage Assessment Complete")
                 .message("Your triage has been assessed. Urgency: " + assessment.getUrgencyLevel() + ". A clinician will review shortly.")
+                .resource("triage", assessment.getId())
                 .type(Notification.NotificationType.TRIAGE_RESULT).build());
         wsService.sendUserNotification(patient.getEmail());
 
