@@ -40,10 +40,10 @@ html[data-medicore-theme='dark'] .brand-logo:hover, html[data-medicore-theme='da
 .landing-button-dark:hover { background: #143b64; box-shadow: 0 10px 30px #1a56db33, 0 0 25px #00b5d833; }
 .landing-button-light { background: #eff6f9; color: #0a1628; }
 .landing-button-light:hover { box-shadow: 0 8px 24px #00b5d825; }
-.landing-display { font-weight: 700; }
+.landing-display { font-weight: 700; overflow-wrap: anywhere; }
 .landing-gradient-text { background: linear-gradient(110deg, #1a56db 10%, #00b5d8 90%); background-clip: text; color: transparent; }
 .landing-eyebrow { color: #1a56db; font-size: .75rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
-.landing-section-title { max-width: 760px; font-family: 'Samsung Sans', sans-serif; font-size: clamp(2.5rem, 4.5vw, 4.7rem); font-weight: 700; line-height: 1.06; letter-spacing: -.045em; }
+.landing-section-title { max-width: 760px; overflow-wrap: anywhere; font-family: 'Samsung Sans', sans-serif; font-size: clamp(2.5rem, 4.5vw, 4.7rem); font-weight: 700; line-height: 1.06; letter-spacing: -.045em; }
 .landing-float-card { max-width: 300px; border: 1px solid #ffffffcc; border-radius: 18px; background: #fffffff0; padding: .7rem 1rem; box-shadow: 0 12px 34px #0a16282e; backdrop-filter: blur(12px); }
 .landing-feature-card { border: 1px solid #e6eef2; border-radius: 26px; background: white; padding: 2rem; transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
 .landing-feature-card:hover { transform: translateY(-5px); border-color: #a8dfe9; box-shadow: 0 18px 40px #0a162810, 0 0 22px #00b5d81c; }
@@ -102,6 +102,7 @@ html[data-medicore-theme='dark'] .brand-wordmark:hover, html[data-medicore-theme
 .notification-delete-button:hover:not(:disabled) { background: #70414b; color: #ffe5e9; }
 @keyframes notification-bell { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(12deg); } 65% { transform: rotate(-10deg); } }
 .theme-toggle { transition: color .2s ease, background-color .2s ease, transform .2s ease; }
+.dashboard-topbar .notification-trigger, .dashboard-topbar .theme-toggle, .dashboard-topbar button[aria-label='Open profile menu'] { display: grid; min-width: 44px; min-height: 44px; place-items: center; }
 .theme-toggle:hover, .theme-toggle:focus-visible { color: #80e3ec; transform: translateY(-2px); }
 .auth-stage { position: relative; isolation: isolate; transition: background-color .5s ease, color .5s ease; }
 .auth-stage-patient { background: #fff; color: #0a1628; }
@@ -122,7 +123,7 @@ html[data-medicore-theme='dark'] .staff-register-stage .text-muted { color: #b7c
 .settings-section-button[aria-pressed='true'] { --settings-fill: #0a1628; }
 .settings-section-button:hover, .settings-section-button:focus-visible { transform: translateY(-2px); background: linear-gradient(var(--settings-fill), var(--settings-fill)) padding-box, conic-gradient(from var(--settings-ring-angle), #00b5d8, #80edf2, #1a56db, #00b5d8) border-box; box-shadow: 0 0 14px #00b5d840; animation: settings-border-sweep 2.4s linear infinite; }
 @keyframes settings-border-sweep { to { --settings-ring-angle: 360deg; } }
-.dashboard-card { background: #202c31; border-color: #3d545d; color: #f7fbff; transition: border-color .25s ease, box-shadow .25s ease; }
+.dashboard-card { min-width: 0; overflow-wrap: anywhere; background: #202c31; border-color: #3d545d; color: #f7fbff; transition: border-color .25s ease, box-shadow .25s ease; }
 .dashboard-card:hover { border-color: #65c9d8; box-shadow: 0 10px 30px #0a16282b; }
 .dashboard-card.notification-target, .dashboard-card.notification-target:hover { border-color: #00b5d8; box-shadow: 0 0 0 2px #00b5d855, 0 0 24px #00b5d83d; }
 .dashboard-card .text-muted { color: #c7d5dd; }
@@ -233,6 +234,9 @@ html[data-medicore-theme='dark'] .auth-stage-dark .bg-red-50 { background: #442a
 html[data-medicore-theme='dark'] main.bg-canvas { background: #0b1721; color: #edf7fa; }
 html[data-medicore-theme='dark'] main.bg-canvas .bg-white { background: #1a2c36; }
 html[data-medicore-theme='dark'] main.bg-canvas .text-muted { color: #b7cad4; }
+@media (max-width: 767px) and (pointer: coarse) {
+  input, select, textarea { font-size: 16px !important; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .landing-button:hover, .landing-feature-card:hover, .dashboard-nav-link:hover, .landing-theme-toggle:hover { transform: none; }

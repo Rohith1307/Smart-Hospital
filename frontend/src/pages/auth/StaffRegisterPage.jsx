@@ -42,7 +42,7 @@ export default function StaffRegisterPage() {
   }
 
   return <main className="auth-stage auth-stage-patient staff-register-stage min-h-screen px-5 py-8 sm:px-10 lg:px-16">
-    <div className="mx-auto flex max-w-5xl items-center justify-between"><Link to="/"><BrandLogo dark={darkTheme} alt="MediCore AI home" className="h-12" /></Link><Link to="/login" className="inline-flex items-center gap-2 text-sm text-muted hover:text-teal"><ArrowLeft size={16} /> Sign in</Link></div>
+    <div className="mx-auto flex max-w-5xl items-center justify-between gap-3"><Link to="/" className="min-w-0 shrink-0"><BrandLogo dark={darkTheme} alt="MediCore AI home" className="h-9 sm:h-12" /></Link><Link to="/login" className="inline-flex shrink-0 items-center gap-2 text-sm text-muted hover:text-teal"><ArrowLeft size={16} /> Sign in</Link></div>
     <div className="mx-auto max-w-2xl py-12">
       <p className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-blue">Join the care team</p>
       <h1 className="text-4xl font-bold">Request a staff account</h1>

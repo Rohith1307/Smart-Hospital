@@ -42,7 +42,7 @@ export default function DoctorAppointmentsPage() {
   }
   return <div><p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-blue">Schedule</p><h1 className="text-3xl font-bold">Appointments</h1><p className="mt-2 text-muted">Schedule a patient visit and manage your appointments.</p>
     <Card className="dashboard-form-card mt-8"><h2 className="text-xl font-bold">Schedule for a patient</h2><p className="mt-2 text-sm text-muted">Find a patient by their exact email, or use the ID shown in <Link className="font-semibold text-blue hover:underline" to="/doctor/patients">My patients</Link>.</p>
-      <div className="mt-5 flex flex-wrap items-end gap-3"><div className="min-w-64 flex-1"><Field label="Patient email" id="patientEmail" type="email" value={patientEmail} onChange={(event) => setPatientEmail(event.target.value)} /></div><Button type="button" variant="secondary" onClick={findPatient} disabled={!patientEmail.trim()}>Find patient</Button></div>
+      <div className="mt-5 flex flex-wrap items-end gap-3"><div className="min-w-0 basis-full sm:min-w-64 sm:flex-1"><Field label="Patient email" id="patientEmail" type="email" value={patientEmail} onChange={(event) => setPatientEmail(event.target.value)} /></div><Button type="button" variant="secondary" onClick={findPatient} disabled={!patientEmail.trim()}>Find patient</Button></div>
       {lookupError && <p role="alert" className="mt-2 text-sm text-red-300">{lookupError}</p>}
       {patientMatch && <p role="status" className="mt-2 text-sm text-teal">Found {patientMatch.fullName} (ID {patientMatch.id})</p>}
       <form onSubmit={schedule} className="mt-5 grid gap-5 sm:grid-cols-2">
