@@ -53,8 +53,8 @@ public class NotificationService {
 
     @Transactional
     public void deleteSelected(List<Long> ids, UserDetailsImpl currentUser) {
-        if (ids == null || ids.isEmpty() || ids.size() > 100 || ids.stream().anyMatch(Objects::isNull))
-            throw new BadRequestException("Select between 1 and 100 notifications");
+        if (ids == null || ids.isEmpty() || ids.stream().anyMatch(Objects::isNull))
+            throw new BadRequestException("Select at least one notification");
         var uniqueIds = new LinkedHashSet<>(ids);
         List<Notification> selected = notificationRepository.findAllById(uniqueIds);
         if (selected.size() != uniqueIds.size())
