@@ -87,6 +87,18 @@ html[data-medicore-theme='dark'] .brand-wordmark:hover, html[data-medicore-theme
 .dashboard-profile-menu .text-muted { color: #c7d5dd; }
 .notification-trigger svg { transform-origin: 50% 18%; }
 .notification-trigger:hover svg, .notification-trigger:focus-visible svg { animation: notification-bell .55s ease-in-out; }
+.notification-toolbar-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 42px; border: 1px solid #53717d; border-radius: 999px; background: #263f4b; padding: .55rem 1rem; color: #f2f8fb; font-size: .875rem; font-weight: 700; transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+.notification-toolbar-button:hover:not(:disabled) { border-color: #65c9d8; background: #315360; box-shadow: 0 0 16px #00b5d830; }
+.notification-toolbar-button:focus-visible, .notification-delete-button:focus-visible, .notification-checkbox input:focus-visible { outline: 2px solid #65dce8; outline-offset: 3px; }
+.notification-toolbar-button:disabled, .notification-delete-button:disabled { cursor: not-allowed; opacity: .5; }
+.notification-toolbar-danger { border-color: #9a6470; background: #54343b; color: #ffe5e9; }
+.notification-toolbar-danger:hover:not(:disabled) { border-color: #e896a3; background: #70414b; box-shadow: 0 0 16px #e896a333; }
+.notification-confirm, .notification-selection-bar { background: #202c31; border-color: #3d545d; color: #f7fbff; }
+.notification-confirm .text-muted { color: #c7d5dd; }
+.notification-card-selected { border-color: #65c9d8; box-shadow: 0 0 0 2px #00b5d833; }
+.notification-checkbox input { width: 19px; height: 19px; accent-color: #00b5d8; cursor: pointer; }
+.notification-delete-button { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: #c7d5dd; transition: color .2s ease, background-color .2s ease; }
+.notification-delete-button:hover:not(:disabled) { background: #70414b; color: #ffe5e9; }
 @keyframes notification-bell { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(12deg); } 65% { transform: rotate(-10deg); } }
 .theme-toggle { transition: color .2s ease, background-color .2s ease, transform .2s ease; }
 .theme-toggle:hover, .theme-toggle:focus-visible { color: #80e3ec; transform: translateY(-2px); }

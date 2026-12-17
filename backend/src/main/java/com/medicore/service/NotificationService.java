@@ -2,6 +2,7 @@ package com.medicore.service;
 
 import com.medicore.dto.response.NotificationResponse;
 import com.medicore.entity.Notification;
+import com.medicore.exception.BadRequestException;
 import com.medicore.exception.ResourceNotFoundException;
 import com.medicore.repository.NotificationRepository;
 import com.medicore.security.UserDetailsImpl;
@@ -9,6 +10,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -38,6 +41,36 @@ public class NotificationService {
         List<Notification> unread = notificationRepository.findByUserIdAndIsReadFalseOrderByCreatedAtDesc(cu.getId());
         unread.forEach(n -> n.setIsRead(true));
         notificationRepository.saveAll(unread);
+    }
+
+    @Transactional
+    public void deleteOne(Long id, UserDetailsImpl currentUser) {
+        Notification notification = notificationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Notification", "id", id));
+        requireOwner(notification, currentUser);
+        notificationRepository.delete(notification);
+    }
+
+    @Transactional
+    public void deleteSelected(List<Long> ids, UserDetailsImpl currentUser) {
+        if (ids == null || ids.isEmpty() || ids.size() > 100 || ids.stream().anyMatch(Objects::isNull))
+            throw new BadRequestException("Select between 1 and 100 notifications");
+        var uniqueIds = new LinkedHashSet<>(ids);
+        List<Notification> selected = notificationRepository.findAllById(uniqueIds);
+        if (selected.size() != uniqueIds.size())
+            throw new ResourceNotFoundException("Notification", "id", "selected");
+        selected.forEach(notification -> requireOwner(notification, currentUser));
+        notificationRepository.deleteAll(selected);
+    }
+
+    @Transactional
+    public void clearAll(UserDetailsImpl currentUser) {
+        notificationRepository.deleteByUserId(currentUser.getId());
+    }
+
+    private void requireOwner(Notification notification, UserDetailsImpl currentUser) {
+        if (!notification.getUser().getId().equals(currentUser.getId()))
+            throw new AccessDeniedException("Cannot access this notification");
     }
 
     public NotificationResponse toResponse(Notification n) {

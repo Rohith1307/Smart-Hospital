@@ -37,7 +37,23 @@ export function NotificationProvider({ role, children }) {
     state.setData((current) => current?.map((item) => item.id === id ? { ...item, isRead: true } : item));
   }
 
-  return <NotificationContext.Provider value={{ ...state, markRead }}>
+  async function deleteOne(id) {
+    await api.delete(`/api/notifications/${id}`);
+    state.setData((current) => current?.filter((item) => item.id !== id));
+  }
+
+  async function deleteSelected(ids) {
+    await api.post('/api/notifications/delete-selected', { ids });
+    const selected = new Set(ids);
+    state.setData((current) => current?.filter((item) => !selected.has(item.id)));
+  }
+
+  async function clearAll() {
+    await api.delete('/api/notifications');
+    await state.reload();
+  }
+
+  return <NotificationContext.Provider value={{ ...state, markRead, deleteOne, deleteSelected, clearAll }}>
     {children}
   </NotificationContext.Provider>;
 }
