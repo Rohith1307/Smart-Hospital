@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { LogoFull } from '../../assets';
+import BrandLogo from '../../components/BrandLogo';
 import { Button, Field } from '../../components/UI';
 import DateField from '../../components/DateField';
 import { homeFor, useAuth } from '../../context/AuthContext';
@@ -56,7 +56,7 @@ export default function AuthPage({ mode }) {
 
   return <main className="grid min-h-screen lg:grid-cols-2">
     <div className={`auth-stage flex flex-col px-5 py-8 sm:px-10 lg:px-16 ${darkTheme ? 'auth-stage-dark' : 'auth-stage-patient'}`}>
-      <div className="relative z-10 flex items-center justify-between"><Link to="/"><img src={LogoFull} alt="MediCore AI home" className="h-12 rounded-lg bg-white p-0.5" /></Link><Link to="/" className={`inline-flex items-center gap-2 text-sm transition hover:text-teal ${darkTheme ? 'text-slate-200' : 'text-muted'}`}><ArrowLeft size={16} /> Home</Link></div>
+      <div className="relative z-10 flex items-center justify-between"><Link to="/"><BrandLogo dark={darkTheme} alt="MediCore AI home" className="h-12" /></Link><Link to="/" className={`inline-flex items-center gap-2 text-sm transition hover:text-teal ${darkTheme ? 'text-slate-200' : 'text-muted'}`}><ArrowLeft size={16} /> Home</Link></div>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
         <p className={`mb-3 text-xs font-bold uppercase tracking-[.2em] ${darkTheme ? 'text-teal' : 'text-blue'}`}>Welcome to MediCore AI</p>
         <h1 className="text-4xl font-bold">{registerMode ? 'Create your account' : 'Welcome back'}</h1>

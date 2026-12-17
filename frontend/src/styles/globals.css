@@ -28,9 +28,9 @@ h1, h2, h3, h4, nav { font-family: 'Samsung Sans', sans-serif; }
 .landing-nav-link::after { content: ''; position: absolute; left: 0; right: 100%; bottom: 6px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #1a56db, #00b5d8); box-shadow: 0 0 12px #00b5d8a0; transition: right .25s ease; }
 .landing-nav-link:hover, .landing-nav-link:focus-visible { color: #1a56db; text-shadow: 0 0 16px #00b5d855; }
 .landing-nav-link:hover::after, .landing-nav-link:focus-visible::after { right: 0; }
-.landing-brand-logo { transition: filter .25s ease; }
-.landing-brand-logo:hover, a:focus-visible .landing-brand-logo { filter: drop-shadow(0 0 10px #00b5d899) drop-shadow(0 0 18px #2563eb55); }
-html[data-medicore-theme='dark'] .landing-brand-logo:hover, html[data-medicore-theme='dark'] a:focus-visible .landing-brand-logo { filter: drop-shadow(0 0 11px #5bd8cb80); }
+.brand-logo { background: transparent; transition: filter .25s ease; }
+.brand-logo:hover, a:focus-visible .brand-logo { filter: drop-shadow(0 0 10px #00b5d899) drop-shadow(0 0 18px #2563eb55); }
+html[data-medicore-theme='dark'] .brand-logo:hover, html[data-medicore-theme='dark'] a:focus-visible .brand-logo { filter: drop-shadow(0 0 11px #5bd8cb80); }
 .landing-theme-toggle { color: #0a1628; background: #eff6f9; transition: background-color .25s ease, box-shadow .25s ease, transform .25s ease; }
 .landing-theme-toggle:hover { background: #e0f2f7; box-shadow: 0 0 18px #00b5d855; transform: translateY(-2px); }
 .landing-theme-toggle:focus-visible { outline: 2px solid #1a56db; outline-offset: 3px; }
@@ -98,7 +98,6 @@ html[data-medicore-theme='dark'] .brand-wordmark:hover, html[data-medicore-theme
 .auth-stage-dark input { color: #0a1628; }
 .auth-stage-dark input:focus { box-shadow: 0 0 0 3px #00b5d855, 0 0 22px #00b5d833; }
 html[data-medicore-theme='dark'] .staff-register-stage { background: #0f202b; color: #edf7fa; }
-html[data-medicore-theme='dark'] .staff-register-stage img { background: transparent; }
 html[data-medicore-theme='dark'] .staff-register-stage .text-muted { color: #b7cad4; }
 @property --settings-ring-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 .settings-section-button { --settings-fill: #fff; --settings-ring-angle: 0deg; border: 2px solid transparent; background: linear-gradient(var(--settings-fill), var(--settings-fill)) padding-box, linear-gradient(#d7e4eb, #d7e4eb) border-box; transition: color .25s ease, box-shadow .25s ease, transform .25s ease; }
@@ -212,7 +211,6 @@ html[data-medicore-theme='dark'] .auth-stage-dark input { background: #263f4b; b
 html[data-medicore-theme='dark'] .auth-stage-dark .bg-slate-100 { background: #263f4b; }
 html[data-medicore-theme='dark'] .auth-stage-dark .date-field-trigger, html[data-medicore-theme='dark'] .auth-stage-dark .date-field-select { background: #263f4b; border-color: #52707d; color: #edf7fa; }
 html[data-medicore-theme='dark'] .auth-stage-dark .bg-red-50 { background: #442a30; color: #ffe9ec; }
-html[data-medicore-theme='dark'] .auth-stage img { background: #d5e7eb; }
 html[data-medicore-theme='dark'] main.bg-canvas { background: #0b1721; color: #edf7fa; }
 html[data-medicore-theme='dark'] main.bg-canvas .bg-white { background: #1a2c36; }
 html[data-medicore-theme='dark'] main.bg-canvas .text-muted { color: #b7cad4; }
