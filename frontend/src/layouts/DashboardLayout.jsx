@@ -41,12 +41,25 @@ function DashboardShell({ role }) {
   const [query, setQuery] = useState('');
   const [profileOpen, setProfileOpen] = useState(false);
   const [activeTheme, setActiveTheme] = useState(() => document.documentElement.dataset.medicoreTheme || 'light');
+  const sidebarRef = useRef(null);
   useEffect(() => {
     const sync = () => setActiveTheme(document.documentElement.dataset.medicoreTheme || 'light');
     window.addEventListener(THEME_CHANGE_EVENT, sync);
     return () => window.removeEventListener(THEME_CHANGE_EVENT, sync);
   }, []);
   const profileMenuRef = useRef(null);
+  useEffect(() => {
+    const closeOnOutside = (event) => {
+      if (sidebarRef.current?.contains(event.target)) return;
+      if (window.matchMedia('(min-width: 1024px)').matches) {
+        if (!collapsed) setCollapsed(true);
+      } else if (open) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', closeOnOutside);
+    return () => document.removeEventListener('pointerdown', closeOnOutside);
+  }, [open, collapsed]);
   useEffect(() => {
     if (!profileOpen) return;
     const closeOnOutside = (event) => { if (!profileMenuRef.current?.contains(event.target)) setProfileOpen(false); };
@@ -60,9 +73,10 @@ function DashboardShell({ role }) {
   return <div className="dashboard-shell min-h-screen bg-canvas lg:flex">
     <a href="#main-content" className="sr-only fixed left-4 top-4 z-50 rounded-full bg-white px-5 py-3 font-semibold text-navy shadow-lg focus:not-sr-only">Skip to content</a>
     {open && <button aria-label="Close navigation" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-navy/60 lg:hidden" />}
-    <aside className={`dashboard-sidebar fixed inset-y-0 left-0 z-40 flex w-[min(18rem,calc(100vw-2rem))] flex-col bg-navy text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'} ${collapsed ? 'lg:w-20' : 'lg:w-72'}`}>
-      <div className="flex h-24 items-center justify-between border-b border-white/10 px-5">
+    <aside ref={sidebarRef} className={`dashboard-sidebar fixed inset-y-0 left-0 z-40 flex w-[min(18rem,calc(100vw-2rem))] flex-col bg-navy text-white transition-[transform,width] duration-300 motion-reduce:transition-none lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'} ${collapsed ? 'lg:w-20' : 'lg:w-72'}`}>
+      <div className={`flex h-24 items-center justify-between border-b border-white/10 ${collapsed ? 'lg:flex-col lg:justify-center lg:gap-1 lg:px-2' : 'px-5'}`}>
         <NavLink to={`/${role}`} onClick={() => setOpen(false)} aria-label="MediCore home" className="brand-wordmark rounded-lg px-2 py-2 font-display font-bold tracking-tight"><span aria-hidden="true" className={collapsed ? 'text-2xl' : 'text-xl'}>{collapsed ? 'M' : <>Medi<span className="brand-core">Core</span> <span className="brand-ai">AI</span></>}</span></NavLink>
+        <button type="button" onClick={() => setCollapsed((value) => !value)} className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-300 hover:bg-white/10 lg:flex" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}><Menu size={20} aria-hidden="true" /></button>
         <button className="rounded-lg p-2 hover:bg-white/10 lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X size={20} /></button>
       </div>
       <div className={`px-5 pt-8 text-xs font-bold uppercase tracking-[.2em] text-slate-400 ${collapsed ? 'sr-only' : ''}`}>{role} workspace</div>
@@ -71,7 +85,6 @@ function DashboardShell({ role }) {
       </nav>
       <div className="border-t border-white/10 p-3">
         <button onClick={signOut} className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm text-slate-300 hover:bg-white/10 hover:text-white"><LogOut size={20} /><span className={collapsed ? 'sr-only' : ''}>Sign out</span></button>
-        <button onClick={() => setCollapsed((value) => !value)} className="hidden w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm text-slate-400 hover:bg-white/10 lg:flex"><Menu size={20} /><span className={collapsed ? 'sr-only' : ''}>Collapse sidebar</span></button>
       </div>
     </aside>
     <div className="min-w-0 flex-1">
