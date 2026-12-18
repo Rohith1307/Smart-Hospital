@@ -8,13 +8,17 @@ const suggestions = {
   doctor: ['Where is the patient queue?', 'How do I find patient records?', 'Where are my appointments?', 'How do I change my profile?'],
   nurse: ['Where is patient intake?', 'How do I view assigned patients?', 'Where are my appointments?', 'How do I change my profile?'],
 };
-const welcome = { role: 'assistant', text: 'Hi, I’m the MediCore AI personal assistant. How can I help you today? I can help you find appointments, records, notifications, settings, and ways to share information with your care team. Choose an option below or ask a question.', showOptions: true };
+const welcomeText = {
+  patient: 'Hello, I’m the MediCore AI Care Guide. How can I help you today? I can guide you to appointments, medical records, symptom assessments, and account settings. Choose a suggested question below or type your own.',
+  doctor: 'Hello, I’m the MediCore AI Care Guide. How can I help you today? I can guide you to the patient queue, appointments, patient records, and account settings. Choose a suggested question below or type your own.',
+  nurse: 'Hello, I’m the MediCore AI Care Guide. How can I help you today? I can guide you to patient intake, assigned patients, appointments, and account settings. Choose a suggested question below or type your own.',
+};
 
 export default function AssessmentAssistant({ role }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
-  const [messages, setMessages] = useState([welcome]);
+  const [messages, setMessages] = useState(() => [{ role: 'assistant', text: welcomeText[role], showOptions: true }]);
   const [pending, setPending] = useState(false);
   const [listening, setListening] = useState(false);
   const [error, setError] = useState('');
