@@ -22,10 +22,16 @@ class IntakeGuideResponse(BaseModel):
     followUpQuestion: str
 
 
+class CareGuideTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=500)
+
+
 class CareGuideRequest(BaseModel):
     message: str = Field(min_length=1, max_length=1000)
     role: Literal["patient", "doctor", "nurse"]
     allowOnline: bool = False
+    history: List[CareGuideTurn] = Field(default_factory=list, max_length=6)
 
 
 class CareGuideResponse(BaseModel):

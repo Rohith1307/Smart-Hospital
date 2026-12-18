@@ -30,7 +30,7 @@ public class CareGuideController {
         String role = currentUser.getAuthorities().stream().map(a -> a.getAuthority())
                 .filter(a -> a.equals("ROLE_PATIENT") || a.equals("ROLE_DOCTOR") || a.equals("ROLE_NURSE"))
                 .findFirst().orElseThrow();
-        return ResponseEntity.ok(ApiResponse.success(aiService.chat(request.getMessage(), role.substring(5).toLowerCase(), request.isAllowOnline())));
+        return ResponseEntity.ok(ApiResponse.success(aiService.chat(request.getMessage(), role.substring(5).toLowerCase(), request.isAllowOnline(), request.getHistory())));
     }
 
     @GetMapping("/capabilities")

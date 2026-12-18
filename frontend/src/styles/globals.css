@@ -168,6 +168,8 @@ html[data-medicore-theme='dark'] .admin-account-search::placeholder { color: #b9
 .care-guide-close, .care-guide-mic { background: #e5f1f4; border-color: #c5dce4; color: #17435a; transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease; }
 .care-guide-close:hover, .care-guide-mic:hover { background: #d5ecf1; border-color: #00b5d8; box-shadow: 0 0 14px #00b5d83d; }
 .care-guide-mic[aria-pressed='true'] { background: #c9edf3; border-color: #00b5d8; box-shadow: 0 0 0 3px #00b5d833; }
+.care-guide-suggestion { background: #fff; border-color: #b8d7e9; color: #1a56db; transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.care-guide-suggestion:hover { background: #d9f0f4; border-color: #00b5d8; box-shadow: 0 0 12px #00b5d833; }
 .care-guide-trigger { background: #1a56db; box-shadow: 0 8px 22px #1a56db35; transition: background-color .2s ease, box-shadow .2s ease, transform .2s ease; }
 .care-guide-trigger:hover { background: #2867e5; box-shadow: 0 12px 28px #1a56db66, 0 0 18px #00b5d855; transform: translateY(-2px); }
 .care-guide-trigger:active { transform: translateY(0); }
@@ -249,6 +251,8 @@ html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog .bg-white {
 html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog .care-guide-close, html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog .care-guide-mic { background: #294653; border-color: #4d6e7b; color: #d7f5f8; }
 html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog .care-guide-close:hover, html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog .care-guide-mic:hover { background: #365b69; border-color: #80e4ed; box-shadow: 0 0 16px #00b5d84d; }
 html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog .care-guide-mic[aria-pressed='true'] { background: #17677a; border-color: #80e4ed; box-shadow: 0 0 0 3px #00b5d844; }
+html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog .care-guide-suggestion { background: #355260; border-color: #597d88; color: #f0f7fa; }
+html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog .care-guide-suggestion:hover { background: #17677a; border-color: #80e4ed; box-shadow: 0 0 14px #00b5d84d; }
 html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog [role='alert'] { color: #ffc8cf; }
 html[data-medicore-theme='dark'] .dashboard-shell .bg-slate-100 { background: #314954; color: #f0f7fa; }
 html[data-medicore-theme='dark'] .dashboard-shell .bg-amber-50 { background: #49391c; color: #ffe4aa; }

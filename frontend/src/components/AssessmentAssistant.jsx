@@ -81,8 +81,11 @@ export default function AssessmentAssistant({ role }) {
     setMessages((previous) => [...previous, { role: 'user', text: message }]);
     setDraft(''); setError(''); setPending(true);
     try {
-      const answer = await api.post('/api/care-guide/chat', { message, allowOnline: onlineAvailable && allowOnline });
-      setMessages((previous) => [...previous, { role: 'assistant', text: answer.reply, actionLabel: answer.actionLabel, actionPath: answer.actionPath, showOptions: answer.showOptions }]);
+      const useOnline = onlineAvailable && allowOnline;
+      const history = useOnline ? messages.slice(1).filter((item) => item.role === 'user' || item.role === 'assistant')
+        .slice(-6).map((item) => ({ role: item.role, content: item.text.slice(0, 500) })) : [];
+      const answer = await api.post('/api/care-guide/chat', { message, allowOnline: useOnline, history });
+      setMessages((previous) => [...previous, { role: 'assistant', text: answer.reply, source: answer.source, actionLabel: answer.actionLabel, actionPath: answer.actionPath, showOptions: answer.showOptions }]);
     } catch {
       setMessages((previous) => previous.slice(0, -1));
       setDraft((current) => current || message);
@@ -154,7 +157,7 @@ export default function AssessmentAssistant({ role }) {
     {open && <section id="care-guide-dialog" ref={dialogRef} role="dialog" aria-modal="true" aria-label="MediCore AI Care Guide" className="mb-3 flex h-[min(36rem,calc(100dvh-7rem))] w-[min(25rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-card border border-slate-200 bg-white shadow-2xl">
       <header className="flex items-start justify-between gap-3 border-b border-slate-100 p-5"><div><p className="text-xs font-bold uppercase tracking-wider text-blue">MediCore AI</p><h2 className="mt-1 text-lg font-bold">Care Guide</h2></div><button type="button" aria-label="Close Care Guide" title="Close Care Guide" onClick={close} className="care-guide-close grid h-10 w-10 shrink-0 place-items-center rounded-full border"><X size={19} aria-hidden="true" /></button></header>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5" aria-live="polite" aria-label="Care Guide conversation">
-        {messages.map((item, index) => <div key={index} className={`flex ${item.role === 'user' ? 'justify-end' : 'justify-start'}`}><div className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-6 ${item.role === 'user' ? 'bg-blue text-white' : 'bg-light-blue text-navy'}`}><p className="whitespace-pre-wrap">{item.text}</p>{item.actionPath && <button type="button" onClick={() => { navigate(item.actionPath); close(); }} className="mt-3 inline-flex items-center gap-1 font-semibold text-blue hover:underline">{item.actionLabel} <ArrowRight size={15} /></button>}{item.showOptions && <div className="mt-3 flex flex-wrap gap-2">{suggestions[role]?.map((option) => <button key={option} type="button" disabled={pending} onClick={() => send(option)} className="rounded-full border border-blue/20 bg-white px-3 py-1.5 text-left text-xs font-semibold leading-5 text-blue transition hover:border-teal hover:bg-teal/10">{option}</button>)}</div>}</div></div>)}
+        {messages.map((item, index) => <div key={index} className={`flex ${item.role === 'user' ? 'justify-end' : 'justify-start'}`}><div className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-6 ${item.role === 'user' ? 'bg-blue text-white' : 'bg-light-blue text-navy'}`}>{item.source === 'hosted' && <span className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-blue">AI reply</span>}<p className="whitespace-pre-wrap">{item.text}</p>{item.actionPath && <button type="button" onClick={() => { navigate(item.actionPath); close(); }} className="mt-3 inline-flex items-center gap-1 font-semibold text-blue hover:underline">{item.actionLabel} <ArrowRight size={15} /></button>}{item.showOptions && <div className="mt-3 flex flex-wrap gap-2">{suggestions[role]?.map((option) => <button key={option} type="button" disabled={pending} onClick={() => send(option)} className="care-guide-suggestion rounded-full border px-3 py-1.5 text-left text-xs font-semibold leading-5">{option}</button>)}</div>}</div></div>)}
         {pending && <p role="status" className="text-xs text-muted">Care Guide is replying…</p>}
         <div ref={endRef} />
       </div>
@@ -167,7 +170,7 @@ export default function AssessmentAssistant({ role }) {
         </div>
         {listening && <p role="status" className="mt-2 text-xs text-muted">Listening… speak now, or tap the microphone to stop.</p>}
         {voiceStatus && <p role="status" className="mt-2 text-xs text-muted">{voiceStatus}</p>}
-        {onlineAvailable && <label className="mt-3 flex items-start gap-2 text-xs text-muted"><input type="checkbox" checked={allowOnline} onChange={(event) => setAllowOnline(event.target.checked)} className="mt-0.5" />Use online AI for general app questions. Do not include personal health details.</label>}
+        {onlineAvailable && <label className="mt-3 flex items-start gap-2 text-xs text-muted"><input type="checkbox" checked={allowOnline} onChange={(event) => setAllowOnline(event.target.checked)} className="mt-0.5" />Use online AI for app questions. Your question and recent chat are sent to the AI provider. Do not include personal or health details.</label>}
         {error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
         {offerLocalVoice && <button type="button" onClick={setupLocalVoice} disabled={settingUpVoice} className="mt-2 text-left text-xs font-semibold text-blue hover:underline disabled:opacity-50">{settingUpVoice ? 'Setting up on-device voice input…' : 'Set up on-device voice input (may download a language pack)'}</button>}
         <p className="mt-3 text-xs leading-5 text-muted">The Care Guide helps you find app features. It does not diagnose or recommend treatment. For an emergency, contact local emergency services.</p>

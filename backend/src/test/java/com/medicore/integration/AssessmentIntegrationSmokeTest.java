@@ -2,6 +2,7 @@ package com.medicore.integration;
 
 import com.medicore.dto.request.TriageRequest;
 import com.medicore.dto.request.IntakeGuideRequest;
+import com.medicore.dto.request.CareGuideRequest;
 import com.medicore.entity.User;
 import com.medicore.repository.TriageAssessmentRepository;
 import com.medicore.repository.UserRepository;
@@ -62,5 +63,8 @@ class AssessmentIntegrationSmokeTest {
     void careGuideRepliesToAppQuestionThroughPythonService() {
         var reply = ai.chat("How do I book an appointment?", "patient");
         assertThat(reply.getActionPath()).isEqualTo("/patient/appointments");
+        var followUp = ai.chat("Can you explain that?", "patient", false,
+                List.of(new CareGuideRequest.CareGuideTurn("user", "Where are appointments?")));
+        assertThat(followUp.getReply()).isNotBlank();
     }
 }

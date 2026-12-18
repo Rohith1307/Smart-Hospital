@@ -21,16 +21,24 @@ def is_health_question(text: str) -> bool:
 
 
 def is_app_question(text: str) -> bool:
-    return _has(text.lower(), "medicore", "app", "dashboard", "page", "menu", "account", "login", "settings", "appointment", "notification", "records", "queue", "intake", "profile", "photo")
+    return _has(text.lower(), "medicore", "app", "dashboard", "page", "menu", "account", "login", "settings", "appointment", "appointments", "notification", "notifications", "record", "records", "queue", "intake", "profile", "photo")
+
+
+def contains_private_details(text: str) -> bool:
+    return is_health_question(text) or bool(re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\+?\d[\d\s()-]{7,}\d", text))
 
 
 async def answer_online(request: CareGuideRequest) -> CareGuideResponse | None:
-    if not request.allowOnline or not online_available() or is_health_question(request.message) or not is_app_question(request.message):
+    history = request.history[-6:]
+    if (not request.allowOnline or not online_available()
+            or any(contains_private_details(text) for text in [request.message, *(turn.content for turn in history)])
+            or not (is_app_question(request.message) or any(is_app_question(turn.content) for turn in history if turn.role == "user"))):
         return None
-    prompt = ("You are MediCore AI's app help assistant. Answer only general questions about using the app. "
+    prompt = (f"You are MediCore AI's app help assistant for a {request.role}. Answer only general questions about using the app. "
               "Patients can use appointments, records, prescriptions, notifications, settings, and symptom assessment. "
               "Doctors have a patient queue and records; nurses have patient intake and assigned patients. "
-              "Do not claim access to live account data. Do not diagnose, triage, or recommend treatments or medication. "
+              "Only describe features available to this role. Do not claim access to live account data. "
+              "Do not diagnose, triage, or recommend treatments or medication. "
               "If the question concerns health or an emergency, ask the user to contact a clinician or local emergency services. "
               "Keep answers brief and clear.")
     try:
@@ -39,7 +47,9 @@ async def answer_online(request: CareGuideRequest) -> CareGuideResponse | None:
                 "https://api.groq.com/openai/v1/chat/completions",
                 headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}", "Content-Type": "application/json"},
                 json={"model": os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"), "messages": [
-                    {"role": "system", "content": prompt}, {"role": "user", "content": request.message}],
+                    {"role": "system", "content": prompt},
+                    *(turn.model_dump() for turn in history),
+                    {"role": "user", "content": request.message}],
                     "max_tokens": 240, "temperature": 0.2},
             )
             response.raise_for_status()

@@ -2,6 +2,7 @@ package com.medicore.integration;
 
 import com.medicore.dto.request.TriageRequest;
 import com.medicore.dto.request.IntakeGuideRequest;
+import com.medicore.dto.request.CareGuideRequest;
 import com.medicore.dto.response.IntakeGuideResponse;
 import com.medicore.dto.response.CareGuideResponse;
 import com.medicore.entity.TriageAssessment;
@@ -68,12 +69,18 @@ public class AiServiceClient {
         return response;
     }
 
-    public CareGuideResponse chat(String message, String role) { return chat(message, role, false); }
+    public CareGuideResponse chat(String message, String role) { return chat(message, role, false, List.of()); }
 
     public CareGuideResponse chat(String message, String role, boolean allowOnline) {
+        return chat(message, role, allowOnline, List.of());
+    }
+
+    public CareGuideResponse chat(String message, String role, boolean allowOnline,
+                                  List<CareGuideRequest.CareGuideTurn> history) {
         CareGuideResponse response = webClientBuilder.baseUrl(aiServiceBaseUrl).build()
                 .post().uri("/api/triage/chat")
-                .bodyValue(Map.of("message", message, "role", role, "allowOnline", allowOnline))
+                .bodyValue(Map.of("message", message, "role", role, "allowOnline", allowOnline,
+                        "history", history == null ? List.of() : history))
                 .retrieve().bodyToMono(CareGuideResponse.class)
                 .timeout(Duration.ofSeconds(timeoutSeconds)).block();
         if (response == null || response.getReply() == null || response.getReply().isBlank()) {

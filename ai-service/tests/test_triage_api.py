@@ -1,9 +1,10 @@
 from fastapi.testclient import TestClient
 import asyncio
 import httpx
+import json
 
 from app.main import app
-from app.models.schemas import CareGuideRequest
+from app.models.schemas import CareGuideRequest, CareGuideTurn
 from app.services import care_guide
 
 
@@ -95,3 +96,34 @@ def test_online_care_guide_only_sends_opted_in_app_questions(monkeypatch):
     blocked = asyncio.run(care_guide.answer_online(CareGuideRequest(message="What dose should I take?", role="patient", allowOnline=True)))
     assert blocked is None
     assert len(calls) == 1
+
+
+def test_online_care_guide_uses_short_history_and_keeps_navigation(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("CARE_GUIDE_ONLINE_ENABLED", "true")
+    calls = []
+
+    def handle(request):
+        calls.append(json.loads(request.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": "Open Appointments and choose a time."}}]})
+
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(care_guide.httpx, "AsyncClient", lambda **kwargs: real_client(transport=httpx.MockTransport(handle), **kwargs))
+    response = client.post("/api/triage/chat", json={"message": "How do I book an appointment?", "role": "patient", "allowOnline": True})
+    assert response.json()["source"] == "hosted"
+    assert response.json()["actionPath"] == "/patient/appointments"
+
+    follow_up = CareGuideRequest(message="Can you explain that?", role="patient", allowOnline=True,
+                                  history=[CareGuideTurn(role="user", content="Where are appointments?"),
+                                           CareGuideTurn(role="assistant", content="Open the Appointments page.")])
+    assert asyncio.run(care_guide.answer_online(follow_up)).source == "hosted"
+    assert calls[-1]["messages"][1:] == [
+        {"role": "user", "content": "Where are appointments?"},
+        {"role": "assistant", "content": "Open the Appointments page."},
+        {"role": "user", "content": "Can you explain that?"},
+    ]
+
+    private_follow_up = CareGuideRequest(message="Can you explain that?", role="patient", allowOnline=True,
+                                          history=[CareGuideTurn(role="user", content="I have chest pain")])
+    assert asyncio.run(care_guide.answer_online(private_follow_up)) is None
+    assert len(calls) == 2
