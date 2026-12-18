@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Button, Card, PanelState } from '../../components/UI';
+import { AdminNavigation, AdminThemeToggle } from '../../components/AdminControls';
 import AccountDeletionForm from '../../components/AccountDeletionForm';
 import { useAuth } from '../../context/AuthContext';
 import useApiData from '../../hooks/useApiData';
@@ -38,9 +39,9 @@ export default function AccountManagementPage() {
   }
 
   return <main className="dashboard-shell min-h-screen bg-canvas px-5 py-8 md:px-10"><div className="mx-auto max-w-5xl">
-    <header className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-blue">Administration</p><h1 className="mt-2 text-3xl font-bold">Manage accounts</h1><p className="mt-2 text-muted">Review patient and care team access.</p></div><Button variant="secondary" onClick={() => { logout(); navigate('/login'); }}>Sign out</Button></header>
-    <nav className="mt-6 flex flex-wrap gap-4 text-sm font-semibold" aria-label="Admin pages"><Link to="/admin/staff" className="text-blue hover:underline">Staff requests</Link><span aria-current="page">Manage accounts</span></nav>
+    <header className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-blue">Administration</p><h1 className="mt-2 text-3xl font-bold">Manage accounts</h1><p className="mt-2 text-muted">Review patient and care team access.</p></div><div className="flex items-center gap-3"><AdminThemeToggle /><Button variant="secondary" onClick={() => { logout(); navigate('/login'); }}>Sign out</Button></div></header>
     <p className="mt-4 text-xs text-muted">Signed in as {user?.fullName}</p>
+    <AdminNavigation />
     <form onSubmit={(event) => { event.preventDefault(); setPage(0); setQuery(input.trim()); }} className="mt-8 flex flex-wrap gap-3"><label className="min-w-0 flex-1 text-sm font-semibold">Find an account<input type="search" value={input} onChange={(event) => setInput(event.target.value)} placeholder="Name or email" maxLength={100} className="mt-2 block w-full rounded-field border border-slate-300 bg-white px-4 py-3 text-navy" /></label><Button type="submit" className="self-end">Search</Button></form>
     {error && <p role="alert" className="mt-5 rounded-field bg-red-900/20 p-4 text-sm text-red-200">{error}</p>}
     <div className="mt-8"><PanelState loading={loading} error={loadError} empty={data?.content?.length === 0}><div className="space-y-4">{data?.content?.map((account) => <Card key={account.id}>

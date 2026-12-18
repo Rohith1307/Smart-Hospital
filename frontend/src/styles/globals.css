@@ -124,6 +124,28 @@ html[data-medicore-theme='dark'] .staff-register-stage .text-muted { color: #b7c
 .settings-section-button:hover, .settings-section-button:focus-visible { transform: translateY(-2px); background: linear-gradient(var(--settings-fill), var(--settings-fill)) padding-box, conic-gradient(from var(--settings-ring-angle), #00b5d8, #80edf2, #1a56db, #00b5d8) border-box; box-shadow: 0 0 14px #00b5d840; animation: settings-border-sweep 2.4s linear infinite; }
 @keyframes settings-border-sweep { to { --settings-ring-angle: 360deg; } }
 .dashboard-card { min-width: 0; overflow-wrap: anywhere; background: #202c31; border-color: #3d545d; color: #f7fbff; transition: border-color .25s ease, box-shadow .25s ease; }
+.admin-navigation { background: #dcebf0; border-color: #c1d9e1; color: #365568; }
+.admin-navigation-link { background: #f5fafb; border-color: #c9dde4; color: #0a1628; transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.admin-navigation-link:hover, .admin-navigation-link:focus-visible { border-color: #00b5d8; box-shadow: 0 6px 18px #00b5d826; transform: translateY(-2px); }
+.admin-navigation-link.is-active { background: #12303d; border-color: #1d6776; color: #f7fbff; }
+.admin-navigation-description { color: #526d7c; }
+.admin-navigation-link.is-active .admin-navigation-description { color: #c0dce4; }
+.admin-navigation-icon { background: #dceff3; color: #0e7995; }
+.admin-navigation-link.is-active .admin-navigation-icon { background: #245565; color: #7fe5ef; }
+.admin-navigation-arrow { color: #4c7784; }
+.admin-navigation-link.is-active .admin-navigation-arrow { color: #9de6f0; }
+.admin-theme-toggle { background: #f5fafb; border-color: #c9dde4; color: #0a1628; transition: background-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.admin-theme-toggle:hover { background: #dceff3; box-shadow: 0 0 15px #00b5d850; transform: translateY(-2px); }
+html[data-medicore-theme='dark'] .admin-navigation { background: #152630; border-color: #37515e; color: #a8c9d4; }
+html[data-medicore-theme='dark'] .admin-navigation-link { background: #1a2c36; border-color: #37515e; color: #f0f7fa; }
+html[data-medicore-theme='dark'] .admin-navigation-link:hover, html[data-medicore-theme='dark'] .admin-navigation-link:focus-visible { border-color: #65c9d8; box-shadow: 0 6px 22px #00b5d830; }
+html[data-medicore-theme='dark'] .admin-navigation-link.is-active { background: #244654; border-color: #65c9d8; }
+html[data-medicore-theme='dark'] .admin-navigation-description { color: #b7cad4; }
+html[data-medicore-theme='dark'] .admin-navigation-icon { background: #294a58; color: #8de4ef; }
+html[data-medicore-theme='dark'] .admin-navigation-link.is-active .admin-navigation-icon { background: #0e788d; color: #fff; }
+html[data-medicore-theme='dark'] .admin-navigation-arrow { color: #a8c9d4; }
+html[data-medicore-theme='dark'] .admin-theme-toggle { background: #263f4b; border-color: #52707d; color: #edf7fa; }
+html[data-medicore-theme='dark'] .admin-theme-toggle:hover { background: #365665; box-shadow: 0 0 18px #5bd8cb66; }
 .dashboard-card:hover { border-color: #65c9d8; box-shadow: 0 10px 30px #0a16282b; }
 .dashboard-card.notification-target, .dashboard-card.notification-target:hover { border-color: #00b5d8; box-shadow: 0 0 0 2px #00b5d855, 0 0 24px #00b5d83d; }
 .dashboard-card .text-muted { color: #c7d5dd; }
