@@ -1,4 +1,4 @@
-"""Patient and care-team app help. No diagnosis or treatment advice."""
+"""Care Guide answers app and general questions without providing medical advice."""
 
 import re
 import os
@@ -29,15 +29,16 @@ def contains_private_details(text: str) -> bool:
 
 
 async def answer_online(request: CareGuideRequest) -> CareGuideResponse | None:
-    history = request.history[-6:]
-    if (not request.allowOnline or not online_available()
-            or any(contains_private_details(text) for text in [request.message, *(turn.content for turn in history)])
-            or not (is_app_question(request.message) or any(is_app_question(turn.content) for turn in history if turn.role == "user"))):
+    if not request.allowOnline or not online_available() or contains_private_details(request.message):
         return None
-    prompt = (f"You are MediCore AI's app help assistant for a {request.role}. Answer only general questions about using the app. "
+    history = request.history[-6:]
+    private_indices = [index for index, turn in enumerate(history) if contains_private_details(turn.content)]
+    if private_indices:
+        history = history[private_indices[-1] + 1:]
+    prompt = (f"You are MediCore AI's helpful assistant for a {request.role}. Answer general knowledge, writing, learning, and app-use questions. "
               "Patients can use appointments, records, prescriptions, notifications, settings, and symptom assessment. "
               "Doctors have a patient queue and records; nurses have patient intake and assigned patients. "
-              "Only describe features available to this role. Do not claim access to live account data. "
+              "When discussing MediCore AI, only describe features available to this role. Do not claim access to live account data or current events. "
               "Do not diagnose, triage, or recommend treatments or medication. "
               "If the question concerns health or an emergency, ask the user to contact a clinician or local emergency services. "
               "Keep answers brief and clear.")

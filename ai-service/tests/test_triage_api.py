@@ -79,7 +79,7 @@ def test_care_guide_introduces_itself_with_options():
     assert response.json()["showOptions"] is True
 
 
-def test_online_care_guide_only_sends_opted_in_app_questions(monkeypatch):
+def test_online_care_guide_answers_general_questions_without_app_shortcuts(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
     monkeypatch.setenv("CARE_GUIDE_ONLINE_ENABLED", "true")
     calls = []
@@ -93,9 +93,16 @@ def test_online_care_guide_only_sends_opted_in_app_questions(monkeypatch):
     answer = asyncio.run(care_guide.answer_online(CareGuideRequest(message="What does the MediCore dashboard do?", role="patient", allowOnline=True)))
     assert answer.source == "hosted"
     assert len(calls) == 1
+    general = client.post("/api/triage/chat", json={"message": "Can you suggest a book about ancient Rome?", "role": "patient", "allowOnline": True})
+    assert general.json()["source"] == "hosted"
+    assert general.json()["actionPath"] is None
+    assert len(calls) == 2
+    opted_out = client.post("/api/triage/chat", json={"message": "Can you explain photosynthesis?", "role": "patient", "allowOnline": False})
+    assert opted_out.json()["source"] == "built_in"
+    assert len(calls) == 2
     blocked = asyncio.run(care_guide.answer_online(CareGuideRequest(message="What dose should I take?", role="patient", allowOnline=True)))
     assert blocked is None
-    assert len(calls) == 1
+    assert len(calls) == 2
 
 
 def test_online_care_guide_uses_short_history_and_keeps_navigation(monkeypatch):
@@ -125,5 +132,6 @@ def test_online_care_guide_uses_short_history_and_keeps_navigation(monkeypatch):
 
     private_follow_up = CareGuideRequest(message="Can you explain that?", role="patient", allowOnline=True,
                                           history=[CareGuideTurn(role="user", content="I have chest pain")])
-    assert asyncio.run(care_guide.answer_online(private_follow_up)) is None
-    assert len(calls) == 2
+    assert asyncio.run(care_guide.answer_online(private_follow_up)).source == "hosted"
+    assert calls[-1]["messages"][1:] == [{"role": "user", "content": "Can you explain that?"}]
+    assert len(calls) == 3
