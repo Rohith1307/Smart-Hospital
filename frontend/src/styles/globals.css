@@ -146,6 +146,9 @@ html[data-medicore-theme='dark'] .admin-navigation-link.is-active .admin-navigat
 html[data-medicore-theme='dark'] .admin-navigation-arrow { color: #a8c9d4; }
 html[data-medicore-theme='dark'] .admin-theme-toggle { background: #263f4b; border-color: #52707d; color: #edf7fa; }
 html[data-medicore-theme='dark'] .admin-theme-toggle:hover { background: #365665; box-shadow: 0 0 18px #5bd8cb66; }
+.admin-account-search { background: #fff; color: #0a1628; }
+html[data-medicore-theme='dark'] .admin-account-search { background: #263f4b; border-color: #52707d; color: #f0f7fa; }
+html[data-medicore-theme='dark'] .admin-account-search::placeholder { color: #b9cbd3; }
 .dashboard-card:hover { border-color: #65c9d8; box-shadow: 0 10px 30px #0a16282b; }
 .dashboard-card.notification-target, .dashboard-card.notification-target:hover { border-color: #00b5d8; box-shadow: 0 0 0 2px #00b5d855, 0 0 24px #00b5d83d; }
 .dashboard-card .text-muted { color: #c7d5dd; }
