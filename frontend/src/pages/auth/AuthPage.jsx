@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import BrandLogo from '../../components/BrandLogo';
@@ -16,6 +16,7 @@ export default function AuthPage({ mode }) {
   const registerMode = mode === 'register';
   const { user, login, register, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [form, setForm] = useState({ fullName: '', email: '', password: '', phone: '', dateOfBirth: '' });
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
@@ -64,6 +65,7 @@ export default function AuthPage({ mode }) {
         <p className={`mb-3 text-xs font-bold uppercase tracking-[.2em] ${darkTheme ? 'text-teal' : 'text-blue'}`}>Welcome to MediCore AI</p>
         <h1 className="text-4xl font-bold">{registerMode ? 'Create your account' : 'Welcome back'}</h1>
         <p className={`mb-8 mt-3 ${darkTheme ? 'text-slate-300' : 'text-muted'}`}>{registerMode ? 'Start your patient care journey.' : signInFor === 'patient' ? 'Sign in to your patient workspace.' : 'Sign in to your doctor or nurse workspace.'}</p>
+        {!registerMode && location.state?.accountDeleted && <p role="status" className="mb-6 rounded-field border border-teal/40 bg-teal/10 p-4 text-sm">Your account has been deleted. You can no longer sign in with its credentials.</p>}
         {!registerMode && <div className={`mb-6 grid grid-cols-2 rounded-full p-1 shadow-sm transition-colors duration-500 ${darkTheme ? 'border border-white/20 bg-white/10' : 'bg-slate-100'}`} role="group" aria-label="Choose sign in type">
           {[['patient', 'Patient'], ['care-team', 'Doctor/Nurse']].map(([value, label]) => <button key={value} type="button" aria-pressed={signInFor === value} onClick={() => { setSignInFor(value); setError(''); }} className={`relative isolate rounded-full px-3 py-3 text-sm font-semibold transition-colors duration-300 ${signInFor === value ? darkTheme ? 'text-navy' : 'text-white' : darkTheme ? 'text-slate-200 hover:text-white' : 'text-muted hover:text-navy'}`}>{signInFor === value && <motion.span layoutId="sign-in-choice" transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 340, damping: 30 }} className={`absolute inset-0 -z-10 rounded-full ${darkTheme ? 'bg-teal shadow-[0_0_22px_#00b5d866]' : 'bg-navy shadow-[0_0_18px_#00b5d833]'}`} />}{label}</button>)}
         </div>}

@@ -4,11 +4,13 @@ import com.medicore.dto.request.LoginRequest;
 import com.medicore.dto.request.RegisterRequest;
 import com.medicore.dto.request.StaffRegisterRequest;
 import com.medicore.dto.request.UpdateAvatarRequest;
+import com.medicore.dto.request.DeleteAccountRequest;
 import com.medicore.dto.response.ApiResponse;
 import com.medicore.dto.response.AuthResponse;
 import com.medicore.dto.response.UserProfileResponse;
 import com.medicore.security.UserDetailsImpl;
 import com.medicore.service.AuthService;
+import com.medicore.service.AccountService;
 import com.medicore.service.StaffAccountService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,8 +25,11 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
     private final AuthService authService;
     private final StaffAccountService staffAccountService;
-    public AuthController(AuthService authService, StaffAccountService staffAccountService) {
+    private final AccountService accountService;
+    public AuthController(AuthService authService, StaffAccountService staffAccountService,
+                          AccountService accountService) {
         this.authService = authService; this.staffAccountService = staffAccountService;
+        this.accountService = accountService;
     }
 
     @PostMapping("/register")
@@ -51,6 +56,15 @@ public class AuthController {
     public ResponseEntity<ApiResponse<UserProfileResponse>> getCurrentUser(
             @AuthenticationPrincipal UserDetailsImpl currentUser) {
         return ResponseEntity.ok(ApiResponse.success(authService.getCurrentUser(currentUser)));
+    }
+
+    @DeleteMapping("/me")
+    @Operation(summary="Delete my patient, doctor, or nurse account after password confirmation")
+    public ResponseEntity<ApiResponse<String>> deleteCurrentUser(
+            @AuthenticationPrincipal UserDetailsImpl currentUser,
+            @Valid @RequestBody DeleteAccountRequest request) {
+        accountService.deleteOwnAccount(currentUser, request);
+        return ResponseEntity.ok(ApiResponse.success("Account deleted"));
     }
 
     @PutMapping("/me/avatar")

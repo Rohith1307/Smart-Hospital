@@ -63,7 +63,8 @@ public class StaffAccountService {
     @Transactional(readOnly = true)
     public List<StaffApplicationResponse> pending() {
         return users.findByEnabledFalseOrderByCreatedAtAsc().stream()
-                .filter(user -> staffRole(user) != null).map(this::toResponse).toList();
+                .filter(user -> staffRole(user) != null && user.getDeletedAt() == null
+                        && user.getRestrictedAt() == null).map(this::toResponse).toList();
     }
 
     @Transactional
@@ -89,7 +90,8 @@ public class StaffAccountService {
 
     private User pendingUser(Long id) {
         User user = users.findById(id).orElseThrow(() -> new ResourceNotFoundException("Staff application", "id", id));
-        if (Boolean.TRUE.equals(user.getEnabled()) || staffRole(user) == null)
+        if (Boolean.TRUE.equals(user.getEnabled()) || staffRole(user) == null
+                || user.getDeletedAt() != null || user.getRestrictedAt() != null)
             throw new BadRequestException("This is not a pending staff application");
         return user;
     }

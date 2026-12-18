@@ -78,6 +78,14 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest req) {
+        userRepository.findByEmail(req.getEmail().trim().toLowerCase()).ifPresent(user -> {
+            if (user.getDeletedAt() != null)
+                throw new BadRequestException("This account has been deleted and can no longer sign in.");
+            if (user.getRestrictedAt() != null)
+                throw new BadRequestException("This account is restricted. Contact your hospital support desk.");
+            if (!Boolean.TRUE.equals(user.getEnabled()))
+                throw new BadRequestException("This account is awaiting administrator approval.");
+        });
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(req.getEmail().toLowerCase(), req.getPassword()));
         SecurityContextHolder.getContext().setAuthentication(authentication);

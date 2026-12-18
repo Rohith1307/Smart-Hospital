@@ -26,6 +26,9 @@ CREATE TABLE IF NOT EXISTS users (
     phone      VARCHAR(20),
     avatar_data_url MEDIUMTEXT,
     enabled    TINYINT(1)    NOT NULL DEFAULT 1,
+    restricted_at DATETIME(6),
+    deleted_at DATETIME(6),
+    deletion_reason VARCHAR(500),
     created_at DATETIME(6)   NOT NULL,
     updated_at DATETIME(6)   NOT NULL,
     INDEX idx_users_email (email)

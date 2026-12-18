@@ -31,6 +31,10 @@ public class User {
     @Column(nullable = false)
     private Boolean enabled = true;
 
+    private LocalDateTime restrictedAt;
+    private LocalDateTime deletedAt;
+    @Column(length = 500) private String deletionReason;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "user_roles",
         joinColumns = @JoinColumn(name = "user_id"),
@@ -60,8 +64,14 @@ public class User {
     public void setAvatarDataUrl(String avatarDataUrl) { this.avatarDataUrl = avatarDataUrl; }
     public Boolean getEnabled() { return enabled; }
     public void setEnabled(Boolean enabled) { this.enabled = enabled; }
+    public LocalDateTime getRestrictedAt() { return restrictedAt; }
+    public void setRestrictedAt(LocalDateTime restrictedAt) { this.restrictedAt = restrictedAt; }
+    public LocalDateTime getDeletedAt() { return deletedAt; }
+    public void setDeletedAt(LocalDateTime deletedAt) { this.deletedAt = deletedAt; }
+    public String getDeletionReason() { return deletionReason; }
+    public void setDeletionReason(String deletionReason) { this.deletionReason = deletionReason; }
     public Set<Role> getRoles() { return roles; }
-    public void setRoles(Set<Role> roles) { this.roles = roles; }
+    public void setRoles(Set<Role> roles) { this.roles = new HashSet<>(roles); }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 
@@ -73,7 +83,7 @@ public class User {
         public Builder password(String v) { u.password = v; return this; }
         public Builder phone(String v) { u.phone = v; return this; }
         public Builder enabled(Boolean v) { u.enabled = v; return this; }
-        public Builder roles(Set<Role> v) { u.roles = v; return this; }
+        public Builder roles(Set<Role> v) { u.roles = new HashSet<>(v); return this; }
         public User build() { return u; }
     }
 }
