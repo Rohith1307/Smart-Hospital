@@ -13,6 +13,14 @@ const welcomeText = {
   doctor: 'Hello, I’m the MediCore AI Care Guide. How can I help you today? I can guide you to the patient queue, appointments, patient records, and account settings. Choose a suggested question below or type your own.',
   nurse: 'Hello, I’m the MediCore AI Care Guide. How can I help you today? I can guide you to patient intake, assigned patients, appointments, and account settings. Choose a suggested question below or type your own.',
 };
+const voiceErrors = {
+  'not-allowed': 'Microphone access is blocked. Allow this site to use your microphone in your browser settings, then try again.',
+  'service-not-allowed': 'Speech recognition is unavailable in this browser. Try a browser that supports voice input, or type your question.',
+  'audio-capture': 'No working microphone was found. Check your microphone and system permissions, then try again.',
+  network: 'Speech recognition could not connect. Check your internet connection and try again.',
+  'no-speech': 'I didn’t hear any speech. Try again, or type your question.',
+  'language-not-supported': 'This browser does not support English speech recognition. You can type your question instead.',
+};
 
 export default function AssessmentAssistant({ role }) {
   const navigate = useNavigate();
@@ -72,23 +80,33 @@ export default function AssessmentAssistant({ role }) {
     try {
       const recognition = new SpeechRecognition();
       recognition.lang = 'en-US'; recognition.interimResults = false;
-      recognition.onresult = (event) => setDraft((current) => [current, event.results[0][0].transcript].filter(Boolean).join(' ').slice(0, 1000));
-      recognition.onerror = () => setError('Voice input stopped. You can type your question instead.');
-      recognition.onend = () => setListening(false);
+      recognition.onresult = (event) => {
+        setDraft((current) => [current, event.results[0][0].transcript].filter(Boolean).join(' ').slice(0, 1000));
+        setError('');
+      };
+      recognition.onerror = (event) => {
+        if (event.error !== 'aborted') setError(voiceErrors[event.error] || 'Voice input could not start. Try again, or type your question.');
+      };
+      recognition.onend = () => { recognitionRef.current = null; setListening(false); };
       recognitionRef.current = recognition;
+      setError('');
       recognition.start(); setListening(true);
-    } catch { setError('Voice input could not start. You can type your question instead.'); }
+    } catch {
+      recognitionRef.current = null;
+      setListening(false);
+      setError('Voice input could not start in this browser. You can type your question instead.');
+    }
   }
 
   return <div className="fixed bottom-5 right-5 z-30 sm:bottom-7 sm:right-7">
     {open && <section id="care-guide-dialog" ref={dialogRef} role="dialog" aria-modal="true" aria-label="MediCore AI Care Guide" className="mb-3 flex h-[min(36rem,calc(100dvh-7rem))] w-[min(25rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-card border border-slate-200 bg-white shadow-2xl">
-      <header className="flex items-start justify-between gap-3 border-b border-slate-100 p-5"><div><p className="text-xs font-bold uppercase tracking-wider text-blue">MediCore AI</p><h2 className="mt-1 text-lg font-bold">Care Guide</h2></div><button type="button" aria-label="Close Care Guide" onClick={close} className="rounded-full p-2 hover:bg-slate-100"><X size={18} /></button></header>
+      <header className="flex items-start justify-between gap-3 border-b border-slate-100 p-5"><div><p className="text-xs font-bold uppercase tracking-wider text-blue">MediCore AI</p><h2 className="mt-1 text-lg font-bold">Care Guide</h2></div><button type="button" aria-label="Close Care Guide" title="Close Care Guide" onClick={close} className="care-guide-close grid h-10 w-10 shrink-0 place-items-center rounded-full border"><X size={19} aria-hidden="true" /></button></header>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5" aria-live="polite" aria-label="Care Guide conversation">
         {messages.map((item, index) => <div key={index} className={`flex ${item.role === 'user' ? 'justify-end' : 'justify-start'}`}><div className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-6 ${item.role === 'user' ? 'bg-blue text-white' : 'bg-light-blue text-navy'}`}><p className="whitespace-pre-wrap">{item.text}</p>{item.actionPath && <button type="button" onClick={() => { navigate(item.actionPath); close(); }} className="mt-3 inline-flex items-center gap-1 font-semibold text-blue hover:underline">{item.actionLabel} <ArrowRight size={15} /></button>}{item.showOptions && <div className="mt-3 flex flex-wrap gap-2">{suggestions[role]?.map((option) => <button key={option} type="button" disabled={pending} onClick={() => send(option)} className="rounded-full border border-blue/20 bg-white px-3 py-1.5 text-left text-xs font-semibold leading-5 text-blue transition hover:border-teal hover:bg-teal/10">{option}</button>)}</div>}</div></div>)}
         {pending && <p role="status" className="text-xs text-muted">Care Guide is replying…</p>}
         <div ref={endRef} />
       </div>
-      <form onSubmit={(event) => { event.preventDefault(); send(); }} className="border-t border-slate-100 bg-[#eaf2f4] p-4"><label htmlFor="care-guide-message" className="sr-only">Ask the Care Guide</label><div className="flex items-end gap-2"><textarea id="care-guide-message" ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); } }} maxLength={1000} rows={2} placeholder="Ask a question about your care workspace…" className="min-h-14 max-h-28 flex-1 resize-y rounded-field border border-slate-200 bg-[#dcebf0] p-3 text-sm" />{SpeechRecognition && <button type="button" onClick={startListening} disabled={listening} aria-label={listening ? 'Listening' : 'Use voice input'} className="rounded-full p-3 text-blue hover:bg-light-blue"><Mic size={18} /></button>}<button type="submit" disabled={pending || !draft.trim()} aria-label="Send question" className="rounded-full bg-blue p-3 text-white disabled:opacity-50"><Send size={18} /></button></div>{onlineAvailable && <label className="mt-3 flex items-start gap-2 text-xs text-muted"><input type="checkbox" checked={allowOnline} onChange={(event) => setAllowOnline(event.target.checked)} className="mt-0.5" />Use online AI for general app questions. Do not include personal health details.</label>}{error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}<p className="mt-3 text-xs leading-5 text-muted">The Care Guide helps you find app features. It does not diagnose or recommend treatment. For an emergency, contact local emergency services.</p></form>
+      <form onSubmit={(event) => { event.preventDefault(); send(); }} className="border-t border-slate-100 bg-[#eaf2f4] p-4"><label htmlFor="care-guide-message" className="sr-only">Ask the Care Guide</label><div className="flex items-end gap-2"><textarea id="care-guide-message" ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); } }} maxLength={1000} rows={2} placeholder="Ask a question about your care workspace…" className="min-h-14 max-h-28 flex-1 resize-y rounded-field border border-slate-200 bg-[#dcebf0] p-3 text-sm" />{SpeechRecognition && <button type="button" onClick={() => listening ? recognitionRef.current?.stop() : startListening()} aria-label={listening ? 'Stop voice input' : 'Use voice input'} aria-pressed={listening} title={listening ? 'Stop listening' : 'Use voice input'} className="care-guide-mic grid h-11 w-11 shrink-0 place-items-center rounded-full border"><Mic size={19} aria-hidden="true" /></button>}<button type="submit" disabled={pending || !draft.trim()} aria-label="Send question" className="rounded-full bg-blue p-3 text-white disabled:opacity-50"><Send size={18} /></button></div>{listening && <p role="status" className="mt-2 text-xs text-muted">Listening… speak now, or tap the microphone to stop.</p>}{onlineAvailable && <label className="mt-3 flex items-start gap-2 text-xs text-muted"><input type="checkbox" checked={allowOnline} onChange={(event) => setAllowOnline(event.target.checked)} className="mt-0.5" />Use online AI for general app questions. Do not include personal health details.</label>}{error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}<p className="mt-3 text-xs leading-5 text-muted">The Care Guide helps you find app features. It does not diagnose or recommend treatment. For an emergency, contact local emergency services.</p></form>
     </section>}
     <button ref={triggerRef} type="button" onClick={() => open ? close() : setOpen(true)} aria-controls="care-guide-dialog" aria-expanded={open} aria-label={open ? 'Close Care Guide' : 'Open Care Guide'} className="ml-auto flex items-center gap-2 rounded-full bg-blue px-5 py-4 font-semibold text-white shadow-xl transition hover:bg-navy"><Sparkles size={19} /><span>Care Guide</span></button>
   </div>;

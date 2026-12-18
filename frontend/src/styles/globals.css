@@ -56,6 +56,10 @@ html[data-medicore-theme='dark'] .brand-logo:hover, html[data-medicore-theme='da
 .dashboard-nav-link { transition: background-color .25s ease, color .25s ease, box-shadow .25s ease, transform .25s ease; }
 .dashboard-nav-link:hover { transform: translateX(3px); box-shadow: inset 3px 0 #00b5d8, 0 0 20px #00b5d826; }
 .dashboard-sidebar, .dashboard-topbar { transition: background-color .3s ease, color .3s ease, border-color .3s ease; }
+.sidebar-toggle { color: #cbd5e1; transition: background-color .2s ease, color .2s ease; }
+.sidebar-toggle:hover { background: #ffffff1a; color: #fff; }
+html[data-medicore-theme='light'] .dashboard-sidebar .sidebar-toggle { color: #354b5c; }
+html[data-medicore-theme='light'] .dashboard-sidebar .sidebar-toggle:hover { background: #deedf2; color: #0a1628; }
 html[data-medicore-theme='light'] .dashboard-sidebar { background: #f3f8fa; color: #0a1628; border-right: 1px solid #d3e3e9; }
 html[data-medicore-theme='light'] .dashboard-sidebar > div:first-child, html[data-medicore-theme='light'] .dashboard-sidebar > div:last-child { border-color: #d3e3e9; }
 html[data-medicore-theme='light'] .dashboard-sidebar .text-slate-400 { color: #61788a; }
@@ -161,6 +165,9 @@ html[data-medicore-theme='dark'] .admin-account-search::placeholder { color: #b9
 .dashboard-card .recharts-cartesian-grid line { stroke: #48616b; }
 .dashboard-card .recharts-default-tooltip { background: #18313d !important; border: 1px solid #53717d !important; border-radius: 12px; }
 .dashboard-card .recharts-tooltip-label, .dashboard-card .recharts-tooltip-item { color: #f7fbff !important; }
+.care-guide-close, .care-guide-mic { background: #e5f1f4; border-color: #c5dce4; color: #17435a; transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.care-guide-close:hover, .care-guide-mic:hover { background: #d5ecf1; border-color: #00b5d8; box-shadow: 0 0 14px #00b5d83d; }
+.care-guide-mic[aria-pressed='true'] { background: #c9edf3; border-color: #00b5d8; box-shadow: 0 0 0 3px #00b5d833; }
 .queue-priority-tooltip { background: #102834; border-color: #4b7784; color: #f7fbff; box-shadow: 0 10px 30px #08121b80, 0 0 18px #00b5d82b; }
 .dashboard-card select, .dashboard-card textarea { background: #e4f0f3; color: #0a1628; }
 .dashboard-form-card { background: #202c31; color: #f7fbff; border-color: #334b54; }
@@ -235,6 +242,10 @@ html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog form { back
 html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog textarea { background: #263f4b; border-color: #52707d; color: #f0f7fa; }
 html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog .bg-light-blue { background: #263f4b; color: #f0f7fa; }
 html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog .bg-white { background: #355260; color: #f0f7fa; }
+html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog .care-guide-close, html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog .care-guide-mic { background: #294653; border-color: #4d6e7b; color: #d7f5f8; }
+html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog .care-guide-close:hover, html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog .care-guide-mic:hover { background: #365b69; border-color: #80e4ed; box-shadow: 0 0 16px #00b5d84d; }
+html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog .care-guide-mic[aria-pressed='true'] { background: #17677a; border-color: #80e4ed; box-shadow: 0 0 0 3px #00b5d844; }
+html[data-medicore-theme='dark'] .dashboard-shell #care-guide-dialog [role='alert'] { color: #ffc8cf; }
 html[data-medicore-theme='dark'] .dashboard-shell .bg-slate-100 { background: #314954; color: #f0f7fa; }
 html[data-medicore-theme='dark'] .dashboard-shell .bg-amber-50 { background: #49391c; color: #ffe4aa; }
 html[data-medicore-theme='dark'] .dashboard-shell .bg-red-50 { background: #442a30; color: #ffe9ec; }
