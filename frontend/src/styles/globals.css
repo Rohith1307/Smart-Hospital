@@ -168,6 +168,10 @@ html[data-medicore-theme='dark'] .admin-account-search::placeholder { color: #b9
 .care-guide-close, .care-guide-mic { background: #e5f1f4; border-color: #c5dce4; color: #17435a; transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease; }
 .care-guide-close:hover, .care-guide-mic:hover { background: #d5ecf1; border-color: #00b5d8; box-shadow: 0 0 14px #00b5d83d; }
 .care-guide-mic[aria-pressed='true'] { background: #c9edf3; border-color: #00b5d8; box-shadow: 0 0 0 3px #00b5d833; }
+.care-guide-trigger { background: #1a56db; box-shadow: 0 8px 22px #1a56db35; transition: background-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.care-guide-trigger:hover { background: #2867e5; box-shadow: 0 12px 28px #1a56db66, 0 0 18px #00b5d855; transform: translateY(-2px); }
+.care-guide-trigger:active { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .care-guide-trigger:hover { transform: none; } }
 .queue-priority-tooltip { background: #102834; border-color: #4b7784; color: #f7fbff; box-shadow: 0 10px 30px #08121b80, 0 0 18px #00b5d82b; }
 .dashboard-card select, .dashboard-card textarea { background: #e4f0f3; color: #0a1628; }
 .dashboard-form-card { background: #202c31; color: #f7fbff; border-color: #334b54; }

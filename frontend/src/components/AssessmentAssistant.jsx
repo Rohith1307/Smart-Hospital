@@ -71,8 +71,10 @@ export default function AssessmentAssistant({ role }) {
     try {
       const answer = await api.post('/api/care-guide/chat', { message, allowOnline: onlineAvailable && allowOnline });
       setMessages((previous) => [...previous, { role: 'assistant', text: answer.reply, actionLabel: answer.actionLabel, actionPath: answer.actionPath, showOptions: answer.showOptions }]);
-    } catch (requestError) {
-      setError('The Care Guide could not reply right now. You can use the workspace menu to continue.');
+    } catch {
+      setMessages((previous) => previous.slice(0, -1));
+      setDraft((current) => current || message);
+      setError('The Care Guide is temporarily unavailable. Your question is still in the box, so you can try again.');
     } finally { setPending(false); inputRef.current?.focus(); }
   }
   function startListening() {
@@ -108,6 +110,6 @@ export default function AssessmentAssistant({ role }) {
       </div>
       <form onSubmit={(event) => { event.preventDefault(); send(); }} className="border-t border-slate-100 bg-[#eaf2f4] p-4"><label htmlFor="care-guide-message" className="sr-only">Ask the Care Guide</label><div className="flex items-end gap-2"><textarea id="care-guide-message" ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); } }} maxLength={1000} rows={2} placeholder="Ask a question about your care workspace…" className="min-h-14 max-h-28 flex-1 resize-y rounded-field border border-slate-200 bg-[#dcebf0] p-3 text-sm" />{SpeechRecognition && <button type="button" onClick={() => listening ? recognitionRef.current?.stop() : startListening()} aria-label={listening ? 'Stop voice input' : 'Use voice input'} aria-pressed={listening} title={listening ? 'Stop listening' : 'Use voice input'} className="care-guide-mic grid h-11 w-11 shrink-0 place-items-center rounded-full border"><Mic size={19} aria-hidden="true" /></button>}<button type="submit" disabled={pending || !draft.trim()} aria-label="Send question" className="rounded-full bg-blue p-3 text-white disabled:opacity-50"><Send size={18} /></button></div>{listening && <p role="status" className="mt-2 text-xs text-muted">Listening… speak now, or tap the microphone to stop.</p>}{onlineAvailable && <label className="mt-3 flex items-start gap-2 text-xs text-muted"><input type="checkbox" checked={allowOnline} onChange={(event) => setAllowOnline(event.target.checked)} className="mt-0.5" />Use online AI for general app questions. Do not include personal health details.</label>}{error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}<p className="mt-3 text-xs leading-5 text-muted">The Care Guide helps you find app features. It does not diagnose or recommend treatment. For an emergency, contact local emergency services.</p></form>
     </section>}
-    <button ref={triggerRef} type="button" onClick={() => open ? close() : setOpen(true)} aria-controls="care-guide-dialog" aria-expanded={open} aria-label={open ? 'Close Care Guide' : 'Open Care Guide'} className="ml-auto flex items-center gap-2 rounded-full bg-blue px-5 py-4 font-semibold text-white shadow-xl transition hover:bg-navy"><Sparkles size={19} /><span>Care Guide</span></button>
+    <button ref={triggerRef} type="button" onClick={() => open ? close() : setOpen(true)} aria-controls="care-guide-dialog" aria-expanded={open} aria-label={open ? 'Close Care Guide' : 'Open Care Guide'} className="care-guide-trigger ml-auto flex items-center gap-2 rounded-full px-5 py-4 font-semibold text-white"><Sparkles size={19} /><span>Care Guide</span></button>
   </div>;
 }

@@ -74,7 +74,7 @@ def test_care_guide_reports_online_unavailable_without_key(monkeypatch):
 
 def test_care_guide_introduces_itself_with_options():
     response = client.post("/api/triage/chat", json={"message": "who are you", "role": "patient"})
-    assert response.json()["reply"].startswith("Hi, I’m the MediCore AI personal assistant")
+    assert response.json()["reply"].startswith("Hello, I’m the MediCore AI Care Guide")
     assert response.json()["showOptions"] is True
 
 

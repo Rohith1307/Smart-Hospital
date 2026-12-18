@@ -54,8 +54,11 @@ async def answer_online(request: CareGuideRequest) -> CareGuideResponse | None:
 def reply_to_care_question(request: CareGuideRequest) -> CareGuideResponse:
     text = request.message.lower().strip()
     role = request.role
-    introduction = ("Hi, I’m the MediCore AI personal assistant. How can I help you today? "
-                    "I can help you find appointments, records, notifications, settings, and ways to share information with your care team. Choose an option below or ask a question.")
+    introduction = {
+        "patient": "Hello, I’m the MediCore AI Care Guide. How can I help you today? I can guide you to appointments, medical records, symptom assessments, and account settings. Choose a suggested question below or type your own.",
+        "doctor": "Hello, I’m the MediCore AI Care Guide. How can I help you today? I can guide you to the patient queue, appointments, patient records, and account settings. Choose a suggested question below or type your own.",
+        "nurse": "Hello, I’m the MediCore AI Care Guide. How can I help you today? I can guide you to patient intake, assigned patients, appointments, and account settings. Choose a suggested question below or type your own.",
+    }[role]
     if _has(text, "who are you", "what can you do", "ask some questions", "how can you help"):
         return CareGuideResponse(reply=introduction, showOptions=True)
     if _has(text, "emergency", "chest pain", "can't breathe", "cannot breathe", "severe bleeding", "unconscious"):
