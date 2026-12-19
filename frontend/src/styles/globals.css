@@ -178,7 +178,7 @@ html[data-medicore-theme='dark'] .admin-account-search::placeholder { color: #b9
 .dashboard-card select, .dashboard-card textarea { background: #e4f0f3; color: #0a1628; }
 .dashboard-form-card { background: #202c31; color: #f7fbff; border-color: #334b54; }
 .dashboard-form-card:hover { border-color: #45818f; }
-.dashboard-form-card .text-navy { color: #f7fbff; }
+.dashboard-form-card label.text-navy, .dashboard-form-card div.text-navy { color: #f7fbff; }
 .dashboard-form-card .text-muted { color: #c7d5dd; }
 .dashboard-form-card .text-blue { color: #77dce9; }
 .dashboard-form-card .border-slate-100 { border-color: #ffffff30; }
