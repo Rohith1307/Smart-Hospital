@@ -14,22 +14,28 @@ export function NotificationProvider({ role, children }) {
 
   useEffect(() => {
     const wsUrl = import.meta.env.VITE_WS_URL || import.meta.env.VITE_API_BASE_URL;
-    if (!wsUrl || !token) return;
-    const client = new Client({
-      webSocketFactory: () => new SockJS(`${wsUrl.replace(/\/$/, '')}/ws`),
-      connectHeaders: { Authorization: `Bearer ${token}` },
-      reconnectDelay: 5000,
-      onConnect: () => {
-        const refresh = () => {
-          state.reload();
-          if (role === 'patient') window.dispatchEvent(new Event('medicore:patient-data-changed'));
-        };
-        client.subscribe('/user/queue/notifications', refresh);
-        refresh();
-      },
-    });
-    client.activate();
-    return () => { client.deactivate(); };
+    if (!token) return;
+    const refresh = () => {
+      state.reload({ silent: true });
+      if (role === 'patient') window.dispatchEvent(new Event('medicore:patient-data-changed'));
+    };
+    let client;
+    if (wsUrl) {
+      client = new Client({
+        webSocketFactory: () => new SockJS(`${wsUrl.replace(/\/$/, '')}/ws`),
+        connectHeaders: { Authorization: `Bearer ${token}` },
+        reconnectDelay: 5000,
+        onConnect: () => {
+          client.subscribe('/user/queue/notifications', refresh);
+          refresh();
+        },
+      });
+      client.activate();
+    }
+    const fallback = window.setInterval(() => {
+      if (!client?.connected && document.visibilityState === 'visible') refresh();
+    }, 30000);
+    return () => { window.clearInterval(fallback); client?.deactivate(); };
   }, [token, role, state.reload]);
 
   async function markRead(id) {
