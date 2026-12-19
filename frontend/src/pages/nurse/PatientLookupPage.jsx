@@ -3,6 +3,33 @@ import { useSearchParams } from 'react-router-dom';
 import { Button, Card, Field, PanelState } from '../../components/UI';
 import api from '../../services/api';
 
+function VitalReading({ item }) {
+  const measurements = [
+    ['Heart rate', item.heartRate, 'beats/min'],
+    ['Oxygen saturation (SpO₂)', item.oxygenSaturation, '%'],
+    ['Blood pressure', item.bloodPressure, 'mmHg'],
+    ['Temperature', item.temperature, '°C'],
+    ['Respiratory rate', item.respiratoryRate, 'breaths/min'],
+    ['Weight', item.weight, 'kg'],
+    ['Height', item.height, 'cm'],
+    ['Body mass index (BMI)', item.bmi, ''],
+  ];
+
+  return <article className="border-b border-slate-100 py-4 last:border-b-0">
+    <time dateTime={item.recordedAt} className="block text-sm font-semibold">
+      {item.recordedAt ? new Date(item.recordedAt).toLocaleString() : 'Date not recorded'}
+    </time>
+    {item.recordedByName && <p className="mt-1 text-xs text-muted">Recorded by {item.recordedByName}</p>}
+    <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+      {measurements.map(([label, value, unit]) => <div key={label} className="rounded-xl border border-white/15 bg-white/5 px-3 py-2">
+        <dt className="text-xs text-muted">{label}</dt>
+        <dd className="mt-1 text-sm font-semibold">{value == null || value === '' ? 'Not recorded' : `${value}${unit ? ` ${unit}` : ''}`}</dd>
+      </div>)}
+    </dl>
+    {item.notes && <p className="mt-3 text-sm"><strong>Notes:</strong> {item.notes}</p>}
+  </article>;
+}
+
 export default function PatientLookupPage() {
   const [params] = useSearchParams();
   const patientId = params.get('patientId');
@@ -37,7 +64,7 @@ export default function PatientLookupPage() {
     </form>
     <div className="mt-6"><PanelState loading={loading} error={error}>{record && <div className="grid gap-5 lg:grid-cols-2">
       <Card><h2 className="text-xl font-bold">{record.profile.fullName}</h2><p className="mt-3 text-sm text-muted">{record.profile.email}</p><p className="mt-3 text-sm">Allergies: {record.profile.allergies || 'Not recorded'}</p><p className="mt-2 text-sm">Medical history: {record.profile.medicalHistory || 'Not recorded'}</p></Card>
-      <Card><h2 className="mb-4 text-xl font-bold">Vital signs</h2>{record.vitals.length ? record.vitals.map((item) => <p key={item.id} className="border-b border-slate-100 py-2 text-sm">HR {item.heartRate ?? '—'} · SpO₂ {item.oxygenSaturation ?? '—'}% · {item.recordedAt && new Date(item.recordedAt).toLocaleString()}</p>) : <p className="text-sm text-muted">No vital signs recorded yet.</p>}</Card>
+      <Card><h2 className="text-xl font-bold">Vital signs</h2>{record.vitals.length ? <div className="mt-2">{record.vitals.map((item) => <VitalReading key={item.id} item={item} />)}</div> : <p className="mt-4 text-sm text-muted">No vital signs recorded yet.</p>}</Card>
       <Card><h2 className="mb-4 text-xl font-bold">Assessments</h2>{record.assessments.length ? record.assessments.map((item) => <p key={item.id} className="border-b border-slate-100 py-2 text-sm">{item.primarySymptom} · {item.urgencyLevel} · {item.status}</p>) : <p className="text-sm text-muted">No assessments submitted yet.</p>}<p className="mt-4 text-xs text-muted">Assessments require clinician review.</p></Card>
       <Card><h2 className="mb-4 text-xl font-bold">Prescriptions</h2>{record.prescriptions.length ? record.prescriptions.map((item) => <p key={item.id} className="border-b border-slate-100 py-2 text-sm">{item.medicationName} · {item.dosage || 'Dosage not specified'} · {item.status}</p>) : <p className="text-sm text-muted">No prescriptions recorded yet.</p>}</Card>
     </div>}</PanelState></div>
