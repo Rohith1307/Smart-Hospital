@@ -3,6 +3,7 @@ package com.medicore.controller;
 import com.medicore.dto.request.*;
 import com.medicore.dto.response.*;
 import com.medicore.entity.Appointment;
+import com.medicore.entity.Prescription;
 import com.medicore.entity.TriageAssessment;
 import com.medicore.security.UserDetailsImpl;
 import com.medicore.service.*;
@@ -158,6 +159,23 @@ public class DoctorController {
     public ResponseEntity<ApiResponse<List<PrescriptionResponse>>> getPatientPrescriptions(
             @PathVariable Long patientId, @AuthenticationPrincipal UserDetailsImpl me) {
         return ResponseEntity.ok(ApiResponse.success(doctorService.getPatientPrescriptions(patientId, me)));
+    }
+
+    @GetMapping("/me/prescriptions")
+    @PreAuthorize("hasRole('DOCTOR')")
+    @Operation(summary="Prescriptions issued by the signed-in doctor")
+    public ResponseEntity<ApiResponse<List<PrescriptionResponse>>> getMyPrescriptions(
+            @AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(doctorService.getMyPrescriptions(me)));
+    }
+
+    @PutMapping("/prescriptions/{id}/status")
+    @PreAuthorize("hasRole('DOCTOR')")
+    @Operation(summary="Activate or cancel a prescription issued by the signed-in doctor")
+    public ResponseEntity<ApiResponse<PrescriptionResponse>> updatePrescriptionStatus(
+            @PathVariable Long id, @RequestParam Prescription.PrescriptionStatus status,
+            @AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(doctorService.updatePrescriptionStatus(id, status, me), "Prescription updated"));
     }
 
     @GetMapping("/patients/{patientId}")

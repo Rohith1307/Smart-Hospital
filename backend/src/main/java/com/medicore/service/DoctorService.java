@@ -15,6 +15,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
@@ -226,6 +227,41 @@ public class DoctorService {
         patientService.requirePatientAccess(patientId, viewer);
         return prescriptionRepository.findByPatientIdOrderByCreatedAtDesc(patientId)
                 .stream().map(this::toPrescriptionResponse).collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly=true)
+    public List<PrescriptionResponse> getMyPrescriptions(UserDetailsImpl doctor) {
+        return prescriptionRepository.findByDoctorIdOrderByCreatedAtDesc(doctor.getId())
+                .stream().map(this::toPrescriptionResponse).toList();
+    }
+
+    @Transactional
+    public PrescriptionResponse updatePrescriptionStatus(Long id, Prescription.PrescriptionStatus status,
+                                                         UserDetailsImpl doctor) {
+        Prescription rx = prescriptionRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Prescription", "id", id));
+        if (!rx.getDoctor().getId().equals(doctor.getId()))
+            throw new org.springframework.security.access.AccessDeniedException("Only the prescribing doctor can change this prescription");
+        if (status != Prescription.PrescriptionStatus.ACTIVE && status != Prescription.PrescriptionStatus.CANCELLED)
+            throw new BadRequestException("Choose active or cancelled");
+        if (rx.getStatus() == status) return toPrescriptionResponse(rx);
+        if (rx.getStatus() != Prescription.PrescriptionStatus.ACTIVE
+                && rx.getStatus() != Prescription.PrescriptionStatus.CANCELLED)
+            throw new ConflictException("This prescription can no longer be changed");
+        if (status == Prescription.PrescriptionStatus.ACTIVE && rx.getExpiryDate() != null
+                && rx.getExpiryDate().isBefore(LocalDate.now()))
+            throw new ConflictException("An expired prescription cannot be reactivated");
+        rx.setStatus(status);
+        prescriptionRepository.save(rx);
+        auditLogRepository.save(AuditLog.builder().user(rx.getDoctor())
+                .action("PRESCRIPTION_STATUS_UPDATE").resourceType("Prescription").resourceId(rx.getId())
+                .details("Status → " + status).build());
+        notificationRepository.save(Notification.builder().user(rx.getPatient())
+                .title("Prescription Updated")
+                .message("Your prescription for " + rx.getMedicationName() + " is now " + status.name().toLowerCase(Locale.ROOT) + ".")
+                .resource("prescription", rx.getId()).type(Notification.NotificationType.SYSTEM).build());
+        wsService.sendUserNotification(rx.getPatient().getEmail());
+        return toPrescriptionResponse(rx);
     }
 
     @Transactional
