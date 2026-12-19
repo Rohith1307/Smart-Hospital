@@ -145,6 +145,14 @@ public class DoctorController {
         return ResponseEntity.ok(ApiResponse.success(doctorService.getPatientNotes(patientId, me)));
     }
 
+    @GetMapping("/me/consultations")
+    @PreAuthorize("hasRole('DOCTOR')")
+    @Operation(summary="Consultation notes written by the signed-in doctor")
+    public ResponseEntity<ApiResponse<List<ConsultationNoteResponse>>> getMyNotes(
+            @AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(doctorService.getMyNotes(me)));
+    }
+
     @PostMapping("/prescriptions")
     @PreAuthorize("hasRole('DOCTOR')")
     @Operation(summary="Create a prescription")

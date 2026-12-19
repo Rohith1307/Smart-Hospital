@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Card, PanelState } from '../../components/UI';
 import api from '../../services/api';
+import ConfirmDialog from '../../components/ConfirmDialog';
 
 export default function DoctorPrescriptionHistory({ refreshKey }) {
   const [records, setRecords] = useState([]);
@@ -8,6 +9,7 @@ export default function DoctorPrescriptionHistory({ refreshKey }) {
   const [error, setError] = useState('');
   const [selectedId, setSelectedId] = useState(null);
   const [changingId, setChangingId] = useState(null);
+  const [confirmation, setConfirmation] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -20,8 +22,7 @@ export default function DoctorPrescriptionHistory({ refreshKey }) {
   useEffect(() => { load(); }, [load, refreshKey]);
 
   async function changeStatus(record, status) {
-    const verb = status === 'ACTIVE' ? 'reactivate' : 'cancel';
-    if (!window.confirm(`Are you sure you want to ${verb} ${record.medicationName} for ${record.patientName}?`)) return;
+    setConfirmation(null);
     setChangingId(record.id);
     setError('');
     try {
@@ -49,8 +50,8 @@ export default function DoctorPrescriptionHistory({ refreshKey }) {
           </div>
           <div className="mt-5 flex flex-wrap gap-3">
             <Button type="button" variant="secondary" aria-expanded={open} onClick={() => setSelectedId(open ? null : record.id)}>{open ? 'Hide details' : 'View prescription'}</Button>
-            {record.status === 'ACTIVE' && <Button type="button" variant="secondary" disabled={changingId === record.id} onClick={() => changeStatus(record, 'CANCELLED')}>Cancel prescription</Button>}
-            {record.status === 'CANCELLED' && <Button type="button" disabled={changingId === record.id} onClick={() => changeStatus(record, 'ACTIVE')}>Activate prescription</Button>}
+            {record.status === 'ACTIVE' && <Button type="button" variant="secondary" disabled={changingId === record.id} onClick={() => setConfirmation({ record, status: 'CANCELLED' })}>Cancel prescription</Button>}
+            {record.status === 'CANCELLED' && <Button type="button" disabled={changingId === record.id} onClick={() => setConfirmation({ record, status: 'ACTIVE' })}>Activate prescription</Button>}
           </div>
           {open && <div className="mt-5 border-t border-current/20 pt-5 text-sm">
             <dl className="grid gap-4 sm:grid-cols-2">{[['Patient', record.patientName], ['Doctor', record.doctorName], ['Dosage', record.dosage], ['Frequency', record.frequency], ['Duration', record.duration], ['Prescribed', record.prescribedDate], ['Expires', record.expiryDate], ['Status', record.status]].filter(([, value]) => value).map(([label, value]) => <div key={label}><dt className="text-muted">{label}</dt><dd className="mt-1 font-semibold">{value}</dd></div>)}</dl>
@@ -60,5 +61,10 @@ export default function DoctorPrescriptionHistory({ refreshKey }) {
         </Card>;
       })}</div>
     </PanelState></div>
+    {confirmation && <ConfirmDialog title={confirmation.status === 'ACTIVE' ? 'Activate prescription?' : 'Cancel prescription?'}
+      confirmLabel={confirmation.status === 'ACTIVE' ? 'Activate prescription' : 'Cancel prescription'}
+      onConfirm={() => changeStatus(confirmation.record, confirmation.status)} onCancel={() => setConfirmation(null)}>
+      {confirmation.record.medicationName} for {confirmation.record.patientName} will be marked {confirmation.status.toLowerCase()} in the patient’s record.
+    </ConfirmDialog>}
   </section>;
 }

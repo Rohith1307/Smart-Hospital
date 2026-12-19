@@ -200,6 +200,12 @@ public class DoctorService {
                 .stream().map(this::toNoteResponse).collect(Collectors.toList());
     }
 
+    @Transactional(readOnly=true)
+    public List<ConsultationNoteResponse> getMyNotes(UserDetailsImpl doctor) {
+        return consultationNoteRepository.findByDoctorIdOrderByCreatedAtDesc(doctor.getId())
+                .stream().map(this::toNoteResponse).toList();
+    }
+
     @Transactional
     public PrescriptionResponse createPrescription(PrescriptionRequest req, UserDetailsImpl doctor) {
         User patient = userRepository.findById(req.getPatientId())
