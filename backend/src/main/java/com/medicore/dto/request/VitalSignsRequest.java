@@ -5,7 +5,7 @@ public class VitalSignsRequest {
     @NotNull private Long patientId;
     @DecimalMin("30.0") @DecimalMax("45.0") private Double temperature;
     @Min(20) @Max(300) private Integer heartRate;
-    @Pattern(regexp="^$|^\\d{2,3}/\\d{2,3}$") private String bloodPressure;
+    @Pattern(regexp="^$|^\\d{2,3}/\\d{2,3}$", message="Enter blood pressure in systolic/diastolic format, for example 120/80") private String bloodPressure;
     @Min(50) @Max(100) private Integer oxygenSaturation;
     @Min(1) @Max(100) private Integer respiratoryRate;
     @DecimalMin("1.0") @DecimalMax("500.0") private Double weight;
