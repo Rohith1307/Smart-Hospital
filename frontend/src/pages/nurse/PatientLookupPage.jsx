@@ -62,11 +62,15 @@ export default function PatientLookupPage() {
       <Field className="patient-lookup-field min-w-48 flex-1" label="Patient ID" id="lookupId" type="number" min="1" step="1" placeholder="Enter patient ID" value={id} onChange={(event) => setId(event.target.value)} required />
       <Button type="submit">Look up</Button>
     </form>
-    <div className="mt-6"><PanelState loading={loading} error={error}>{record && <div className="grid gap-5 lg:grid-cols-2">
+    <div className="mt-6"><PanelState loading={loading} error={error}>{record && <div className="grid items-start gap-5 lg:grid-cols-2">
+      <div className="space-y-5">
       <Card><h2 className="text-xl font-bold">{record.profile.fullName}</h2><p className="mt-3 text-sm text-muted">{record.profile.email}</p><p className="mt-3 text-sm">Allergies: {record.profile.allergies || 'Not recorded'}</p><p className="mt-2 text-sm">Medical history: {record.profile.medicalHistory || 'Not recorded'}</p></Card>
-      <Card><h2 className="text-xl font-bold">Vital signs</h2>{record.vitals.length ? <div className="mt-2">{record.vitals.map((item) => <VitalReading key={item.id} item={item} />)}</div> : <p className="mt-4 text-sm text-muted">No vital signs recorded yet.</p>}</Card>
       <Card><h2 className="mb-4 text-xl font-bold">Assessments</h2>{record.assessments.length ? record.assessments.map((item) => <p key={item.id} className="border-b border-slate-100 py-2 text-sm">{item.primarySymptom} · {item.urgencyLevel} · {item.status}</p>) : <p className="text-sm text-muted">No assessments submitted yet.</p>}<p className="mt-4 text-xs text-muted">Assessments require clinician review.</p></Card>
+      </div>
+      <div className="space-y-5">
+      <Card><h2 className="text-xl font-bold">Vital signs</h2>{record.vitals.length ? <div className="mt-2">{record.vitals.map((item) => <VitalReading key={item.id} item={item} />)}</div> : <p className="mt-4 text-sm text-muted">No vital signs recorded yet.</p>}</Card>
       <Card><h2 className="mb-4 text-xl font-bold">Prescriptions</h2>{record.prescriptions.length ? record.prescriptions.map((item) => <p key={item.id} className="border-b border-slate-100 py-2 text-sm">{item.medicationName} · {item.dosage || 'Dosage not specified'} · {item.status}</p>) : <p className="text-sm text-muted">No prescriptions recorded yet.</p>}</Card>
+      </div>
     </div>}</PanelState></div>
   </div>;
 }
