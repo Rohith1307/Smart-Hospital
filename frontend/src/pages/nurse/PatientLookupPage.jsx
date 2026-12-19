@@ -32,7 +32,7 @@ export default function PatientLookupPage() {
     <h1 className="text-3xl font-bold">Patient records</h1>
     <p className="mt-2 text-muted">Look up an assigned patient by ID to review their profile, vital signs, assessments, and prescriptions.</p>
     <form onSubmit={submit} className="mt-8 flex max-w-lg flex-wrap items-end gap-3">
-      <Field className="min-w-48 flex-1" label="Patient ID" id="lookupId" type="number" min="1" value={id} onChange={(event) => setId(event.target.value)} required />
+      <Field className="patient-lookup-field min-w-48 flex-1" label="Patient ID" id="lookupId" type="number" min="1" step="1" placeholder="Enter patient ID" value={id} onChange={(event) => setId(event.target.value)} required />
       <Button type="submit">Look up</Button>
     </form>
     <div className="mt-6"><PanelState loading={loading} error={error}>{record && <div className="grid gap-5 lg:grid-cols-2">
