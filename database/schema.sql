@@ -136,6 +136,8 @@ CREATE TABLE IF NOT EXISTS appointments (
     reason                  VARCHAR(200),
     status                  VARCHAR(20)  NOT NULL DEFAULT 'SCHEDULED',
     notes                   TEXT,
+    hidden_from_doctor_at   DATETIME(6),
+    hidden_from_patient_at  DATETIME(6),
     created_at              DATETIME(6)  NOT NULL,
     updated_at              DATETIME(6)  NOT NULL,
     INDEX idx_appt_patient (patient_id),

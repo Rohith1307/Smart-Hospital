@@ -89,7 +89,7 @@ public class PatientService {
 
     @Transactional(readOnly=true)
     public List<AppointmentResponse> getMyAppointments(UserDetailsImpl cu) {
-        return appointmentRepository.findByPatientIdOrderByAppointmentDateTimeDesc(cu.getId())
+        return appointmentRepository.findByPatientIdAndHiddenFromPatientAtIsNullOrderByAppointmentDateTimeDesc(cu.getId())
                 .stream().map(this::toAppointmentResponse).collect(Collectors.toList());
     }
 

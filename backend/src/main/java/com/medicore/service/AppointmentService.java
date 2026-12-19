@@ -134,7 +134,7 @@ public class AppointmentService {
 
     @Transactional(readOnly=true)
     public List<AppointmentResponse> getDoctorAppointments(UserDetailsImpl doctor) {
-        return appointmentRepository.findByDoctorIdOrderByAppointmentDateTimeAsc(doctor.getId())
+        return appointmentRepository.findByDoctorIdAndHiddenFromDoctorAtIsNullOrderByAppointmentDateTimeAsc(doctor.getId())
                 .stream().map(patientService::toAppointmentResponse).collect(Collectors.toList());
     }
 }

@@ -25,9 +25,12 @@ public class DoctorController {
     private final AppointmentService appointmentService;
     private final NotificationService notificationService;
     private final PatientService patientService;
+    private final AppointmentHistoryService appointmentHistoryService;
 
-    public DoctorController(DoctorService d, TriageService t, AppointmentService a, NotificationService n, PatientService p) {
+    public DoctorController(DoctorService d, TriageService t, AppointmentService a, NotificationService n,
+                            PatientService p, AppointmentHistoryService history) {
         this.doctorService=d; this.triageService=t; this.appointmentService=a; this.notificationService=n; this.patientService=p;
+        this.appointmentHistoryService=history;
     }
 
     @GetMapping
@@ -110,6 +113,20 @@ public class DoctorController {
     @Operation(summary="My appointments")
     public ResponseEntity<ApiResponse<List<AppointmentResponse>>> getMyAppointments(@AuthenticationPrincipal UserDetailsImpl me) {
         return ResponseEntity.ok(ApiResponse.success(appointmentService.getDoctorAppointments(me)));
+    }
+
+    @DeleteMapping("/me/appointments/{id}/history")
+    @PreAuthorize("hasRole('DOCTOR')")
+    public ResponseEntity<ApiResponse<String>> removeAppointmentFromHistory(@PathVariable Long id,
+            @AuthenticationPrincipal UserDetailsImpl me) {
+        appointmentHistoryService.hideOne(id, me, true);
+        return ResponseEntity.ok(ApiResponse.success("Appointment removed from your history"));
+    }
+
+    @DeleteMapping("/me/appointments/history")
+    @PreAuthorize("hasRole('DOCTOR')")
+    public ResponseEntity<ApiResponse<Integer>> clearAppointmentHistory(@AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(appointmentHistoryService.clearPast(me, true)));
     }
 
     @PostMapping("/me/appointments")

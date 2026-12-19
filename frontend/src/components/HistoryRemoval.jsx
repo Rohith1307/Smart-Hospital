@@ -3,7 +3,7 @@ import { Trash2 } from 'lucide-react';
 import ConfirmDialog from './ConfirmDialog';
 import api from '../services/api';
 
-export default function HistoryRemoval({ path, label, all = false, count, onDone }) {
+export default function HistoryRemoval({ path, label, all = false, count, onDone, explanation }) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -31,7 +31,7 @@ export default function HistoryRemoval({ path, label, all = false, count, onDone
       confirmLabel={busy ? 'Removing…' : all ? 'Clear history' : 'Remove'} onConfirm={busy ? undefined : remove}
       onCancel={() => { if (!busy) setConfirming(false); }}>
       {all ? `This will remove ${count} ${label} ${count === 1 ? 'record' : 'records'} from your history.` : 'This will remove the selected record from your history.'}
-      {' '}The underlying clinical record remains available to the care team. Removing it from history does not cancel treatment.
+      {' '}{explanation || 'The underlying clinical record remains available to the care team. Removing it from history does not cancel treatment.'}
     </ConfirmDialog>}
   </>;
 }

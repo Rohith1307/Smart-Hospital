@@ -32,6 +32,8 @@ public class Appointment {
     private AppointmentStatus status = AppointmentStatus.SCHEDULED;
 
     @Column(columnDefinition = "TEXT") private String notes;
+    private LocalDateTime hiddenFromDoctorAt;
+    private LocalDateTime hiddenFromPatientAt;
 
     @CreationTimestamp @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -56,6 +58,10 @@ public class Appointment {
     public void setStatus(AppointmentStatus status) { this.status = status; }
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+    public LocalDateTime getHiddenFromDoctorAt() { return hiddenFromDoctorAt; }
+    public void setHiddenFromDoctorAt(LocalDateTime at) { this.hiddenFromDoctorAt = at; }
+    public LocalDateTime getHiddenFromPatientAt() { return hiddenFromPatientAt; }
+    public void setHiddenFromPatientAt(LocalDateTime at) { this.hiddenFromPatientAt = at; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 

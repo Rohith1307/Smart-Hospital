@@ -24,11 +24,12 @@ public class PatientController {
     private final NotificationService notificationService;
     private final AiServiceClient aiServiceClient;
     private final PatientHistoryService patientHistoryService;
+    private final AppointmentHistoryService appointmentHistoryService;
 
     public PatientController(PatientService p, TriageService t, AppointmentService a, NotificationService n,
-                             AiServiceClient ai, PatientHistoryService history) {
+                             AiServiceClient ai, PatientHistoryService history, AppointmentHistoryService appointmentHistory) {
         this.patientService=p; this.triageService=t; this.appointmentService=a; this.notificationService=n;
-        this.aiServiceClient=ai; this.patientHistoryService=history;
+        this.aiServiceClient=ai; this.patientHistoryService=history; this.appointmentHistoryService=appointmentHistory;
     }
 
     @GetMapping("/me")
@@ -145,6 +146,20 @@ public class PatientController {
     @Operation(summary="My appointments")
     public ResponseEntity<ApiResponse<List<AppointmentResponse>>> getMyAppointments(@AuthenticationPrincipal UserDetailsImpl me) {
         return ResponseEntity.ok(ApiResponse.success(patientService.getMyAppointments(me)));
+    }
+
+    @DeleteMapping("/me/appointments/{id}/history")
+    @PreAuthorize("hasRole('PATIENT')")
+    public ResponseEntity<ApiResponse<String>> removeAppointmentFromHistory(@PathVariable Long id,
+            @AuthenticationPrincipal UserDetailsImpl me) {
+        appointmentHistoryService.hideOne(id, me, false);
+        return ResponseEntity.ok(ApiResponse.success("Appointment removed from your history"));
+    }
+
+    @DeleteMapping("/me/appointments/history")
+    @PreAuthorize("hasRole('PATIENT')")
+    public ResponseEntity<ApiResponse<Integer>> clearAppointmentHistory(@AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(appointmentHistoryService.clearPast(me, false)));
     }
 
     @GetMapping("/me/notifications")
