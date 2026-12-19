@@ -5,7 +5,7 @@ public class QueueResponse {
     private Long id,patientId,triageId,assignedDoctorId,assignedNurseId; private String patientName,primarySymptom,symptomDescription,recommendedSpecialty,assignedDoctorName,assignedNurseName,clinicianNote,bloodPressure;
     private Integer patientAge,riskScore,heartRate,oxygenSaturation; private Double temperature;
     private TriageAssessment.UrgencyLevel urgencyLevel; private PatientQueue.QueueStatus status; private Integer position; private Long waitingMinutes;
-    private LocalDateTime createdAt,calledAt,startedAt;
+    private LocalDateTime createdAt,calledAt,startedAt,nursingCompletedAt;
     public QueueResponse(){}
     public static Builder builder(){return new Builder();}
     public static class Builder{
@@ -22,6 +22,7 @@ public class QueueResponse {
         public Builder heartRate(Integer v){r.heartRate=v;return this;} public Builder bloodPressure(String v){r.bloodPressure=v;return this;}
         public Builder oxygenSaturation(Integer v){r.oxygenSaturation=v;return this;} public Builder createdAt(LocalDateTime v){r.createdAt=v;return this;}
         public Builder calledAt(LocalDateTime v){r.calledAt=v;return this;} public Builder startedAt(LocalDateTime v){r.startedAt=v;return this;}
+        public Builder nursingCompletedAt(LocalDateTime v){r.nursingCompletedAt=v;return this;}
         public Builder waitingMinutes(Long v){r.waitingMinutes=v;return this;} public QueueResponse build(){return r;}
     }
     public Long getId(){return id;} public Long getPatientId(){return patientId;} public String getPatientName(){return patientName;}
@@ -35,4 +36,5 @@ public class QueueResponse {
     public Integer getHeartRate(){return heartRate;} public String getBloodPressure(){return bloodPressure;}
     public Integer getOxygenSaturation(){return oxygenSaturation;} public LocalDateTime getCreatedAt(){return createdAt;}
     public LocalDateTime getCalledAt(){return calledAt;} public LocalDateTime getStartedAt(){return startedAt;} public Long getWaitingMinutes(){return waitingMinutes;}
+    public LocalDateTime getNursingCompletedAt(){return nursingCompletedAt;}
 }

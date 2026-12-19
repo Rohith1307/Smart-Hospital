@@ -389,6 +389,7 @@ public class DoctorService {
                 .clinicianNote(q.getClinicianNote()).temperature(t.getTemperature())
                 .heartRate(t.getHeartRate()).bloodPressure(t.getBloodPressure())
                 .oxygenSaturation(t.getOxygenSaturation()).createdAt(q.getCreatedAt())
-                .calledAt(q.getCalledAt()).startedAt(q.getStartedAt()).waitingMinutes(waitMins).build();
+                .calledAt(q.getCalledAt()).startedAt(q.getStartedAt())
+                .nursingCompletedAt(q.getNursingCompletedAt()).waitingMinutes(waitMins).build();
     }
 }

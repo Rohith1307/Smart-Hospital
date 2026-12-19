@@ -42,6 +42,7 @@ public class PatientQueue {
     private LocalDateTime calledAt;
     private LocalDateTime startedAt;
     private LocalDateTime completedAt;
+    private LocalDateTime nursingCompletedAt;
     @Column(columnDefinition = "TEXT") private String clinicianNote;
 
     @CreationTimestamp @Column(nullable = false, updatable = false)
@@ -73,6 +74,8 @@ public class PatientQueue {
     public void setStartedAt(LocalDateTime v) { this.startedAt = v; }
     public LocalDateTime getCompletedAt() { return completedAt; }
     public void setCompletedAt(LocalDateTime v) { this.completedAt = v; }
+    public LocalDateTime getNursingCompletedAt() { return nursingCompletedAt; }
+    public void setNursingCompletedAt(LocalDateTime v) { this.nursingCompletedAt = v; }
     public String getClinicianNote() { return clinicianNote; }
     public void setClinicianNote(String v) { this.clinicianNote = v; }
     public LocalDateTime getCreatedAt() { return createdAt; }

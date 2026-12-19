@@ -62,6 +62,14 @@ public class NurseController {
         return ResponseEntity.ok(ApiResponse.success(nurseService.releaseQueueEntry(id, me), "Assignment released"));
     }
 
+    @PutMapping("/queue/{id}/complete-nursing")
+    @PreAuthorize("hasRole('NURSE')")
+    @Operation(summary="Finish nursing care for my assigned queue entry")
+    public ResponseEntity<ApiResponse<QueueResponse>> completeNursingCare(
+            @PathVariable Long id, @AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(nurseService.completeNursingCare(id, me), "Nursing care completed"));
+    }
+
     @PostMapping("/vitals")
     @PreAuthorize("hasAnyRole('NURSE','DOCTOR','ADMIN')")
     @Operation(summary="Record vital signs for a patient")

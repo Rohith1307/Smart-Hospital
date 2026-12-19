@@ -58,6 +58,26 @@ class NurseServiceAssignmentTest {
         assertThatThrownBy(() -> service.claimQueueEntry(3L, nurse)).isInstanceOf(ConflictException.class);
     }
 
+    @Test
+    void finishingNursingCareKeepsClinicalQueueActiveAndPreventsReclaim() {
+        PatientQueue entry = new PatientQueue();
+        User patient = new User(); patient.setId(19L); entry.setPatient(patient);
+        User nurseUser = new User(); nurseUser.setId(7L); entry.setAssignedNurse(nurseUser);
+        entry.setStatus(PatientQueue.QueueStatus.CALLED);
+        AtomicInteger saves = new AtomicInteger();
+        AtomicInteger broadcasts = new AtomicInteger();
+        NurseService service = service(entry, nurseUser, saves, broadcasts);
+
+        service.completeNursingCare(3L, nurse);
+
+        assertThat(entry.getNursingCompletedAt()).isNotNull();
+        assertThat(entry.getStatus()).isEqualTo(PatientQueue.QueueStatus.CALLED);
+        assertThat(entry.getAssignedNurse()).isSameAs(nurseUser);
+        assertThat(saves.get()).isEqualTo(1);
+        assertThat(broadcasts.get()).isEqualTo(1);
+        assertThatThrownBy(() -> service.releaseQueueEntry(3L, nurse)).isInstanceOf(ConflictException.class);
+    }
+
     private NurseService service(PatientQueue entry, User nurseUser, AtomicInteger saves, AtomicInteger broadcasts) {
         PatientQueueRepository queue = (PatientQueueRepository) Proxy.newProxyInstance(getClass().getClassLoader(),
                 new Class<?>[]{PatientQueueRepository.class}, (proxy, method, args) -> switch (method.getName()) {

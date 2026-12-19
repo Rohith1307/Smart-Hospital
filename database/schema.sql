@@ -263,6 +263,7 @@ CREATE TABLE IF NOT EXISTS patient_queue (
     called_at           DATETIME(6),
     started_at          DATETIME(6),
     completed_at        DATETIME(6),
+    nursing_completed_at DATETIME(6),
     clinician_note      TEXT,
     created_at          DATETIME(6)  NOT NULL,
     updated_at          DATETIME(6)  NOT NULL,

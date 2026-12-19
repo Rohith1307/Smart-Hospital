@@ -47,13 +47,17 @@ public class NurseService {
     @Transactional(readOnly=true)
     public List<QueueResponse> getMyAssignments(UserDetailsImpl nurse) {
         return queueRepository.findByAssignedNurseIdAndStatusInOrderByUrgencyLevelAscCreatedAtAsc(
-                nurse.getId(), ACTIVE_STATUSES).stream().map(doctorService::toQueueResponse).toList();
+                nurse.getId(), ACTIVE_STATUSES).stream()
+                .filter(q -> q.getNursingCompletedAt() == null)
+                .map(doctorService::toQueueResponse).toList();
     }
 
     @Transactional(readOnly=true)
     public List<AppointmentResponse> getMyAppointments(UserDetailsImpl nurse) {
         List<Long> patientIds = queueRepository.findByAssignedNurseIdAndStatusInOrderByUrgencyLevelAscCreatedAtAsc(
-                nurse.getId(), ACTIVE_STATUSES).stream().map(q -> q.getPatient().getId()).distinct().toList();
+                nurse.getId(), ACTIVE_STATUSES).stream()
+                .filter(q -> q.getNursingCompletedAt() == null)
+                .map(q -> q.getPatient().getId()).distinct().toList();
         if (patientIds.isEmpty()) return List.of();
         return appointmentRepository.findByPatientIdInAndAppointmentDateTimeAfterOrderByAppointmentDateTimeAsc(
                 patientIds, LocalDateTime.now()).stream()
@@ -67,6 +71,8 @@ public class NurseService {
                 .orElseThrow(() -> new ResourceNotFoundException("QueueEntry", "id", queueId));
         if (!ACTIVE_STATUSES.contains(entry.getStatus()))
             throw new ConflictException("This queue entry is no longer active");
+        if (entry.getNursingCompletedAt() != null)
+            throw new ConflictException("Nursing care is already complete for this queue entry");
         if (entry.getAssignedNurse()!=null) {
             if (entry.getAssignedNurse().getId().equals(nurse.getId())) return doctorService.toQueueResponse(entry);
             throw new ConflictException("This patient is already assigned to another nurse");
@@ -86,11 +92,32 @@ public class NurseService {
                 .orElseThrow(() -> new ResourceNotFoundException("QueueEntry", "id", queueId));
         if (entry.getAssignedNurse()==null || !entry.getAssignedNurse().getId().equals(nurse.getId()))
             throw new ConflictException("Only the assigned nurse can release this patient");
+        if (entry.getNursingCompletedAt() != null)
+            throw new ConflictException("Nursing care is already complete for this queue entry");
         entry.setAssignedNurse(null);
         queueRepository.save(entry);
         auditLogRepository.save(AuditLog.builder().user(userRepository.getReferenceById(nurse.getId()))
                 .action("QUEUE_NURSE_RELEASE").resourceType("PatientQueue").resourceId(queueId)
                 .details("Patient: "+entry.getPatient().getId()).build());
+        wsService.broadcastQueueUpdate(doctorService.getActiveQueue());
+        return doctorService.toQueueResponse(entry);
+    }
+
+    @Transactional
+    public QueueResponse completeNursingCare(Long queueId, UserDetailsImpl nurse) {
+        PatientQueue entry = queueRepository.findByIdForUpdate(queueId)
+                .orElseThrow(() -> new ResourceNotFoundException("QueueEntry", "id", queueId));
+        if (!ACTIVE_STATUSES.contains(entry.getStatus()))
+            throw new ConflictException("This queue entry is no longer active");
+        if (entry.getAssignedNurse() == null || !entry.getAssignedNurse().getId().equals(nurse.getId()))
+            throw new ConflictException("Only the assigned nurse can finish nursing care");
+        if (entry.getNursingCompletedAt() != null)
+            return doctorService.toQueueResponse(entry);
+        entry.setNursingCompletedAt(LocalDateTime.now());
+        queueRepository.save(entry);
+        auditLogRepository.save(AuditLog.builder().user(userRepository.getReferenceById(nurse.getId()))
+                .action("QUEUE_NURSING_COMPLETE").resourceType("PatientQueue").resourceId(queueId)
+                .details("Patient: " + entry.getPatient().getId()).build());
         wsService.broadcastQueueUpdate(doctorService.getActiveQueue());
         return doctorService.toQueueResponse(entry);
     }
@@ -133,7 +160,9 @@ public class NurseService {
         long pending = triageRepository.countByStatus(TriageAssessment.AssessmentStatus.PENDING_REVIEW);
         long unread = notificationRepository.countByUserIdAndIsReadFalse(nurse.getId());
         long assigned = queueRepository.findByAssignedNurseIdAndStatusInOrderByUrgencyLevelAscCreatedAtAsc(
-                nurse.getId(), ACTIVE_STATUSES).stream().map(q -> q.getPatient().getId()).distinct().count();
+                nurse.getId(), ACTIVE_STATUSES).stream()
+                .filter(q -> q.getNursingCompletedAt() == null)
+                .map(q -> q.getPatient().getId()).distinct().count();
         return DashboardStatsResponse.builder().pendingAssessments(pending).assignedPatients(assigned)
                 .unreadNotifications(unread).build();
     }
