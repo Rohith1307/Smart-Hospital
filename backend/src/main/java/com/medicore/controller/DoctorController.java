@@ -86,6 +86,13 @@ public class DoctorController {
         return ResponseEntity.ok(ApiResponse.success(doctorService.lookupPatient(email)));
     }
 
+    @GetMapping("/patients/search")
+    @PreAuthorize("hasRole('DOCTOR')")
+    @Operation(summary="Find active patients by part of their email address")
+    public ResponseEntity<ApiResponse<List<PatientLookupResponse>>> searchPatients(@RequestParam String query) {
+        return ResponseEntity.ok(ApiResponse.success(doctorService.searchPatients(query)));
+    }
+
     @PutMapping("/triage/{triageId}/override")
     @PreAuthorize("hasRole('DOCTOR')")
     @Operation(summary="Override AI triage with clinical judgment")

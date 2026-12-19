@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card, Field, PanelState } from '../../components/UI';
 import DateField from '../../components/DateField';
@@ -15,14 +15,44 @@ export default function DoctorAppointmentsPage() {
   const [pending, setPending] = useState(false);
   const [patientEmail, setPatientEmail] = useState('');
   const [patientMatch, setPatientMatch] = useState(null);
+  const [patientMatches, setPatientMatches] = useState([]);
   const [lookupError, setLookupError] = useState('');
+  const [searching, setSearching] = useState(false);
+  const lookupControllerRef = useRef(null);
+  useEffect(() => () => lookupControllerRef.current?.abort(), []);
+  function changePatientEmail(event) {
+    lookupControllerRef.current?.abort();
+    setSearching(false);
+    setPatientEmail(event.target.value);
+    setPatientMatches([]);
+    setLookupError('');
+    if (patientMatch) {
+      setPatientMatch(null);
+      setForm((previous) => ({ ...previous, patientId: '' }));
+    }
+  }
   async function findPatient() {
-    setLookupError(''); setPatientMatch(null);
+    const query = patientEmail.trim();
+    if (query.length < 2) return;
+    lookupControllerRef.current?.abort();
+    const controller = new AbortController();
+    lookupControllerRef.current = controller;
+    setLookupError(''); setPatientMatches([]); setSearching(true);
     try {
-      const patient = await api.get('/api/doctors/patients/lookup', { params: { email: patientEmail.trim() } });
-      setPatientMatch(patient);
-      setForm((previous) => ({ ...previous, patientId: String(patient.id) }));
-    } catch (requestError) { setLookupError(requestError.message); }
+      const matches = await api.get('/api/doctors/patients/search', { params: { query }, signal: controller.signal });
+      if (controller.signal.aborted) return;
+      setPatientMatches(matches);
+      if (!matches.length) setLookupError('No active patients match that email search.');
+    } catch (requestError) {
+      if (!controller.signal.aborted) setLookupError(requestError.message);
+    } finally { if (!controller.signal.aborted) setSearching(false); }
+  }
+  function choosePatient(patient) {
+    setPatientMatch(patient);
+    setPatientEmail(patient.email);
+    setPatientMatches([]);
+    setLookupError('');
+    setForm((previous) => ({ ...previous, patientId: String(patient.id) }));
   }
   async function changeStatus(id, status) {
     try { setActionError(''); await api.put(`/api/doctors/appointments/${id}/status`, null, { params: { status } }); reload(); }
@@ -35,16 +65,19 @@ export default function DoctorAppointmentsPage() {
     try {
       await api.post('/api/doctors/me/appointments', { ...form, patientId: Number(form.patientId) });
       setForm({ patientId: '', appointmentDateTime: '', specialty: '', reason: '' });
+      setPatientMatch(null); setPatientMatches([]); setPatientEmail('');
       setMessage("Appointment scheduled. A notification was added to the patient's account.");
       reload();
     } catch (requestError) { setActionError(requestError.message); }
     finally { setPending(false); }
   }
   return <div><p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-blue">Schedule</p><h1 className="text-3xl font-bold">Appointments</h1><p className="mt-2 text-muted">Schedule a patient visit and manage your appointments.</p>
-    <Card className="dashboard-form-card mt-8"><h2 className="text-xl font-bold">Schedule for a patient</h2><p className="mt-2 text-sm text-muted">Find a patient by their exact email, or use the ID shown in <Link className="font-semibold text-blue hover:underline" to="/doctor/patients">My patients</Link>.</p>
-      <div className="mt-5 flex flex-wrap items-end gap-3"><div className="min-w-0 basis-full sm:min-w-64 sm:flex-1"><Field label="Patient email" id="patientEmail" type="email" value={patientEmail} onChange={(event) => setPatientEmail(event.target.value)} /></div><Button type="button" variant="secondary" onClick={findPatient} disabled={!patientEmail.trim()}>Find patient</Button></div>
+    <Card className="dashboard-form-card mt-8"><h2 className="text-xl font-bold">Schedule for a patient</h2><p className="mt-2 text-sm text-muted">Search with at least two characters from a patient’s email, then choose the correct match. You can also use the ID shown in <Link className="font-semibold text-blue hover:underline" to="/doctor/patients">My patients</Link>.</p>
+      <div className="mt-5 flex flex-wrap items-end gap-3"><div className="min-w-0 basis-full sm:min-w-64 sm:flex-1"><Field label="Patient email search" id="patientEmail" type="search" maxLength={150} value={patientEmail} onChange={changePatientEmail} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); findPatient(); } }} /></div><Button type="button" variant="secondary" onClick={findPatient} disabled={patientEmail.trim().length < 2 || searching}>{searching ? 'Searching…' : 'Find patient'}</Button></div>
+      {searching && <p role="status" className="mt-2 text-sm text-muted">Searching patient emails…</p>}
       {lookupError && <p role="alert" className="mt-2 text-sm text-red-300">{lookupError}</p>}
-      {patientMatch && <p role="status" className="mt-2 text-sm text-teal">Found {patientMatch.fullName} (ID {patientMatch.id})</p>}
+      {patientMatches.length > 0 && <div className="mt-3 rounded-2xl border border-white/20 bg-[#29414c] p-3"><p className="px-2 pb-2 text-sm font-semibold">Select a patient{patientMatches.length === 10 ? ' · showing the first 10 matches' : ''}</p><ul className="space-y-1">{patientMatches.map((patient) => <li key={patient.id}><button type="button" onClick={() => choosePatient(patient)} className="w-full rounded-xl px-3 py-2 text-left transition hover:bg-[#365a68] focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal"><span className="block font-semibold">{patient.fullName}</span><span className="block text-sm text-[#c7d5dd]">{patient.email}</span></button></li>)}</ul></div>}
+      {patientMatch && <p role="status" className="mt-2 text-sm text-teal">Selected {patientMatch.fullName} · {patientMatch.email} (ID {patientMatch.id})</p>}
       <form onSubmit={schedule} className="mt-5 grid gap-5 sm:grid-cols-2">
         <Field label="Patient ID" id="patientId" type="number" min="1" step="1" value={form.patientId} onChange={(event) => { setPatientMatch(null); setForm({ ...form, patientId: event.target.value }); }} required />
         <DateField label="Date and time" id="appointmentDateTime" value={form.appointmentDateTime} onChange={(event) => setForm({ ...form, appointmentDateTime: event.target.value })} min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} includeTime required />

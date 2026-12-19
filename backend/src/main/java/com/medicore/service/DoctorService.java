@@ -11,12 +11,14 @@ import com.medicore.exception.ResourceNotFoundException;
 import com.medicore.repository.*;
 import com.medicore.security.UserDetailsImpl;
 import com.medicore.websocket.QueueWebSocketService;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Service
@@ -72,6 +74,15 @@ public class DoctorService {
                 .orElseThrow(() -> new ResourceNotFoundException("Patient", "email", email));
         patientService.requirePatientAccount(patient);
         return new PatientLookupResponse(patient.getId(), patient.getFullName(), patient.getEmail());
+    }
+
+    @Transactional(readOnly = true)
+    public List<PatientLookupResponse> searchPatients(String query) {
+        String term = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        if (term.length() < 2) throw new BadRequestException("Enter at least two email characters");
+        return userRepository.searchActivePatientsByEmail(Role.RoleName.ROLE_PATIENT, term, PageRequest.of(0, 10))
+                .stream().map(patient -> new PatientLookupResponse(
+                        patient.getId(), patient.getFullName(), patient.getEmail())).toList();
     }
 
     @Transactional(readOnly=true)

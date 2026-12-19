@@ -13,6 +13,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
     boolean existsByEmail(String email);
     List<User> findByEnabledFalseOrderByCreatedAtAsc();
+    @Query("select distinct u from User u join u.roles r where r.name = :roleName "
+            + "and u.enabled = true and u.deletedAt is null "
+            + "and locate(lower(:query), lower(u.email)) > 0 order by u.email")
+    List<User> searchActivePatientsByEmail(Role.RoleName roleName, String query, Pageable pageable);
     @Query("select distinct u from User u join u.roles r where r.name in :roles and "
             + "(lower(u.fullName) like lower(concat('%', :query, '%')) "
             + "or lower(u.email) like lower(concat('%', :query, '%')))")
