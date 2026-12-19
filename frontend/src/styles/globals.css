@@ -129,6 +129,9 @@ html[data-medicore-theme='dark'] .staff-register-stage .text-muted { color: #b7c
 @keyframes settings-border-sweep { to { --settings-ring-angle: 360deg; } }
 .dashboard-card { min-width: 0; overflow-wrap: anywhere; background: #202c31; border-color: #3d545d; color: #f7fbff; transition: border-color .25s ease, box-shadow .25s ease; }
 .confirmation-dialog { background: #eef5f7; border-color: #c3d9e1; color: #0a1628; }
+.history-remove-button { background: #422b33; border-color: #76505b; color: #ffe3e8; }
+.history-remove-button:hover, .history-remove-button:focus-visible { background: #59343f; border-color: #e4a6b5; box-shadow: 0 0 14px #d2798c36; }
+.history-remove-button:disabled { opacity: .5; cursor: not-allowed; }
 .confirmation-dialog::backdrop { background: #06132099; backdrop-filter: blur(4px); }
 .confirmation-secondary { background: #d9e9ee; color: #0a1628; }
 .confirmation-primary { background: #1d56df; color: #fff; }

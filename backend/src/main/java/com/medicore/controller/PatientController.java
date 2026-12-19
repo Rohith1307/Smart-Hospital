@@ -23,11 +23,12 @@ public class PatientController {
     private final AppointmentService appointmentService;
     private final NotificationService notificationService;
     private final AiServiceClient aiServiceClient;
+    private final PatientHistoryService patientHistoryService;
 
     public PatientController(PatientService p, TriageService t, AppointmentService a, NotificationService n,
-                             AiServiceClient ai) {
+                             AiServiceClient ai, PatientHistoryService history) {
         this.patientService=p; this.triageService=t; this.appointmentService=a; this.notificationService=n;
-        this.aiServiceClient=ai;
+        this.aiServiceClient=ai; this.patientHistoryService=history;
     }
 
     @GetMapping("/me")
@@ -94,12 +95,40 @@ public class PatientController {
         return ResponseEntity.ok(ApiResponse.success(patientService.getMyConsultationNotes(me)));
     }
 
+    @DeleteMapping("/me/consultations/{id}/history")
+    @PreAuthorize("hasRole('PATIENT')")
+    public ResponseEntity<ApiResponse<String>> removeNoteFromHistory(@PathVariable Long id,
+            @AuthenticationPrincipal UserDetailsImpl me) {
+        patientHistoryService.hideNote(id, me);
+        return ResponseEntity.ok(ApiResponse.success("Note removed from your history"));
+    }
+
+    @DeleteMapping("/me/consultations/history")
+    @PreAuthorize("hasRole('PATIENT')")
+    public ResponseEntity<ApiResponse<Integer>> clearNoteHistory(@AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(patientHistoryService.clearNotes(me)));
+    }
+
     @GetMapping("/me/prescriptions")
     @PreAuthorize("hasRole('PATIENT')")
     @Operation(summary="My prescriptions")
     public ResponseEntity<ApiResponse<List<PrescriptionResponse>>> getMyPrescriptions(
             @AuthenticationPrincipal UserDetailsImpl me) {
         return ResponseEntity.ok(ApiResponse.success(patientService.getMyPrescriptions(me)));
+    }
+
+    @DeleteMapping("/me/prescriptions/{id}/history")
+    @PreAuthorize("hasRole('PATIENT')")
+    public ResponseEntity<ApiResponse<String>> removePrescriptionFromHistory(@PathVariable Long id,
+            @AuthenticationPrincipal UserDetailsImpl me) {
+        patientHistoryService.hidePrescription(id, me);
+        return ResponseEntity.ok(ApiResponse.success("Prescription removed from your history"));
+    }
+
+    @DeleteMapping("/me/prescriptions/history")
+    @PreAuthorize("hasRole('PATIENT')")
+    public ResponseEntity<ApiResponse<Integer>> clearPrescriptionHistory(@AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(patientHistoryService.clearPrescriptions(me)));
     }
 
     @PostMapping("/me/appointments")

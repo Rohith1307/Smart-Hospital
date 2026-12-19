@@ -33,6 +33,8 @@ public class ConsultationNote {
     @Column(columnDefinition = "TEXT") private String diagnosis;
     @Column(columnDefinition = "TEXT") private String followUpInstructions;
     @Column(nullable = false) private Boolean isPrivate = false;
+    private LocalDateTime hiddenFromDoctorAt;
+    private LocalDateTime hiddenFromPatientAt;
 
     @CreationTimestamp @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -61,6 +63,10 @@ public class ConsultationNote {
     public void setFollowUpInstructions(String v) { this.followUpInstructions = v; }
     public Boolean getIsPrivate() { return isPrivate; }
     public void setIsPrivate(Boolean v) { this.isPrivate = v; }
+    public LocalDateTime getHiddenFromDoctorAt() { return hiddenFromDoctorAt; }
+    public void setHiddenFromDoctorAt(LocalDateTime v) { this.hiddenFromDoctorAt = v; }
+    public LocalDateTime getHiddenFromPatientAt() { return hiddenFromPatientAt; }
+    public void setHiddenFromPatientAt(LocalDateTime v) { this.hiddenFromPatientAt = v; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 

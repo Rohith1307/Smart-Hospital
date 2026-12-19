@@ -37,7 +37,7 @@ class PatientServiceRecordsTest {
 
         var result = service.getMyConsultationNotes(patient);
 
-        assertThat(invokedMethod.get()).isEqualTo("findByPatientIdAndIsPrivateFalseOrderByCreatedAtDesc:17");
+        assertThat(invokedMethod.get()).isEqualTo("findByPatientIdAndIsPrivateFalseAndHiddenFromPatientAtIsNullOrderByCreatedAtDesc:17");
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getPatientId()).isEqualTo(17L);
         assertThat(result.get(0).getDoctorName()).isEqualTo("Dr Chen");
@@ -62,7 +62,7 @@ class PatientServiceRecordsTest {
 
         var result = service.getMyPrescriptions(patient);
 
-        assertThat(invokedMethod.get()).isEqualTo("findByPatientIdOrderByCreatedAtDesc:17");
+        assertThat(invokedMethod.get()).isEqualTo("findByPatientIdAndHiddenFromPatientAtIsNullOrderByCreatedAtDesc:17");
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getPatientId()).isEqualTo(17L);
         assertThat(result.get(0).getMedicationName()).isEqualTo("Example medication");

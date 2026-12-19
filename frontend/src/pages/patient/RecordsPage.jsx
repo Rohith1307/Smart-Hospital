@@ -1,6 +1,7 @@
 import { Card, PanelState } from '../../components/UI';
 import useApiData from '../../hooks/useApiData';
 import useNotificationFocus from '../../hooks/useNotificationFocus';
+import HistoryRemoval from '../../components/HistoryRemoval';
 
 export default function RecordsPage() {
   const notes = useApiData('/api/patients/me/consultations');
@@ -12,7 +13,9 @@ export default function RecordsPage() {
     <h1 className="text-3xl font-bold">Medical records</h1>
     <p className="mt-2 text-muted">Consultation notes shared by your clinician and your assessment history.</p>
     <section className="records-section mt-8" aria-labelledby="consultations-title">
-      <h2 id="consultations-title" className="mb-4 text-xl font-bold">Consultation notes</h2>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 id="consultations-title" className="text-xl font-bold">Consultation notes</h2>
+        <HistoryRemoval path="/api/patients/me/consultations/history" label="consultation note" all
+          count={notes.data?.length || 0} onDone={notes.reload} /></div>
       <PanelState loading={notes.loading} error={notes.error} empty={notes.data?.length === 0}>
         <div className="space-y-4">{notes.data?.map((note) => <Card className={`records-card ${String(note.id) === selectedNote ? 'notification-target' : ''}`} key={note.id}>
           <span id={`consultation-${note.id}`} className="sr-only">Consultation note details</span>
@@ -21,6 +24,8 @@ export default function RecordsPage() {
           {note.assessment && <p className="mt-2 text-sm"><strong>Assessment:</strong> {note.assessment}</p>}
           {note.plan && <p className="mt-2 text-sm"><strong>Plan:</strong> {note.plan}</p>}
           {note.followUpInstructions && <p className="mt-2 text-sm"><strong>Follow up:</strong> {note.followUpInstructions}</p>}
+          <div className="mt-4"><HistoryRemoval path={`/api/patients/me/consultations/${note.id}/history`}
+            label="consultation note" onDone={() => notes.setData((current) => current.filter((item) => item.id !== note.id))} /></div>
         </Card>)}</div>
       </PanelState>
     </section>

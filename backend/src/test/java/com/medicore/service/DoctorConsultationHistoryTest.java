@@ -21,7 +21,7 @@ class DoctorConsultationHistoryTest {
         ConsultationNoteRepository notes = (ConsultationNoteRepository) Proxy.newProxyInstance(
                 getClass().getClassLoader(), new Class<?>[]{ConsultationNoteRepository.class},
                 (proxy, method, args) -> {
-                    assertThat(method.getName()).isEqualTo("findByDoctorIdOrderByCreatedAtDesc");
+                    assertThat(method.getName()).isEqualTo("findByDoctorIdAndHiddenFromDoctorAtIsNullOrderByCreatedAtDesc");
                     assertThat(args[0]).isEqualTo(7L);
                     return List.of(note);
                 });

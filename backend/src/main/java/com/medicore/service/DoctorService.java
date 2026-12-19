@@ -202,8 +202,30 @@ public class DoctorService {
 
     @Transactional(readOnly=true)
     public List<ConsultationNoteResponse> getMyNotes(UserDetailsImpl doctor) {
-        return consultationNoteRepository.findByDoctorIdOrderByCreatedAtDesc(doctor.getId())
+        return consultationNoteRepository.findByDoctorIdAndHiddenFromDoctorAtIsNullOrderByCreatedAtDesc(doctor.getId())
                 .stream().map(this::toNoteResponse).toList();
+    }
+
+    @Transactional
+    public void hideNoteFromMyHistory(Long id, UserDetailsImpl doctor) {
+        ConsultationNote note = consultationNoteRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException("ConsultationNote", "id", id));
+        if (!note.getDoctor().getId().equals(doctor.getId()))
+            throw new org.springframework.security.access.AccessDeniedException("Only the author can remove this note from history");
+        if (note.getHiddenFromDoctorAt() != null) return;
+        note.setHiddenFromDoctorAt(LocalDateTime.now());
+        consultationNoteRepository.save(note);
+        auditLogRepository.save(AuditLog.builder().user(note.getDoctor()).action("CONSULTATION_HISTORY_REMOVE")
+                .resourceType("ConsultationNote").resourceId(id).details("Removed from doctor's history").build());
+    }
+
+    @Transactional
+    public int clearMyNoteHistory(UserDetailsImpl doctor) {
+        int count = consultationNoteRepository.hideAllFromDoctor(doctor.getId(), LocalDateTime.now());
+        if (count > 0) auditLogRepository.save(AuditLog.builder().user(userRepository.getReferenceById(doctor.getId()))
+                .action("CONSULTATION_HISTORY_CLEAR").resourceType("ConsultationNote")
+                .details("Removed " + count + " notes from doctor's history").build());
+        return count;
     }
 
     @Transactional
@@ -237,8 +259,30 @@ public class DoctorService {
 
     @Transactional(readOnly=true)
     public List<PrescriptionResponse> getMyPrescriptions(UserDetailsImpl doctor) {
-        return prescriptionRepository.findByDoctorIdOrderByCreatedAtDesc(doctor.getId())
+        return prescriptionRepository.findByDoctorIdAndHiddenFromDoctorAtIsNullOrderByCreatedAtDesc(doctor.getId())
                 .stream().map(this::toPrescriptionResponse).toList();
+    }
+
+    @Transactional
+    public void hidePrescriptionFromMyHistory(Long id, UserDetailsImpl doctor) {
+        Prescription rx = prescriptionRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Prescription", "id", id));
+        if (!rx.getDoctor().getId().equals(doctor.getId()))
+            throw new org.springframework.security.access.AccessDeniedException("Only the prescribing doctor can remove this prescription from history");
+        if (rx.getHiddenFromDoctorAt() != null) return;
+        rx.setHiddenFromDoctorAt(LocalDateTime.now());
+        prescriptionRepository.save(rx);
+        auditLogRepository.save(AuditLog.builder().user(rx.getDoctor()).action("PRESCRIPTION_HISTORY_REMOVE")
+                .resourceType("Prescription").resourceId(id).details("Removed from doctor's history").build());
+    }
+
+    @Transactional
+    public int clearMyPrescriptionHistory(UserDetailsImpl doctor) {
+        int count = prescriptionRepository.hideAllFromDoctor(doctor.getId(), LocalDateTime.now());
+        if (count > 0) auditLogRepository.save(AuditLog.builder().user(userRepository.getReferenceById(doctor.getId()))
+                .action("PRESCRIPTION_HISTORY_CLEAR").resourceType("Prescription")
+                .details("Removed " + count + " prescriptions from doctor's history").build());
+        return count;
     }
 
     @Transactional

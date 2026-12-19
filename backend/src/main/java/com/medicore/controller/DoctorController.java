@@ -153,6 +153,20 @@ public class DoctorController {
         return ResponseEntity.ok(ApiResponse.success(doctorService.getMyNotes(me)));
     }
 
+    @DeleteMapping("/me/consultations/{id}/history")
+    @PreAuthorize("hasRole('DOCTOR')")
+    public ResponseEntity<ApiResponse<String>> removeNoteFromHistory(@PathVariable Long id,
+            @AuthenticationPrincipal UserDetailsImpl me) {
+        doctorService.hideNoteFromMyHistory(id, me);
+        return ResponseEntity.ok(ApiResponse.success("Note removed from your history"));
+    }
+
+    @DeleteMapping("/me/consultations/history")
+    @PreAuthorize("hasRole('DOCTOR')")
+    public ResponseEntity<ApiResponse<Integer>> clearNoteHistory(@AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(doctorService.clearMyNoteHistory(me)));
+    }
+
     @PostMapping("/prescriptions")
     @PreAuthorize("hasRole('DOCTOR')")
     @Operation(summary="Create a prescription")
@@ -175,6 +189,20 @@ public class DoctorController {
     public ResponseEntity<ApiResponse<List<PrescriptionResponse>>> getMyPrescriptions(
             @AuthenticationPrincipal UserDetailsImpl me) {
         return ResponseEntity.ok(ApiResponse.success(doctorService.getMyPrescriptions(me)));
+    }
+
+    @DeleteMapping("/me/prescriptions/{id}/history")
+    @PreAuthorize("hasRole('DOCTOR')")
+    public ResponseEntity<ApiResponse<String>> removePrescriptionFromHistory(@PathVariable Long id,
+            @AuthenticationPrincipal UserDetailsImpl me) {
+        doctorService.hidePrescriptionFromMyHistory(id, me);
+        return ResponseEntity.ok(ApiResponse.success("Prescription removed from your history"));
+    }
+
+    @DeleteMapping("/me/prescriptions/history")
+    @PreAuthorize("hasRole('DOCTOR')")
+    public ResponseEntity<ApiResponse<Integer>> clearPrescriptionHistory(@AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(doctorService.clearMyPrescriptionHistory(me)));
     }
 
     @PutMapping("/prescriptions/{id}/status")

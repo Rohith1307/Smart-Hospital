@@ -101,7 +101,7 @@ public class PatientService {
 
     @Transactional(readOnly=true)
     public List<ConsultationNoteResponse> getMyConsultationNotes(UserDetailsImpl cu) {
-        return consultationNoteRepository.findByPatientIdAndIsPrivateFalseOrderByCreatedAtDesc(cu.getId())
+        return consultationNoteRepository.findByPatientIdAndIsPrivateFalseAndHiddenFromPatientAtIsNullOrderByCreatedAtDesc(cu.getId())
                 .stream().map(note -> ConsultationNoteResponse.builder()
                         .id(note.getId()).patientId(cu.getId())
                         .doctorId(note.getDoctor().getId()).doctorName(note.getDoctor().getFullName())
@@ -115,7 +115,7 @@ public class PatientService {
 
     @Transactional(readOnly=true)
     public List<PrescriptionResponse> getMyPrescriptions(UserDetailsImpl cu) {
-        return prescriptionRepository.findByPatientIdOrderByCreatedAtDesc(cu.getId())
+        return prescriptionRepository.findByPatientIdAndHiddenFromPatientAtIsNullOrderByCreatedAtDesc(cu.getId())
                 .stream().map(rx -> PrescriptionResponse.builder()
                         .id(rx.getId()).patientId(cu.getId())
                         .doctorId(rx.getDoctor().getId()).doctorName(rx.getDoctor().getFullName())

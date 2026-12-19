@@ -35,6 +35,8 @@ public class Prescription {
     private PrescriptionStatus status = PrescriptionStatus.ACTIVE;
 
     @Column(columnDefinition = "TEXT") private String notes;
+    private LocalDateTime hiddenFromDoctorAt;
+    private LocalDateTime hiddenFromPatientAt;
 
     @CreationTimestamp @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -67,6 +69,10 @@ public class Prescription {
     public void setStatus(PrescriptionStatus v) { this.status = v; }
     public String getNotes() { return notes; }
     public void setNotes(String v) { this.notes = v; }
+    public LocalDateTime getHiddenFromDoctorAt() { return hiddenFromDoctorAt; }
+    public void setHiddenFromDoctorAt(LocalDateTime v) { this.hiddenFromDoctorAt = v; }
+    public LocalDateTime getHiddenFromPatientAt() { return hiddenFromPatientAt; }
+    public void setHiddenFromPatientAt(LocalDateTime v) { this.hiddenFromPatientAt = v; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 

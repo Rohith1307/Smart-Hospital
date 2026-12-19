@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Card, PanelState } from '../../components/UI';
 import api from '../../services/api';
+import HistoryRemoval from '../../components/HistoryRemoval';
 
 export default function DoctorConsultationHistory({ refreshKey }) {
   const [notes, setNotes] = useState([]);
@@ -22,7 +23,8 @@ export default function DoctorConsultationHistory({ refreshKey }) {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 id="consultation-history-title" className="text-2xl font-bold">Consultation history</h2>
         <p className="mt-1 text-muted">Notes you recorded for patients, including private clinical notes.</p></div>
-      <Button type="button" variant="secondary" onClick={load}>Refresh</Button>
+      <div className="flex flex-wrap gap-2"><Button type="button" variant="secondary" onClick={load}>Refresh</Button>
+        <HistoryRemoval path="/api/doctors/me/consultations/history" label="consultation note" all count={notes.length} onDone={load} /></div>
     </div>
     {error && <p role="alert" className="mt-4 text-sm text-red-500">{error}</p>}
     <div className="mt-6"><PanelState loading={loading} empty={!notes.length && !error}>
@@ -37,6 +39,8 @@ export default function DoctorConsultationHistory({ refreshKey }) {
           <p className="mt-4 text-sm">{note.diagnosis || note.assessment || note.subjective}</p>
           <Button type="button" variant="secondary" className="mt-5" aria-expanded={open}
             onClick={() => setSelectedId(open ? null : note.id)}>{open ? 'Hide note' : 'View note'}</Button>
+          <div className="mt-3"><HistoryRemoval path={`/api/doctors/me/consultations/${note.id}/history`}
+            label="consultation note" onDone={() => { setNotes((current) => current.filter((item) => item.id !== note.id)); setSelectedId(null); }} /></div>
           {open && <dl className="mt-5 grid gap-4 border-t border-current/20 pt-5 text-sm sm:grid-cols-2">
             {[['Patient', note.patientName], ['Appointment ID', note.appointmentId], ['Subjective', note.subjective], ['Objective', note.objective], ['Assessment', note.assessment], ['Plan', note.plan], ['Diagnosis', note.diagnosis], ['Follow-up instructions', note.followUpInstructions]]
               .filter(([, value]) => value).map(([label, value]) => <div key={label}><dt className="text-muted">{label}</dt><dd className="mt-1 whitespace-pre-wrap font-semibold">{value}</dd></div>)}
