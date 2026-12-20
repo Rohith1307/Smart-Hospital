@@ -1,6 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './routes/ProtectedRoute';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -35,7 +35,12 @@ document.documentElement.classList.toggle('medicore-large-text', localStorage.ge
 initializeTheme();
 
 function App() {
-  return <AuthProvider><BrowserRouter><ErrorBoundary><Suspense fallback={<div role="status" className="grid min-h-screen place-items-center text-muted">Loading…</div>}><Routes>
+  return <AuthProvider><BrowserRouter><AppRoutes /></BrowserRouter></AuthProvider>;
+}
+
+function AppRoutes() {
+  const location = useLocation();
+  return <ErrorBoundary key={location.pathname}><Suspense fallback={<div role="status" className="grid min-h-screen place-items-center text-muted">Loading…</div>}><Routes>
     <Route path="/" element={<LandingPage />} />
     <Route path="/login" element={<AuthPage mode="login" />} />
     <Route path="/register" element={<AuthPage mode="register" />} />
@@ -51,7 +56,7 @@ function App() {
       <Route index element={<OverviewPage role="nurse" />} /><Route path="intake" element={<NurseIntakePage />} /><Route path="assignments" element={<NurseAssignmentsPage />} /><Route path="appointments" element={<NurseAppointmentsPage />} /><Route path="vitals" element={<VitalsPage />} /><Route path="records" element={<PatientLookupPage />} /><Route path="notifications" element={<NotificationsPage />} /><Route path="settings" element={<SettingsPage role="nurse" />} />
     </Route></Route>
     <Route path="*" element={<Navigate to="/" replace />} />
-  </Routes></Suspense></ErrorBoundary></BrowserRouter></AuthProvider>;
+  </Routes></Suspense></ErrorBoundary>;
 }
 
 createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);
