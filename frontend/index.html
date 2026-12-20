@@ -14,13 +14,25 @@
   <body>
     <div id="root"></div>
     <script>
+      var startupErrorPending = false;
       window.addEventListener('error', function (event) {
-        var root = document.getElementById('root');
-        if (!root || root.childElementCount) return;
-        var message = document.createElement('p');
-        message.style.cssText = 'margin:4rem auto;max-width:34rem;padding:1.5rem;font:16px sans-serif;color:#0a1628';
-        message.textContent = 'MediCore AI could not start. Please refresh the page. If this continues, share the browser console error with the developer.';
-        root.replaceChildren(message);
+        if (startupErrorPending) return;
+        startupErrorPending = true;
+        window.setTimeout(function () {
+          var root = document.getElementById('root');
+          if (!root || root.childElementCount) return;
+          var message = document.createElement('p');
+          message.style.cssText = 'position:fixed;inset:0;z-index:100;display:grid;place-items:center;margin:0;padding:2rem;background:#0b1721;color:#edf7fa;text-align:center;font:16px/1.6 sans-serif';
+          message.textContent = 'MediCore AI could not start. Please refresh the page. If this continues, share the browser console error with the developer.';
+          root.appendChild(message);
+          var observer = new MutationObserver(function () {
+            if (!message.isConnected || root.childElementCount > 1) {
+              message.remove();
+              observer.disconnect();
+            }
+          });
+          observer.observe(root, { childList: true });
+        }, 3000);
       });
     </script>
     <script type="module" src="/src/main.jsx"></script>
