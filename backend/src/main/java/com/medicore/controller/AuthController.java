@@ -5,6 +5,8 @@ import com.medicore.dto.request.RegisterRequest;
 import com.medicore.dto.request.StaffRegisterRequest;
 import com.medicore.dto.request.UpdateAvatarRequest;
 import com.medicore.dto.request.DeleteAccountRequest;
+import com.medicore.dto.request.UpdateAccountProfileRequest;
+import com.medicore.dto.request.ChangePasswordRequest;
 import com.medicore.dto.response.ApiResponse;
 import com.medicore.dto.response.AuthResponse;
 import com.medicore.dto.response.UserProfileResponse;
@@ -56,6 +58,23 @@ public class AuthController {
     public ResponseEntity<ApiResponse<UserProfileResponse>> getCurrentUser(
             @AuthenticationPrincipal UserDetailsImpl currentUser) {
         return ResponseEntity.ok(ApiResponse.success(authService.getCurrentUser(currentUser)));
+    }
+
+    @PutMapping("/me")
+    @Operation(summary="Update my name and phone number")
+    public ResponseEntity<ApiResponse<UserProfileResponse>> updateCurrentUser(
+            @AuthenticationPrincipal UserDetailsImpl currentUser,
+            @Valid @RequestBody UpdateAccountProfileRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(authService.updateCurrentUser(currentUser, request), "Profile updated"));
+    }
+
+    @PutMapping("/me/password")
+    @Operation(summary="Change my password after confirming the current password")
+    public ResponseEntity<ApiResponse<String>> changePassword(
+            @AuthenticationPrincipal UserDetailsImpl currentUser,
+            @Valid @RequestBody ChangePasswordRequest request) {
+        authService.changePassword(currentUser, request);
+        return ResponseEntity.ok(ApiResponse.success("Password updated"));
     }
 
     @DeleteMapping("/me")

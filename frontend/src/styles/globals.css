@@ -323,8 +323,28 @@ html[data-medicore-theme='dark'] main.bg-canvas .text-muted { color: #b7cad4; }
 @media (max-width: 767px) and (pointer: coarse) {
   input, select, textarea { font-size: 16px !important; }
 }
+/* Shared action feedback across patient, doctor, nurse, admin, and sign-in screens. */
+:root { --action-hover-glow: #00a8c238; --action-focus-glow: #1a56db44; }
+html[data-medicore-theme='dark'] { --action-hover-glow: #58dbe85c; --action-focus-glow: #80edf277; }
+:is(button:not(:disabled), a.landing-button, a.overview-action-link, a.admin-navigation-link, a.dashboard-nav-link) {
+  transition: translate .22s ease, scale .16s ease, filter .22s ease, background-color .22s ease, border-color .22s ease, box-shadow .22s ease, color .22s ease, transform .22s ease;
+}
+@media (hover: hover) {
+  :is(button:not(:disabled), a.landing-button, a.overview-action-link, a.admin-navigation-link, a.dashboard-nav-link):hover {
+    translate: 0 -2px;
+    filter: drop-shadow(0 3px 9px var(--action-hover-glow));
+  }
+}
+:is(button:not(:disabled), a.landing-button, a.overview-action-link, a.admin-navigation-link, a.dashboard-nav-link):focus-visible {
+  filter: drop-shadow(0 0 9px var(--action-focus-glow));
+}
+:is(button:not(:disabled), a.landing-button, a.overview-action-link, a.admin-navigation-link, a.dashboard-nav-link):active {
+  translate: 0 0;
+  scale: .97;
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  :is(button, a.landing-button, a.overview-action-link, a.admin-navigation-link, a.dashboard-nav-link):is(:hover, :focus-visible, :active) { translate: none; scale: none; filter: none; }
   .landing-page :is(.landing-button, .landing-theme-toggle):is(:hover, :focus-visible)::before { animation: none; }
   .landing-button:hover, .landing-feature-card:hover, .dashboard-nav-link:hover, .landing-theme-toggle:hover { transform: none; }
   .settings-section-button:hover, .settings-section-button:focus-visible { transform: none; }

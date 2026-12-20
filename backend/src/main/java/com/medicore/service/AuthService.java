@@ -2,6 +2,8 @@ package com.medicore.service;
 
 import com.medicore.dto.request.LoginRequest;
 import com.medicore.dto.request.RegisterRequest;
+import com.medicore.dto.request.UpdateAccountProfileRequest;
+import com.medicore.dto.request.ChangePasswordRequest;
 import com.medicore.dto.response.AuthResponse;
 import com.medicore.dto.response.UserProfileResponse;
 import com.medicore.entity.PatientProfile;
@@ -109,6 +111,30 @@ public class AuthService {
                 .phone(user.getPhone()).avatarDataUrl(user.getAvatarDataUrl())
                 .roles(roles).enabled(user.getEnabled())
                 .createdAt(user.getCreatedAt()).build();
+    }
+
+    @Transactional
+    public UserProfileResponse updateCurrentUser(UserDetailsImpl currentUser, UpdateAccountProfileRequest request) {
+        User user = userRepository.findById(currentUser.getId())
+                .orElseThrow(() -> new BadRequestException("User not found"));
+        String name = request.fullName().trim();
+        if (name.length() < 2) throw new BadRequestException("Enter a name with at least two characters");
+        user.setFullName(name);
+        user.setPhone(request.phone() == null || request.phone().isBlank() ? null : request.phone());
+        userRepository.save(user);
+        return getCurrentUser(currentUser);
+    }
+
+    @Transactional
+    public void changePassword(UserDetailsImpl currentUser, ChangePasswordRequest request) {
+        User user = userRepository.findById(currentUser.getId())
+                .orElseThrow(() -> new BadRequestException("User not found"));
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPassword()))
+            throw new BadRequestException("Current password is incorrect");
+        if (passwordEncoder.matches(request.newPassword(), user.getPassword()))
+            throw new BadRequestException("Choose a different new password");
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
     }
 
     @Transactional
