@@ -40,7 +40,7 @@ function App() {
 
 function AppRoutes() {
   const location = useLocation();
-  return <ErrorBoundary key={location.pathname}><Suspense fallback={<div role="status" className="grid min-h-screen place-items-center text-muted">Loading…</div>}><Routes>
+  return <ErrorBoundary resetKey={location.pathname}><Suspense fallback={<div role="status" className="grid min-h-screen place-items-center text-muted">Loading…</div>}><Routes>
     <Route path="/" element={<LandingPage />} />
     <Route path="/login" element={<AuthPage mode="login" />} />
     <Route path="/register" element={<AuthPage mode="register" />} />

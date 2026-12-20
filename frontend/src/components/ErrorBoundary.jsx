@@ -11,6 +11,12 @@ export default class ErrorBoundary extends Component {
     console.error('MediCore AI page error', error, info.componentStack);
   }
 
+  componentDidUpdate(previousProps) {
+    if (previousProps.resetKey !== this.props.resetKey && this.state.failed) {
+      this.setState({ failed: false });
+    }
+  }
+
   render() {
     if (!this.state.failed) return this.props.children;
     return <main className="fixed inset-0 z-[100] grid min-h-screen place-items-center overflow-y-auto bg-canvas px-5">
