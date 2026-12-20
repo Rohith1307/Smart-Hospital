@@ -1,10 +1,19 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import useApiData from './useApiData';
 
 export default function useQueue() {
   const state = useApiData('/api/doctors/queue');
+  const [elapsedOffsetMinutes, setElapsedOffsetMinutes] = useState(0);
+  useEffect(() => {
+    const receivedAt = Date.now();
+    const updateClock = () => setElapsedOffsetMinutes(Math.floor((Date.now() - receivedAt) / 60000));
+    setElapsedOffsetMinutes(0);
+    const clock = window.setInterval(updateClock, 15000);
+    window.addEventListener('focus', updateClock);
+    return () => { window.clearInterval(clock); window.removeEventListener('focus', updateClock); };
+  }, [state.data]);
   useEffect(() => {
     const wsUrl = import.meta.env.VITE_WS_URL || import.meta.env.VITE_API_BASE_URL;
     let client;
@@ -27,5 +36,5 @@ export default function useQueue() {
     }, 30000);
     return () => { window.clearInterval(fallback); client?.deactivate(); };
   }, [state.reload, state.setData]);
-  return state;
+  return { ...state, elapsedOffsetMinutes };
 }

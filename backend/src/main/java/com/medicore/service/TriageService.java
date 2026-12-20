@@ -92,7 +92,7 @@ public class TriageService {
     public List<QueueResponse> getActiveQueue() {
         List<PatientQueue.QueueStatus> active = Arrays.asList(
                 PatientQueue.QueueStatus.WAITING, PatientQueue.QueueStatus.CALLED, PatientQueue.QueueStatus.IN_PROGRESS);
-        return queueRepository.findByStatusInOrderByUrgencyLevelAscCreatedAtAsc(active)
+        return queueRepository.findByStatusInOrderByPositionAsc(active)
                 .stream().map(doctorService::toQueueResponse).collect(Collectors.toList());
     }
 

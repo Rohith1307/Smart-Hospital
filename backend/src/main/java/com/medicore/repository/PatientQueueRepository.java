@@ -11,9 +11,9 @@ import java.util.List;
 import java.util.Optional;
 @Repository
 public interface PatientQueueRepository extends JpaRepository<PatientQueue, Long> {
-    List<PatientQueue> findByStatusInOrderByUrgencyLevelAscCreatedAtAsc(List<PatientQueue.QueueStatus> statuses);
+    List<PatientQueue> findByStatusInOrderByPositionAsc(List<PatientQueue.QueueStatus> statuses);
     List<PatientQueue> findByAssignedDoctorIdAndStatusIn(Long doctorId, List<PatientQueue.QueueStatus> statuses);
-    List<PatientQueue> findByAssignedNurseIdAndStatusInOrderByUrgencyLevelAscCreatedAtAsc(
+    List<PatientQueue> findByAssignedNurseIdAndStatusInOrderByPositionAsc(
             Long nurseId, List<PatientQueue.QueueStatus> statuses);
     boolean existsByPatientIdAndAssignedNurseIdAndStatusIn(
             Long patientId, Long nurseId, List<PatientQueue.QueueStatus> statuses);

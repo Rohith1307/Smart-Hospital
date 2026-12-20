@@ -46,7 +46,7 @@ public class NurseService {
 
     @Transactional(readOnly=true)
     public List<QueueResponse> getMyAssignments(UserDetailsImpl nurse) {
-        return queueRepository.findByAssignedNurseIdAndStatusInOrderByUrgencyLevelAscCreatedAtAsc(
+        return queueRepository.findByAssignedNurseIdAndStatusInOrderByPositionAsc(
                 nurse.getId(), ACTIVE_STATUSES).stream()
                 .filter(q -> q.getNursingCompletedAt() == null)
                 .map(doctorService::toQueueResponse).toList();
@@ -54,7 +54,7 @@ public class NurseService {
 
     @Transactional(readOnly=true)
     public List<AppointmentResponse> getMyAppointments(UserDetailsImpl nurse) {
-        List<Long> patientIds = queueRepository.findByAssignedNurseIdAndStatusInOrderByUrgencyLevelAscCreatedAtAsc(
+        List<Long> patientIds = queueRepository.findByAssignedNurseIdAndStatusInOrderByPositionAsc(
                 nurse.getId(), ACTIVE_STATUSES).stream()
                 .filter(q -> q.getNursingCompletedAt() == null)
                 .map(q -> q.getPatient().getId()).distinct().toList();
@@ -159,7 +159,7 @@ public class NurseService {
     public DashboardStatsResponse getNurseDashboardStats(UserDetailsImpl nurse) {
         long pending = triageRepository.countByStatus(TriageAssessment.AssessmentStatus.PENDING_REVIEW);
         long unread = notificationRepository.countByUserIdAndIsReadFalse(nurse.getId());
-        long assigned = queueRepository.findByAssignedNurseIdAndStatusInOrderByUrgencyLevelAscCreatedAtAsc(
+        long assigned = queueRepository.findByAssignedNurseIdAndStatusInOrderByPositionAsc(
                 nurse.getId(), ACTIVE_STATUSES).stream()
                 .filter(q -> q.getNursingCompletedAt() == null)
                 .map(q -> q.getPatient().getId()).distinct().count();

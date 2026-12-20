@@ -11,9 +11,9 @@ export function Button({ children, variant = 'primary', className = '', ...props
   return <button className={`${base} ${variants[variant]} ${className}`} {...props}>{children}</button>;
 }
 
-export function Card({ children, className = '' }) {
+export function Card({ children, className = '', ...props }) {
   const reduced = useReducedMotion();
-  return <motion.div whileHover={reduced ? undefined : { y: -2 }} className={`dashboard-card rounded-card border p-6 shadow-sm ${className}`}>{children}</motion.div>;
+  return <motion.div whileHover={reduced ? undefined : { y: -2 }} className={`dashboard-card rounded-card border p-6 shadow-sm ${className}`} {...props}>{children}</motion.div>;
 }
 
 export function Field({ label, id, className = '', ...props }) {

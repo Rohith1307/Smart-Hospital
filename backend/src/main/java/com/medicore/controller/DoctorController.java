@@ -61,7 +61,7 @@ public class DoctorController {
 
     @GetMapping("/queue")
     @PreAuthorize("hasAnyRole('DOCTOR','NURSE','ADMIN')")
-    @Operation(summary="Active patient priority queue")
+    @Operation(summary="Active patient queue in arrival order")
     public ResponseEntity<ApiResponse<List<QueueResponse>>> getQueue() {
         return ResponseEntity.ok(ApiResponse.success(triageService.getActiveQueue()));
     }

@@ -64,7 +64,7 @@ class DoctorServiceTriageReviewTest {
                 (proxy, method, args) -> switch (method.getName()) {
                     case "findByTriageAssessmentId" -> Optional.of(queueEntry);
                     case "save" -> { queueSaves.incrementAndGet(); yield queueEntry; }
-                    case "findByStatusInOrderByUrgencyLevelAscCreatedAtAsc" -> List.of();
+                    case "findByStatusInOrderByPositionAsc" -> List.of();
                     default -> throw new UnsupportedOperationException(method.getName());
                 });
         UserRepository users = (UserRepository) Proxy.newProxyInstance(
