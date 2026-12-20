@@ -280,6 +280,8 @@ html[data-medicore-theme='dark'] .landing-page .landing-feature-card, html[data-
 html[data-medicore-theme='dark'] .landing-page .text-muted { color: #b7cad4; }
 html[data-medicore-theme='dark'] .landing-page .landing-nav-link { color: #d2e4eb; }
 html[data-medicore-theme='dark'] .landing-page .landing-button-light { background: #263f4b; color: #edf7fa; }
+html[data-medicore-theme='dark'] .landing-page .landing-patient-cta { background: #35d3e8; color: #071b26; box-shadow: 0 8px 24px #00b5d833; }
+html[data-medicore-theme='dark'] .landing-page .landing-patient-cta:hover, html[data-medicore-theme='dark'] .landing-page .landing-patient-cta:focus-visible { background: #77e5f0; color: #071b26; box-shadow: 0 12px 30px #00b5d855, 0 0 16px #00b5d855; }
 html[data-medicore-theme='dark'] .landing-page .landing-preview-panel { background: #172d38; }
 html[data-medicore-theme='dark'] .landing-theme-toggle { color: #edf7fa; background: #263f4b; }
 html[data-medicore-theme='dark'] .landing-theme-toggle:hover { background: #365665; box-shadow: 0 0 20px #5bd8cb66; }
