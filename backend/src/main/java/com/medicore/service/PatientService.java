@@ -59,7 +59,10 @@ public class PatientService {
         boolean isAssigned = isNurse && queueRepository.existsByPatientIdAndAssignedNurseIdAndStatusIn(
                 patientId, viewer.getId(), Arrays.asList(PatientQueue.QueueStatus.WAITING,
                         PatientQueue.QueueStatus.CALLED, PatientQueue.QueueStatus.IN_PROGRESS));
-        if (!isAssigned) throw new AccessDeniedException("Access to this patient requires an active assignment");
+        boolean caredForPatient = isNurse && queueRepository
+                .existsByPatientIdAndAssignedNurseIdAndNursingCompletedAtIsNotNull(patientId, viewer.getId());
+        if (!isAssigned && !caredForPatient)
+            throw new AccessDeniedException("Access to this patient requires an assignment or completed nursing care");
     }
 
     public void requirePatientAccount(User user) {

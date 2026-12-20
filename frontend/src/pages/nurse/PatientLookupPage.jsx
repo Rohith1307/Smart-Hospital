@@ -11,6 +11,18 @@ export default function PatientLookupPage() {
   const [record, setRecord] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [completedPatients, setCompletedPatients] = useState([]);
+  const [historyError, setHistoryError] = useState('');
+  const [historyLoading, setHistoryLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    api.get('/api/nurses/me/completed-patients')
+      .then((patients) => { if (active) setCompletedPatients(patients); })
+      .catch((requestError) => { if (active) setHistoryError(requestError.message); })
+      .finally(() => { if (active) setHistoryLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   async function loadRecord(targetId) {
     setError(''); setLoading(true); setRecord(null);
@@ -31,7 +43,23 @@ export default function PatientLookupPage() {
   return <div>
     <p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-blue">Patient care</p>
     <h1 className="text-3xl font-bold">Patient records</h1>
-    <p className="mt-2 text-muted">Look up an assigned patient by ID to review their profile, vital signs, assessments, and prescriptions.</p>
+    <p className="mt-2 text-muted">Review records for patients assigned to you, including those whose nursing care you completed.</p>
+    <Card className="mt-7">
+      <h2 className="text-xl font-bold">Patients I cared for</h2>
+      <p className="mt-2 text-sm text-muted">Patients remain here after you finish nursing care.</p>
+      {historyLoading && <p className="mt-4 text-sm text-muted">Loading your patients…</p>}
+      {historyError && <p className="mt-4 text-sm text-red-500" role="alert">{historyError}</p>}
+      {!historyLoading && !historyError && !completedPatients.length && <p className="mt-4 text-sm text-muted">No completed nursing care yet.</p>}
+      {completedPatients.length > 0 && <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {completedPatients.map((patient) => <button key={patient.patientId} type="button"
+          onClick={() => { setId(String(patient.patientId)); loadRecord(patient.patientId); }}
+          className="rounded-2xl border border-cyan-600/25 bg-cyan-500/10 p-4 text-left transition hover:border-cyan-400 hover:bg-cyan-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
+          <span className="block font-semibold">{patient.patientName}</span>
+          <span className="mt-1 block text-sm text-muted">Patient ID {patient.patientId} · Last cared for {new Date(patient.lastCaredAt).toLocaleDateString()}</span>
+          <span className="mt-3 block text-sm font-semibold text-cyan-500">View record →</span>
+        </button>)}
+      </div>}
+    </Card>
     <form onSubmit={submit} className="mt-8 flex max-w-lg flex-wrap items-end gap-3">
       <Field className="patient-lookup-field min-w-48 flex-1" label="Patient ID" id="lookupId" type="number" min="1" step="1" placeholder="Enter patient ID" value={id} onChange={(event) => setId(event.target.value)} required />
       <Button type="submit">Look up</Button>

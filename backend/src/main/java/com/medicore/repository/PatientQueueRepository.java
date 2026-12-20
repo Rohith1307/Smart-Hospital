@@ -17,6 +17,8 @@ public interface PatientQueueRepository extends JpaRepository<PatientQueue, Long
             Long nurseId, List<PatientQueue.QueueStatus> statuses);
     boolean existsByPatientIdAndAssignedNurseIdAndStatusIn(
             Long patientId, Long nurseId, List<PatientQueue.QueueStatus> statuses);
+    boolean existsByPatientIdAndAssignedNurseIdAndNursingCompletedAtIsNotNull(Long patientId, Long nurseId);
+    List<PatientQueue> findByAssignedNurseIdAndNursingCompletedAtIsNotNullOrderByNursingCompletedAtDesc(Long nurseId);
     Optional<PatientQueue> findByTriageAssessmentId(Long triageId);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT q FROM PatientQueue q WHERE q.id = :id")

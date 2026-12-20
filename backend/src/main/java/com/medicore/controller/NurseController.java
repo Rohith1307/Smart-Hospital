@@ -39,6 +39,14 @@ public class NurseController {
         return ResponseEntity.ok(ApiResponse.success(nurseService.getMyAssignments(me)));
     }
 
+    @GetMapping("/me/completed-patients")
+    @PreAuthorize("hasRole('NURSE')")
+    @Operation(summary="Patients for whom I completed nursing care")
+    public ResponseEntity<ApiResponse<List<NursePatientHistoryResponse>>> getCompletedPatients(
+            @AuthenticationPrincipal UserDetailsImpl me) {
+        return ResponseEntity.ok(ApiResponse.success(nurseService.getMyCompletedPatients(me)));
+    }
+
     @GetMapping("/me/appointments")
     @PreAuthorize("hasRole('NURSE')")
     @Operation(summary="Upcoming appointments for my active patients")

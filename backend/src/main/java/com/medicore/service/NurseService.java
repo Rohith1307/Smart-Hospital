@@ -53,6 +53,17 @@ public class NurseService {
     }
 
     @Transactional(readOnly=true)
+    public List<NursePatientHistoryResponse> getMyCompletedPatients(UserDetailsImpl nurse) {
+        return queueRepository.findByAssignedNurseIdAndNursingCompletedAtIsNotNullOrderByNursingCompletedAtDesc(nurse.getId())
+                .stream()
+                .collect(Collectors.toMap(q -> q.getPatient().getId(),
+                        q -> new NursePatientHistoryResponse(q.getPatient().getId(),
+                                q.getPatient().getFullName(), q.getNursingCompletedAt()),
+                        (first, duplicate) -> first, java.util.LinkedHashMap::new))
+                .values().stream().toList();
+    }
+
+    @Transactional(readOnly=true)
     public List<AppointmentResponse> getMyAppointments(UserDetailsImpl nurse) {
         List<Long> patientIds = queueRepository.findByAssignedNurseIdAndStatusInOrderByPositionAsc(
                 nurse.getId(), ACTIVE_STATUSES).stream()

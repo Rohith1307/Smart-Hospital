@@ -12,6 +12,7 @@ import com.medicore.websocket.QueueWebSocketService;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -76,6 +77,26 @@ class NurseServiceAssignmentTest {
         assertThat(saves.get()).isEqualTo(1);
         assertThat(broadcasts.get()).isEqualTo(1);
         assertThatThrownBy(() -> service.releaseQueueEntry(3L, nurse)).isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void completedPatientHistoryUsesOnlyTheSignedInNurseAndListsEachPatientOnce() {
+        User patient = new User(); patient.setId(19L); patient.setFullName("Alex Johnson");
+        PatientQueue recent = new PatientQueue(); recent.setPatient(patient);
+        recent.setNursingCompletedAt(LocalDateTime.of(2026, 12, 19, 10, 0));
+        PatientQueue older = new PatientQueue(); older.setPatient(patient);
+        older.setNursingCompletedAt(LocalDateTime.of(2026, 12, 18, 10, 0));
+        PatientQueueRepository queue = (PatientQueueRepository) Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class<?>[]{PatientQueueRepository.class}, (proxy, method, args) -> {
+                    assertThat(method.getName()).isEqualTo("findByAssignedNurseIdAndNursingCompletedAtIsNotNullOrderByNursingCompletedAtDesc");
+                    assertThat(args[0]).isEqualTo(7L);
+                    return List.of(recent, older);
+                });
+        NurseService service = new NurseService(null, null, null, null, null, null, queue, null, null, null);
+
+        assertThat(service.getMyCompletedPatients(nurse)).hasSize(1)
+                .first().extracting("patientId", "patientName", "lastCaredAt")
+                .containsExactly(19L, "Alex Johnson", recent.getNursingCompletedAt());
     }
 
     private NurseService service(PatientQueue entry, User nurseUser, AtomicInteger saves, AtomicInteger broadcasts) {
