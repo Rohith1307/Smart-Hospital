@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-export default function ConfirmDialog({ title, children, confirmLabel, onConfirm, onCancel }) {
+export default function ConfirmDialog({ title, children, confirmLabel, cancelLabel = 'Go back', onConfirm, onCancel }) {
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -16,7 +16,7 @@ export default function ConfirmDialog({ title, children, confirmLabel, onConfirm
     <h2 id="confirmation-title" className="mt-3 text-xl font-bold">{title}</h2>
     <p className="mt-3 leading-relaxed">{children}</p>
     <div className="mt-7 flex flex-wrap justify-end gap-3">
-      <button type="button" autoFocus onClick={onCancel} className="confirmation-secondary rounded-full px-5 py-3 font-semibold">Go back</button>
+      <button type="button" autoFocus onClick={onCancel} className="confirmation-secondary rounded-full px-5 py-3 font-semibold">{cancelLabel}</button>
       <button type="button" onClick={onConfirm} className="confirmation-primary rounded-full px-5 py-3 font-semibold">{confirmLabel}</button>
     </div>
   </dialog>;
