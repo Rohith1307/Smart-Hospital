@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Button, Card, PanelState } from '../../components/UI';
+import { PrescriptionReading, VitalReading } from '../../components/PatientRecordReadings';
 import useApiData from '../../hooks/useApiData';
 import api from '../../services/api';
 
@@ -61,10 +62,10 @@ export default function PatientDetailPage() {
     <div className="mt-8"><PanelState loading={profile.loading} error={profile.error}><Card><h2 className="mb-4 text-xl font-bold">Profile</h2><dl className="grid gap-4 sm:grid-cols-2">{[['Email', profile.data?.email], ['Date of birth', profile.data?.dateOfBirth], ['Blood type', profile.data?.bloodType], ['Allergies', profile.data?.allergies], ['Medical history', profile.data?.medicalHistory]].map(([key, value]) => <div key={key}><dt className="text-xs uppercase text-muted">{key}</dt><dd className="mt-1">{value || 'Not recorded'}</dd></div>)}</dl></Card></PanelState></div>
 
     <section className="mt-8" aria-labelledby="triage-title"><h2 id="triage-title" className="mb-4 text-xl font-bold">Assessments</h2><PanelState loading={triage.loading} error={triage.error} empty={triage.data?.length === 0}><div className="grid gap-4 lg:grid-cols-2">{triage.data?.map((item) => <AssessmentCard key={item.id} item={item} reload={triage.reload} />)}</div></PanelState></section>
-    <div className="mt-8 grid gap-6 lg:grid-cols-2">
-      <section aria-labelledby="vitals-title"><Card><h2 id="vitals-title" className="mb-4 text-xl font-bold">Vital signs</h2><PanelState loading={vitals.loading} error={vitals.error} empty={vitals.data?.length === 0}><div className="space-y-3">{vitals.data?.map((item) => <p key={item.id} className="border-b border-slate-100 pb-3 text-sm">{item.recordedAt && new Date(item.recordedAt).toLocaleString()} · HR {item.heartRate ?? '—'} · SpO₂ {item.oxygenSaturation ?? '—'}%</p>)}</div></PanelState></Card></section>
-      <section aria-labelledby="notes-title"><Card><h2 id="notes-title" className="mb-4 text-xl font-bold">Consultation notes</h2><PanelState loading={notes.loading} error={notes.error} empty={notes.data?.length === 0}><div className="space-y-3">{notes.data?.map((note) => <p key={note.id} className="border-b border-slate-100 pb-3 text-sm">{note.diagnosis || note.assessment || note.subjective} · {note.doctorName}</p>)}</div></PanelState></Card></section>
-      <section aria-labelledby="prescriptions-title"><Card><h2 id="prescriptions-title" className="mb-4 text-xl font-bold">Prescriptions</h2><PanelState loading={prescriptions.loading} error={prescriptions.error} empty={prescriptions.data?.length === 0}><div className="space-y-3">{prescriptions.data?.map((rx) => <p key={rx.id} className="border-b border-slate-100 pb-3 text-sm">{rx.medicationName} · {rx.dosage || 'Dosage not specified'} · {rx.status}</p>)}</div></PanelState></Card></section>
+    <div className="mt-8 space-y-6">
+      <section aria-labelledby="vitals-title"><Card><h2 id="vitals-title" className="text-xl font-bold">Vital signs</h2><PanelState loading={vitals.loading} error={vitals.error}>{vitals.data?.length ? <div className="mt-2">{vitals.data.map((item) => <VitalReading key={item.id} item={item} />)}</div> : <p className="mt-4 text-sm text-muted">No vital signs recorded yet.</p>}</PanelState></Card></section>
+      <section aria-labelledby="prescriptions-title"><Card><h2 id="prescriptions-title" className="text-xl font-bold">Prescriptions</h2><PanelState loading={prescriptions.loading} error={prescriptions.error}>{prescriptions.data?.length ? <div className="mt-4 grid gap-4 lg:grid-cols-2">{prescriptions.data.map((item) => <PrescriptionReading key={item.id} item={item} />)}</div> : <p className="mt-4 text-sm text-muted">No prescriptions recorded yet.</p>}</PanelState></Card></section>
+      <section aria-labelledby="notes-title"><Card><h2 id="notes-title" className="text-xl font-bold">Consultation notes</h2><PanelState loading={notes.loading} error={notes.error}>{notes.data?.length ? <div className="mt-4 space-y-3">{notes.data.map((note) => <p key={note.id} className="border-b border-slate-100 pb-3 text-sm">{note.diagnosis || note.assessment || note.subjective} · {note.doctorName}</p>)}</div> : <p className="mt-4 text-sm text-muted">No consultation notes recorded yet.</p>}</PanelState></Card></section>
     </div>
   </div>;
 }
