@@ -31,12 +31,38 @@ class AuthServiceProfileTest {
         user.setEmail("nurse@example.com"); user.setPassword("stored-hash");
         when(users.findById(7L)).thenReturn(Optional.of(user));
 
-        var result = service.updateCurrentUser(nurse, new UpdateAccountProfileRequest(" Nurse Maria ", "+15552000001"));
+        var result = service.updateCurrentUser(nurse, new UpdateAccountProfileRequest(" Nurse Maria ",
+                "nurse@example.com", null, "+15552000001"));
 
         assertThat(result.getFullName()).isEqualTo("Nurse Maria");
         assertThat(result.getPhone()).isEqualTo("+15552000001");
         assertThat(user.getEmail()).isEqualTo("nurse@example.com");
         assertThat(user.getPassword()).isEqualTo("stored-hash");
+        verify(users).save(user);
+    }
+
+    @Test
+    void changingEmailRequiresPasswordAndRejectsDuplicates() {
+        User user = new User(); user.setId(7L); user.setFullName("Nurse Maria");
+        user.setEmail("nurse@example.com"); user.setPassword("stored-hash");
+        when(users.findById(7L)).thenReturn(Optional.of(user));
+        var request = new UpdateAccountProfileRequest("Nurse Maria", "NEW@example.com", "wrong", "");
+
+        assertThatThrownBy(() -> service.updateCurrentUser(nurse, request))
+                .isInstanceOf(BadRequestException.class).hasMessageContaining("current password");
+        verify(users, never()).save(any());
+
+        when(passwords.matches("correct", "stored-hash")).thenReturn(true);
+        when(users.existsByEmail("new@example.com")).thenReturn(true);
+        assertThatThrownBy(() -> service.updateCurrentUser(nurse,
+                new UpdateAccountProfileRequest("Nurse Maria", "NEW@example.com", "correct", "")))
+                .isInstanceOf(BadRequestException.class).hasMessageContaining("already exists");
+        assertThat(user.getEmail()).isEqualTo("nurse@example.com");
+
+        when(users.existsByEmail("new@example.com")).thenReturn(false);
+        var updated = service.updateCurrentUser(nurse,
+                new UpdateAccountProfileRequest("Nurse Maria", "NEW@example.com", "correct", ""));
+        assertThat(updated.getEmail()).isEqualTo("new@example.com");
         verify(users).save(user);
     }
 

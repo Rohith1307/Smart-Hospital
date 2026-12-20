@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Set;
 import java.util.Base64;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -119,6 +120,14 @@ public class AuthService {
                 .orElseThrow(() -> new BadRequestException("User not found"));
         String name = request.fullName().trim();
         if (name.length() < 2) throw new BadRequestException("Enter a name with at least two characters");
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        if (!email.equals(user.getEmail())) {
+            if (request.currentPassword() == null || !passwordEncoder.matches(request.currentPassword(), user.getPassword()))
+                throw new BadRequestException("Enter your current password to change your email");
+            if (userRepository.existsByEmail(email))
+                throw new BadRequestException("An account with this email already exists");
+            user.setEmail(email);
+        }
         user.setFullName(name);
         user.setPhone(request.phone() == null || request.phone().isBlank() ? null : request.phone());
         userRepository.save(user);
