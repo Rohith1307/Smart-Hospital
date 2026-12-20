@@ -66,6 +66,9 @@ class DoctorAppointmentBookingTest {
                 .contains("17 Dec 2026 at 10:01 PM")
                 .doesNotContain("2026-12-17T22:01");
         verify(users).findByIdForUpdate(3L);
+        verify(appointments).existsByDoctorIdAndAppointmentDateTimeAndStatusIn(eq(3L), eq(date), anyList());
+        verify(appointments, never()).existsByDoctorIdAndAppointmentDateTimeAfterAndAppointmentDateTimeBeforeAndStatusIn(
+                any(), any(), any(), anyList());
     }
 
     @Test
@@ -87,5 +90,6 @@ class DoctorAppointmentBookingTest {
                 new UserDetailsImpl(3L, "Doctor", "doctor@example.com", "", List.of())))
                 .isInstanceOf(ConflictException.class).hasMessageContaining("already booked");
         verify(appointments, never()).save(any(Appointment.class));
+        verify(appointments).existsByDoctorIdAndAppointmentDateTimeAndStatusIn(eq(3L), eq(slot), anyList());
     }
 }

@@ -89,6 +89,7 @@ class AppointmentServiceWorkflowTest {
                 (proxy, method, args) -> switch (method.getName()) {
                     case "save" -> { savedAppointment = (Appointment) args[0]; yield savedAppointment; }
                     case "findByIdForUpdate" -> Optional.of(savedAppointment);
+                    case "existsByDoctorIdAndAppointmentDateTimeAfterAndAppointmentDateTimeBeforeAndStatusIn" -> false;
                     case "existsByDoctorIdAndAppointmentDateTimeAndStatusIn" -> false;
                     default -> throw new UnsupportedOperationException(method.getName());
                 });

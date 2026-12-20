@@ -52,6 +52,7 @@ export default function AppointmentsPage() {
           <DateField label="Date and time" id="appointmentDateTime" value={form.appointmentDateTime}
             onChange={(event) => setForm({ ...form, appointmentDateTime: event.target.value })}
             min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} includeTime futureOnly required />
+          <p className="text-sm text-muted">Appointments with the same doctor must be at least 2 hours apart.</p>
           <Field label="Specialty" id="specialty" value={form.specialty} onChange={(event) => setForm({ ...form, specialty: event.target.value })} />
           <Field label="Reason for visit" id="reason" value={form.reason} onChange={(event) => setForm({ ...form, reason: event.target.value })} />
           {message && <p role="status" className="text-sm text-blue">{message}</p>}

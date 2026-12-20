@@ -55,7 +55,7 @@ public class AppointmentService {
         if (!Boolean.TRUE.equals(doctor.getEnabled()) || !Boolean.TRUE.equals(profile.getAvailable())) {
             throw new BadRequestException("This doctor is not available for appointments");
         }
-        requireOpenSlot(doctor.getId(), req.getAppointmentDateTime());
+        requireTwoHourGap(doctor.getId(), req.getAppointmentDateTime());
         Appointment appt = Appointment.builder().patient(patientUser).doctor(doctor)
                 .appointmentDateTime(req.getAppointmentDateTime())
                 .specialty(req.getSpecialty()).reason(req.getReason()).build();
@@ -105,6 +105,12 @@ public class AppointmentService {
         if (appointmentRepository.existsByDoctorIdAndAppointmentDateTimeAndStatusIn(
                 doctorId, dateTime, RESERVED_STATUSES))
             throw new ConflictException("This time is already booked for the selected doctor. Choose another time.");
+    }
+
+    private void requireTwoHourGap(Long doctorId, LocalDateTime dateTime) {
+        if (appointmentRepository.existsByDoctorIdAndAppointmentDateTimeAfterAndAppointmentDateTimeBeforeAndStatusIn(
+                doctorId, dateTime.minusHours(2), dateTime.plusHours(2), RESERVED_STATUSES))
+            throw new ConflictException("This doctor has an appointment within 2 hours of that time. Choose a time at least 2 hours apart.");
     }
 
     @Transactional

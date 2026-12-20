@@ -66,15 +66,20 @@ class AppointmentServiceBookingTest {
         LocalDateTime slot = LocalDateTime.of(2027, 1, 20, 14, 0);
         when(users.findByIdForUpdate(2L)).thenReturn(Optional.of(doctor));
         when(profiles.findByUserId(2L)).thenReturn(Optional.of(profile));
-        when(appointments.existsByDoctorIdAndAppointmentDateTimeAndStatusIn(eq(2L), eq(slot), anyList()))
+        when(appointments.existsByDoctorIdAndAppointmentDateTimeAfterAndAppointmentDateTimeBeforeAndStatusIn(
+                eq(2L), eq(slot.minusHours(2)), eq(slot.plusHours(2)), anyList()))
                 .thenReturn(true);
         AppointmentRequest request = requestFor(2L); request.setAppointmentDateTime(slot);
         AppointmentService service = new AppointmentService(appointments, users, profiles, null, null, null);
 
         assertThatThrownBy(() -> service.bookAppointment(request, patient))
-                .isInstanceOf(ConflictException.class).hasMessageContaining("already booked");
+                .isInstanceOf(ConflictException.class).hasMessageContaining("at least 2 hours apart");
         verify(appointments, never()).save(any(Appointment.class));
         verify(users).findByIdForUpdate(2L);
+        verify(appointments).existsByDoctorIdAndAppointmentDateTimeAfterAndAppointmentDateTimeBeforeAndStatusIn(
+                eq(2L), eq(slot.minusHours(2)), eq(slot.plusHours(2)),
+                eq(List.of(Appointment.AppointmentStatus.SCHEDULED, Appointment.AppointmentStatus.CONFIRMED,
+                        Appointment.AppointmentStatus.IN_PROGRESS)));
     }
 
     private AppointmentService service(User doctor, Optional<DoctorProfile> profile) {
