@@ -40,6 +40,25 @@ html[data-medicore-theme='dark'] .brand-logo:hover, html[data-medicore-theme='da
 .landing-button-dark:hover { background: #143b64; box-shadow: 0 10px 30px #1a56db33, 0 0 25px #00b5d833; }
 .landing-button-light { background: #eff6f9; color: #0a1628; }
 .landing-button-light:hover { box-shadow: 0 8px 24px #00b5d825; }
+@property --landing-border-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.landing-page :is(.landing-button, .landing-theme-toggle) { position: relative; isolation: isolate; }
+.landing-page :is(.landing-button, .landing-theme-toggle)::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  background: conic-gradient(from var(--landing-border-angle), transparent 0deg, #00b5d8 75deg, #83f0f2 105deg, transparent 145deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+.landing-page :is(.landing-button, .landing-theme-toggle):is(:hover, :focus-visible)::before { opacity: 1; animation: landing-border-orbit 2.4s linear infinite; }
+@keyframes landing-border-orbit { to { --landing-border-angle: 360deg; } }
 .landing-display { font-weight: 700; overflow-wrap: anywhere; }
 .landing-gradient-text { background: linear-gradient(110deg, #1a56db 10%, #00b5d8 90%); background-clip: text; color: transparent; }
 .landing-eyebrow { color: #1a56db; font-size: .75rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
@@ -301,6 +320,7 @@ html[data-medicore-theme='dark'] main.bg-canvas .text-muted { color: #b7cad4; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .landing-page :is(.landing-button, .landing-theme-toggle):is(:hover, :focus-visible)::before { animation: none; }
   .landing-button:hover, .landing-feature-card:hover, .dashboard-nav-link:hover, .landing-theme-toggle:hover { transform: none; }
   .settings-section-button:hover, .settings-section-button:focus-visible { transform: none; }
   .overview-action-link:hover { transform: none; }
