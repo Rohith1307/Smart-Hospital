@@ -241,6 +241,9 @@ html[data-medicore-theme='dark'] .admin-account-search::placeholder { color: #b9
 .date-field-arrow:hover, .date-field-day:not(:disabled):hover { background: #3b5863; }
 .date-field-select { background: #dcebf0; border-color: #9fbfca; color: #0a1628; }
 .date-field-day[aria-pressed='true'] { background: #00b5d8; color: #0a1628; font-weight: 700; }
+.date-field-time-wheel { border-color: #486571; background: #172b35; scroll-behavior: smooth; }
+.date-field-time-option:hover:not(:disabled), .date-field-time-option:focus-visible { background: #3b5863; }
+.date-field-time-option[aria-pressed='true'] { background: #00b5d8; color: #0a1628; font-weight: 700; }
 .settings-dark-card { background: #202c31; color: #fff; border-color: #ffffff24; transition: border-color .3s ease, box-shadow .3s ease; }
 .settings-dark-card:hover { border-color: #00b5d866; box-shadow: 0 12px 34px #0a162826, 0 0 18px #00b5d826; }
 .settings-dark-card .text-muted { color: #c7d5dd; }
