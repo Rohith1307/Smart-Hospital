@@ -5,14 +5,19 @@ const months = Array.from({ length: 12 }, (_, month) => new Intl.DateTimeFormat(
 const weekdays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const pad = (value) => String(value).padStart(2, '0');
 const today = () => { const now = new Date(); return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const localMinute = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+const nextMinute = (now) => localMinute(new Date(Math.floor(now / 60000) * 60000 + 60000));
 
-export default function DateField({ label, id, name, value = '', onChange, min, max, includeTime = false, required = false }) {
+export default function DateField({ label, id, name, value = '', onChange, min, max, includeTime = false, futureOnly = false, required = false }) {
   const root = useRef(null);
   const selected = value.slice(0, 10);
   const initial = selected || today();
   const [visible, setVisible] = useState(false);
+  const [clock, setClock] = useState(Date.now);
   const [view, setView] = useState(() => ({ year: Number(initial.slice(0, 4)), month: Number(initial.slice(5, 7)) - 1 }));
-  const minDate = min?.slice(0, 10) || '1900-01-01';
+  const liveMinimum = futureOnly && includeTime ? nextMinute(clock) : '';
+  const minimum = liveMinimum && (!min || liveMinimum > min) ? liveMinimum : min;
+  const minDate = minimum?.slice(0, 10) || '1900-01-01';
   const maxDate = max?.slice(0, 10) || `${new Date().getFullYear() + 10}-12-31`;
   const minYear = Number(minDate.slice(0, 4));
   const maxYear = Number(maxDate.slice(0, 4));
@@ -28,20 +33,31 @@ export default function DateField({ label, id, name, value = '', onChange, min, 
     document.addEventListener('keydown', escape);
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', escape); };
   }, [visible]);
+  useEffect(() => {
+    if (!visible || !futureOnly) return;
+    const timer = window.setInterval(() => setClock(Date.now()), 15000);
+    return () => window.clearInterval(timer);
+  }, [visible, futureOnly]);
 
   function changeMonth(amount) {
     const next = new Date(view.year, view.month + amount, 1);
     if (next.getFullYear() >= minYear && next.getFullYear() <= maxYear) setView({ year: next.getFullYear(), month: next.getMonth() });
   }
   function choose(date) {
-    onChange({ target: { name, value: includeTime ? `${date}T${time}` : date } });
+    const candidate = `${date}T${time}`;
+    onChange({ target: { name, value: includeTime ? (futureOnly && candidate < nextMinute(Date.now()) ? nextMinute(Date.now()) : candidate) : date } });
     if (!includeTime) setVisible(false);
+  }
+  function chooseTime(nextTime) {
+    if (!selected || !nextTime) return;
+    const candidate = `${selected}T${nextTime}`;
+    onChange({ target: { name, value: futureOnly && candidate < nextMinute(Date.now()) ? nextMinute(Date.now()) : candidate } });
   }
   const display = selected ? new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${selected}T12:00:00`)) : 'Choose a date';
 
   return <div ref={root} className="date-field">
     <label id={`${id}-label`} className="mb-2 block text-sm font-semibold" htmlFor={id}>{label}{required && <span className="sr-only"> (required)</span>}</label>
-    <button id={id} type="button" aria-labelledby={`${id}-label`} aria-expanded={visible} aria-haspopup="dialog" onClick={() => { const next = selected || today(); setView({ year: Number(next.slice(0, 4)), month: Number(next.slice(5, 7)) - 1 }); setVisible((current) => !current); }} className="date-field-trigger flex w-full items-center justify-between gap-3 rounded-field border px-4 py-3 text-left font-normal transition-colors">
+    <button id={id} type="button" aria-labelledby={`${id}-label`} aria-expanded={visible} aria-haspopup="dialog" onClick={() => { setClock(Date.now()); const next = selected || today(); setView({ year: Number(next.slice(0, 4)), month: Number(next.slice(5, 7)) - 1 }); setVisible((current) => !current); }} className="date-field-trigger flex w-full items-center justify-between gap-3 rounded-field border px-4 py-3 text-left font-normal transition-colors">
       <span className={selected ? '' : 'opacity-65'}>{display}{includeTime && selected && ` · ${time}`}</span><CalendarDays size={19} className="shrink-0 text-blue" />
     </button>
     {visible && <div role="dialog" aria-label={`${label} calendar`} className="date-field-popover mt-2 w-full max-w-[21rem] rounded-2xl border p-4 shadow-lg">
@@ -53,8 +69,9 @@ export default function DateField({ label, id, name, value = '', onChange, min, 
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-xs text-slate-500">{weekdays.map((day) => <span key={day} className="py-2">{day}</span>)}</div>
       <div className="grid grid-cols-7 gap-1">{Array.from({ length: firstWeekday }, (_, index) => <span key={`blank-${index}`} />)}{Array.from({ length: daysInMonth }, (_, index) => { const date = `${view.year}-${pad(view.month + 1)}-${pad(index + 1)}`; return <button key={date} type="button" aria-label={date} aria-pressed={date === selected} disabled={date < minDate || date > maxDate} onClick={() => choose(date)} className="date-field-day grid aspect-square place-items-center rounded-lg text-sm disabled:cursor-not-allowed disabled:opacity-30">{index + 1}</button>; })}</div>
-      {includeTime && <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/15 pt-4"><label htmlFor={`${id}-time`} className="text-sm font-semibold">Time</label><input id={`${id}-time`} type="time" value={time} onChange={(event) => { if (selected) onChange({ target: { name, value: `${selected}T${event.target.value}` } }); }} className="date-field-select rounded-lg border px-3 py-2 text-sm" /></div>}
-      {includeTime && <button type="button" onClick={() => setVisible(false)} className="mt-3 w-full rounded-lg bg-blue px-3 py-2 text-sm font-semibold text-white">Done</button>}
+      {includeTime && <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/15 pt-4"><label htmlFor={`${id}-time`} className="text-sm font-semibold">Time</label><input id={`${id}-time`} type="time" value={time} min={selected === minDate && minimum?.includes('T') ? minimum.slice(11, 16) : undefined} onChange={(event) => chooseTime(event.target.value)} className="date-field-select rounded-lg border px-3 py-2 text-sm" /></div>}
+      {futureOnly && includeTime && selected === minDate && <p className="mt-2 text-xs text-muted">Earliest available today: {new Date(`${minDate}T${minimum.slice(11, 16)}`).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</p>}
+      {includeTime && <button type="button" onClick={() => { if (futureOnly && selected && value < nextMinute(Date.now())) onChange({ target: { name, value: nextMinute(Date.now()) } }); setVisible(false); }} className="mt-3 w-full rounded-lg bg-blue px-3 py-2 text-sm font-semibold text-white">Done</button>}
     </div>}
   </div>;
 }

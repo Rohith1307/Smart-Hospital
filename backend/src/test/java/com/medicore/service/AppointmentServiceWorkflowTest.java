@@ -89,13 +89,14 @@ class AppointmentServiceWorkflowTest {
                 (proxy, method, args) -> switch (method.getName()) {
                     case "save" -> { savedAppointment = (Appointment) args[0]; yield savedAppointment; }
                     case "findByIdForUpdate" -> Optional.of(savedAppointment);
+                    case "existsByDoctorIdAndAppointmentDateTimeAndStatusIn" -> false;
                     default -> throw new UnsupportedOperationException(method.getName());
                 });
         UserRepository users = (UserRepository) Proxy.newProxyInstance(
                 getClass().getClassLoader(), new Class<?>[]{UserRepository.class},
                 (proxy, method, args) -> switch (method.getName()) {
                     case "getReferenceById" -> patient;
-                    case "findById" -> Optional.of(doctor);
+                    case "findByIdForUpdate" -> Optional.of(doctor);
                     default -> throw new UnsupportedOperationException(method.getName());
                 });
         DoctorProfile profile = new DoctorProfile();

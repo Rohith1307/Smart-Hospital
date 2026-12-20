@@ -66,6 +66,7 @@ export default function DoctorAppointmentsPage() {
   async function schedule(event) {
     event.preventDefault(); setActionError(''); setMessage('');
     if (!form.patientId || !form.appointmentDateTime) { setActionError('Enter a patient ID and appointment date.'); return; }
+    if (new Date(form.appointmentDateTime).getTime() <= Date.now()) { setActionError('Choose a future appointment time.'); return; }
     setPending(true);
     try {
       await api.post('/api/doctors/me/appointments', { ...form, patientId: Number(form.patientId) });
@@ -85,7 +86,7 @@ export default function DoctorAppointmentsPage() {
       {patientMatch && <p role="status" className="mt-2 text-sm text-teal">Selected {patientMatch.fullName} · {patientMatch.email} (ID {patientMatch.id})</p>}
       <form onSubmit={schedule} className="mt-5 grid gap-5 sm:grid-cols-2">
         <Field label="Patient ID" id="patientId" type="number" min="1" step="1" value={form.patientId} onChange={(event) => { setPatientMatch(null); setForm({ ...form, patientId: event.target.value }); }} required />
-        <DateField label="Date and time" id="appointmentDateTime" value={form.appointmentDateTime} onChange={(event) => setForm({ ...form, appointmentDateTime: event.target.value })} min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} includeTime required />
+        <DateField label="Date and time" id="appointmentDateTime" value={form.appointmentDateTime} onChange={(event) => setForm({ ...form, appointmentDateTime: event.target.value })} min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} includeTime futureOnly required />
         <Field label="Specialty (optional)" id="specialty" value={form.specialty} onChange={(event) => setForm({ ...form, specialty: event.target.value })} maxLength={100} />
         <Field label="Reason for visit (optional)" id="reason" value={form.reason} onChange={(event) => setForm({ ...form, reason: event.target.value })} maxLength={200} />
         {actionError && <p role="alert" className="text-sm text-red-700 sm:col-span-2">{actionError}</p>}

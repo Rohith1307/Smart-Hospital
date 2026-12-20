@@ -22,6 +22,7 @@ export default function AppointmentsPage() {
     event.preventDefault();
     setMessage('');
     if (!form.appointmentDateTime) { setMessage('Choose a date and time.'); return; }
+    if (new Date(form.appointmentDateTime).getTime() <= Date.now()) { setMessage('Choose a future appointment time.'); return; }
     setPending(true);
     try {
       await api.post('/api/patients/me/appointments', { ...form, doctorId: form.doctorId ? Number(form.doctorId) : null });
@@ -50,7 +51,7 @@ export default function AppointmentsPage() {
           {!doctors.loading && !doctors.error && doctors.data?.length === 0 && <p role="status" className="text-sm text-muted">No doctors are available for appointments right now.</p>}
           <DateField label="Date and time" id="appointmentDateTime" value={form.appointmentDateTime}
             onChange={(event) => setForm({ ...form, appointmentDateTime: event.target.value })}
-            min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} includeTime required />
+            min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} includeTime futureOnly required />
           <Field label="Specialty" id="specialty" value={form.specialty} onChange={(event) => setForm({ ...form, specialty: event.target.value })} />
           <Field label="Reason for visit" id="reason" value={form.reason} onChange={(event) => setForm({ ...form, reason: event.target.value })} />
           {message && <p role="status" className="text-sm text-blue">{message}</p>}

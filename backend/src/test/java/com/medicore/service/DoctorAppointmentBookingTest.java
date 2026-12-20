@@ -5,6 +5,7 @@ import com.medicore.entity.Appointment;
 import com.medicore.entity.Notification;
 import com.medicore.entity.Role;
 import com.medicore.entity.User;
+import com.medicore.exception.ConflictException;
 import com.medicore.repository.AppointmentRepository;
 import com.medicore.repository.DoctorProfileRepository;
 import com.medicore.repository.NotificationRepository;
@@ -20,6 +21,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -44,7 +46,7 @@ class DoctorAppointmentBookingTest {
         User doctor = User.builder().fullName("Dr. Lee").email("doctor@example.com").build();
         doctor.setId(3L);
         when(users.findById(7L)).thenReturn(Optional.of(patient));
-        when(users.getReferenceById(3L)).thenReturn(doctor);
+        when(users.findByIdForUpdate(3L)).thenReturn(Optional.of(doctor));
         when(appointments.save(any(Appointment.class))).thenAnswer(call -> call.getArgument(0));
         var date = LocalDateTime.of(2026, 12, 17, 22, 1);
 
@@ -63,5 +65,27 @@ class DoctorAppointmentBookingTest {
         assertThat(notification.getValue().getMessage())
                 .contains("17 Dec 2026 at 10:01 PM")
                 .doesNotContain("2026-12-17T22:01");
+        verify(users).findByIdForUpdate(3L);
+    }
+
+    @Test
+    void doctorCannotScheduleOverAnExistingPatientBooking() {
+        AppointmentRepository appointments = mock(AppointmentRepository.class);
+        UserRepository users = mock(UserRepository.class);
+        PatientService patients = new PatientService(null, null, null, null, null, null, null, null);
+        User doctor = new User(); doctor.setId(3L);
+        User patient = User.builder().roles(Set.of(new Role(1L, Role.RoleName.ROLE_PATIENT))).build();
+        patient.setId(7L);
+        LocalDateTime slot = LocalDateTime.of(2027, 1, 20, 14, 0);
+        when(users.findByIdForUpdate(3L)).thenReturn(Optional.of(doctor));
+        when(users.findById(7L)).thenReturn(Optional.of(patient));
+        when(appointments.existsByDoctorIdAndAppointmentDateTimeAndStatusIn(eq(3L), eq(slot), anyList()))
+                .thenReturn(true);
+        AppointmentService service = new AppointmentService(appointments, users, null, null, patients, null);
+
+        assertThatThrownBy(() -> service.bookForPatient(new DoctorAppointmentRequest(7L, slot, null, null),
+                new UserDetailsImpl(3L, "Doctor", "doctor@example.com", "", List.of())))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("already booked");
+        verify(appointments, never()).save(any(Appointment.class));
     }
 }

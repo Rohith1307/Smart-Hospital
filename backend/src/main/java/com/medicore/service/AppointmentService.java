@@ -21,6 +21,9 @@ import java.util.stream.Collectors;
 
 @Service
 public class AppointmentService {
+    private static final List<Appointment.AppointmentStatus> RESERVED_STATUSES = List.of(
+            Appointment.AppointmentStatus.SCHEDULED, Appointment.AppointmentStatus.CONFIRMED,
+            Appointment.AppointmentStatus.IN_PROGRESS);
     private static final DateTimeFormatter NOTIFICATION_DATE_TIME =
             DateTimeFormatter.ofPattern("d MMM uuuu 'at' h:mm a", Locale.ENGLISH);
 
@@ -45,13 +48,14 @@ public class AppointmentService {
     public AppointmentResponse bookAppointment(AppointmentRequest req, UserDetailsImpl patient) {
         User patientUser = userRepository.getReferenceById(patient.getId());
         if (req.getDoctorId() == null) throw new BadRequestException("Select a doctor to book an appointment");
-        User doctor = userRepository.findById(req.getDoctorId())
+        User doctor = userRepository.findByIdForUpdate(req.getDoctorId())
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor","id",req.getDoctorId()));
         DoctorProfile profile = doctorProfileRepository.findByUserId(req.getDoctorId())
                 .orElseThrow(() -> new BadRequestException("Please select a valid doctor"));
         if (!Boolean.TRUE.equals(doctor.getEnabled()) || !Boolean.TRUE.equals(profile.getAvailable())) {
             throw new BadRequestException("This doctor is not available for appointments");
         }
+        requireOpenSlot(doctor.getId(), req.getAppointmentDateTime());
         Appointment appt = Appointment.builder().patient(patientUser).doctor(doctor)
                 .appointmentDateTime(req.getAppointmentDateTime())
                 .specialty(req.getSpecialty()).reason(req.getReason()).build();
@@ -76,10 +80,12 @@ public class AppointmentService {
 
     @Transactional
     public AppointmentResponse bookForPatient(DoctorAppointmentRequest req, UserDetailsImpl doctor) {
+        User doctorUser = userRepository.findByIdForUpdate(doctor.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor", "id", doctor.getId()));
         User patient = userRepository.findById(req.patientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Patient", "id", req.patientId()));
         patientService.requirePatientAccount(patient);
-        User doctorUser = userRepository.getReferenceById(doctor.getId());
+        requireOpenSlot(doctor.getId(), req.appointmentDateTime());
         Appointment appointment = Appointment.builder().patient(patient).doctor(doctorUser)
                 .appointmentDateTime(req.appointmentDateTime()).specialty(req.specialty())
                 .reason(req.reason()).build();
@@ -93,6 +99,12 @@ public class AppointmentService {
                 .type(Notification.NotificationType.APPOINTMENT_UPDATE).build());
         wsService.sendUserNotification(patient.getEmail());
         return patientService.toAppointmentResponse(appointment);
+    }
+
+    private void requireOpenSlot(Long doctorId, LocalDateTime dateTime) {
+        if (appointmentRepository.existsByDoctorIdAndAppointmentDateTimeAndStatusIn(
+                doctorId, dateTime, RESERVED_STATUSES))
+            throw new ConflictException("This time is already booked for the selected doctor. Choose another time.");
     }
 
     @Transactional

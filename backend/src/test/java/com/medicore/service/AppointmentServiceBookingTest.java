@@ -4,6 +4,8 @@ import com.medicore.dto.request.AppointmentRequest;
 import com.medicore.entity.DoctorProfile;
 import com.medicore.entity.User;
 import com.medicore.exception.BadRequestException;
+import com.medicore.exception.ConflictException;
+import com.medicore.entity.Appointment;
 import com.medicore.repository.AppointmentRepository;
 import com.medicore.repository.DoctorProfileRepository;
 import com.medicore.repository.UserRepository;
@@ -14,6 +16,8 @@ import jakarta.validation.Validation;
 import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDateTime;
+import static org.mockito.Mockito.*;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -52,6 +56,27 @@ class AppointmentServiceBookingTest {
                 .hasMessageContaining("not available");
     }
 
+    @Test
+    void patientCannotBookADoctorsReservedTime() {
+        AppointmentRepository appointments = mock(AppointmentRepository.class);
+        UserRepository users = mock(UserRepository.class);
+        DoctorProfileRepository profiles = mock(DoctorProfileRepository.class);
+        User doctor = new User(); doctor.setId(2L); doctor.setEnabled(true);
+        DoctorProfile profile = new DoctorProfile(); profile.setAvailable(true);
+        LocalDateTime slot = LocalDateTime.of(2027, 1, 20, 14, 0);
+        when(users.findByIdForUpdate(2L)).thenReturn(Optional.of(doctor));
+        when(profiles.findByUserId(2L)).thenReturn(Optional.of(profile));
+        when(appointments.existsByDoctorIdAndAppointmentDateTimeAndStatusIn(eq(2L), eq(slot), anyList()))
+                .thenReturn(true);
+        AppointmentRequest request = requestFor(2L); request.setAppointmentDateTime(slot);
+        AppointmentService service = new AppointmentService(appointments, users, profiles, null, null, null);
+
+        assertThatThrownBy(() -> service.bookAppointment(request, patient))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("already booked");
+        verify(appointments, never()).save(any(Appointment.class));
+        verify(users).findByIdForUpdate(2L);
+    }
+
     private AppointmentService service(User doctor, Optional<DoctorProfile> profile) {
         AppointmentRepository appointments = (AppointmentRepository) Proxy.newProxyInstance(
                 getClass().getClassLoader(), new Class<?>[]{AppointmentRepository.class},
@@ -60,7 +85,7 @@ class AppointmentServiceBookingTest {
                 getClass().getClassLoader(), new Class<?>[]{UserRepository.class},
                 (proxy, method, args) -> switch (method.getName()) {
                     case "getReferenceById" -> new User();
-                    case "findById" -> Optional.of(doctor);
+                    case "findByIdForUpdate" -> Optional.of(doctor);
                     default -> throw new UnsupportedOperationException(method.getName());
                 });
         DoctorProfileRepository profiles = (DoctorProfileRepository) Proxy.newProxyInstance(

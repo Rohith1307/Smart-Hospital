@@ -26,6 +26,8 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     @Query("update Appointment a set a.hiddenFromDoctorAt = :at where a.doctor.id = :doctorId and a.hiddenFromDoctorAt is null and a.status in :terminalStatuses")
     int hidePastFromDoctor(Long doctorId, LocalDateTime at, List<Appointment.AppointmentStatus> terminalStatuses);
     List<Appointment> findByDoctorIdAndAppointmentDateTimeBetween(Long doctorId, LocalDateTime start, LocalDateTime end);
+    boolean existsByDoctorIdAndAppointmentDateTimeAndStatusIn(
+            Long doctorId, LocalDateTime appointmentDateTime, List<Appointment.AppointmentStatus> statuses);
     List<Appointment> findByPatientIdAndStatus(Long patientId, Appointment.AppointmentStatus status);
     List<Appointment> findByPatientIdInAndAppointmentDateTimeAfterOrderByAppointmentDateTimeAsc(
             List<Long> patientIds, LocalDateTime after);
