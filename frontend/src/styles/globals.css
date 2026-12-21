@@ -33,8 +33,8 @@ h1, h2, h3, h4, nav { font-family: 'Samsung Sans', sans-serif; }
 .brand-logo { background: transparent; transition: filter .25s ease; }
 .brand-logo:hover, a:focus-visible .brand-logo { filter: drop-shadow(0 0 10px #00b5d899) drop-shadow(0 0 18px #2563eb55); }
 html[data-medicore-theme='dark'] .brand-logo:hover, html[data-medicore-theme='dark'] a:focus-visible .brand-logo { filter: drop-shadow(0 0 11px #5bd8cb80); }
-.landing-theme-toggle { color: #0a1628; background: #eff6f9; transition: background-color .25s ease, box-shadow .25s ease, transform .25s ease; }
-.landing-theme-toggle:hover { background: #e0f2f7; box-shadow: 0 0 18px #00b5d855; transform: translateY(-2px); }
+.landing-theme-toggle { color: #0a1628; background: #e0ebf0; border: 1px solid #8faebd; box-shadow: 0 2px 8px #0a162812; transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+.landing-theme-toggle:hover { background: #d4e8f0; border-color: #258ba8; box-shadow: 0 0 18px #00b5d855; transform: translateY(-2px); }
 .landing-theme-toggle:focus-visible { outline: 2px solid #1a56db; outline-offset: 3px; }
 .landing-button { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px; border-radius: 999px; padding: .75rem 1.4rem; font-weight: 700; font-size: .9rem; transition: transform .25s ease, box-shadow .25s ease, background-color .25s ease; }
 .landing-button:hover { transform: translateY(-2px); }
@@ -315,8 +315,8 @@ html[data-medicore-theme='dark'] .landing-page .landing-button-light { backgroun
 html[data-medicore-theme='dark'] .landing-page .landing-primary-cta { background: #35d3e8; color: #071b26; box-shadow: 0 8px 24px #00b5d833; }
 html[data-medicore-theme='dark'] .landing-page .landing-primary-cta:hover, html[data-medicore-theme='dark'] .landing-page .landing-primary-cta:focus-visible { background: #77e5f0; color: #071b26; box-shadow: 0 12px 30px #00b5d855, 0 0 16px #00b5d855; }
 html[data-medicore-theme='dark'] .landing-page .landing-preview-panel { background: #172d38; }
-html[data-medicore-theme='dark'] .landing-theme-toggle { color: #edf7fa; background: #263f4b; }
-html[data-medicore-theme='dark'] .landing-theme-toggle:hover { background: #365665; box-shadow: 0 0 20px #5bd8cb66; }
+html[data-medicore-theme='dark'] .landing-theme-toggle { color: #edf7fa; background: #263f4b; border-color: #54717d; }
+html[data-medicore-theme='dark'] .landing-theme-toggle:hover { background: #365665; border-color: #80e4ed; box-shadow: 0 0 20px #5bd8cb66; }
 html[data-medicore-theme='dark'] .auth-stage-dark, html[data-medicore-theme='dark'] .auth-stage-dark + aside { background: #0f202b; color: #edf7fa; }
 html[data-medicore-theme='dark'] .auth-stage-dark .text-muted, html[data-medicore-theme='dark'] .auth-stage-dark + aside .text-muted { color: #b7cad4; }
 html[data-medicore-theme='dark'] .auth-stage-dark .text-blue { color: #7bdcea; }
