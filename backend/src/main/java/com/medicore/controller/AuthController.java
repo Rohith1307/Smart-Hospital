@@ -61,7 +61,7 @@ public class AuthController {
     }
 
     @PutMapping("/me")
-    @Operation(summary="Update my name and phone number")
+    @Operation(summary="Update my account information and patient date of birth")
     public ResponseEntity<ApiResponse<UserProfileResponse>> updateCurrentUser(
             @AuthenticationPrincipal UserDetailsImpl currentUser,
             @Valid @RequestBody UpdateAccountProfileRequest request) {

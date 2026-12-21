@@ -22,7 +22,7 @@ export default function SettingsPage({ role }) {
   const data = profile.data || user;
   const [section, setSection] = useState('general');
   const [form, setForm] = useState({});
-  const [basicForm, setBasicForm] = useState({ fullName: '', email: '', phone: '', currentPassword: '' });
+  const [basicForm, setBasicForm] = useState({ fullName: '', email: '', phone: '', dateOfBirth: '', currentPassword: '' });
   const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
@@ -36,7 +36,7 @@ export default function SettingsPage({ role }) {
   const supportPhone = import.meta.env.VITE_SUPPORT_PHONE;
   useEffect(() => { if (role === 'patient' && profile.data) setForm(profile.data); }, [role, profile.data]);
   useEffect(() => {
-    if (profile.data) setBasicForm({ fullName: profile.data.fullName || '', email: profile.data.email || '', phone: profile.data.phone || '', currentPassword: '' });
+    if (profile.data) setBasicForm({ fullName: profile.data.fullName || '', email: profile.data.email || '', phone: profile.data.phone || '', dateOfBirth: profile.data.dateOfBirth || '', currentPassword: '' });
   }, [role, profile.data]);
   const emailChanged = basicForm.email.trim().toLowerCase() !== (profile.data?.email || user?.email || '').toLowerCase();
 
@@ -51,9 +51,13 @@ export default function SettingsPage({ role }) {
   }
 
   async function saveBasicProfile(event) {
-    event.preventDefault(); setMessage(''); setPending(true);
+    event.preventDefault(); setMessage('');
+    if (role === 'patient' && (!basicForm.dateOfBirth || basicForm.dateOfBirth >= new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10))) {
+      setMessage('Choose a date of birth in the past.'); return;
+    }
+    setPending(true);
     try {
-      const updated = await api.put('/api/auth/me', { fullName: basicForm.fullName.trim(), email: basicForm.email.trim(), phone: basicForm.phone.trim(), currentPassword: emailChanged ? basicForm.currentPassword : null });
+      const updated = await api.put('/api/auth/me', { fullName: basicForm.fullName.trim(), email: basicForm.email.trim(), phone: basicForm.phone.trim(), dateOfBirth: role === 'patient' ? basicForm.dateOfBirth : null, currentPassword: emailChanged ? basicForm.currentPassword : null });
       if (emailChanged) {
         logout();
         navigate('/login', { replace: true, state: { emailUpdated: true } });
@@ -135,7 +139,18 @@ export default function SettingsPage({ role }) {
     {section === 'general' && <div className="mt-6 space-y-5"><Card className="settings-dark-card"><h2 className="text-xl font-bold">Profile image</h2><div className="mt-5 flex flex-wrap items-center gap-5"><UserAvatar user={user} className="h-20 w-20 bg-light-blue text-3xl text-blue" /><div><p className="font-semibold">{user?.fullName}</p><p className="text-sm text-muted">{user?.email}</p><div className="mt-3 flex flex-wrap items-center gap-3"><label className="inline-flex cursor-pointer rounded-full bg-blue px-4 py-2 text-sm font-semibold text-white hover:bg-navy">Upload image<input type="file" accept="image/png,image/jpeg" onChange={changeAvatar} disabled={pending} className="sr-only" /></label>{user?.avatarDataUrl && <button type="button" onClick={removeAvatar} disabled={pending} className="text-sm font-semibold text-blue hover:underline">Remove image</button>}</div><p className="mt-2 text-xs text-muted">PNG or JPEG, up to 1 MB.</p></div></div></Card>
       <PanelState loading={profile.loading} error={profile.error}><Card className="settings-dark-card"><h2 className="mb-5 text-xl font-bold">Account information</h2><dl className="grid gap-5 sm:grid-cols-2">{[['Name', data?.fullName], ['Email', data?.email], ['Phone', data?.phone], ['Role', role], ['Date of birth', data?.dateOfBirth], ['Specialty', data?.specialty]].filter(([, value]) => value).map(([label, value]) => <div key={label}><dt className="text-xs uppercase tracking-wider text-muted">{label}</dt><dd className="mt-1 font-semibold">{value}</dd></div>)}</dl><button type="button" onClick={() => setSection('profile')} className="mt-6 text-sm font-semibold text-blue hover:underline">Edit account information →</button></Card></PanelState></div>}
 
-    {section === 'profile' && <Card className="dashboard-form-card mt-6 max-w-2xl"><h2 className="text-xl font-bold">Edit account information</h2><p className="mt-2 text-sm text-muted">Update your name, email address, and phone number. Changing your email requires your current password and a fresh sign-in.</p><form onSubmit={saveBasicProfile} className="mt-5 grid gap-5 sm:grid-cols-2"><Field id="accountFullName" label="Full name" value={basicForm.fullName} onChange={(event) => setBasicForm({ ...basicForm, fullName: event.target.value })} required minLength={2} maxLength={100} /><Field id="accountEmail" label="Email address" type="email" autoComplete="email" value={basicForm.email} onChange={(event) => setBasicForm({ ...basicForm, email: event.target.value })} required maxLength={150} /><Field id="accountPhone" label="Phone number" type="tel" value={basicForm.phone} onChange={(event) => setBasicForm({ ...basicForm, phone: event.target.value })} pattern="[+]?[0-9]{7,15}" maxLength={16} placeholder="Optional" />{emailChanged && <PasswordField id="emailChangePassword" label="Current password to change email" autoComplete="current-password" value={basicForm.currentPassword} onChange={(event) => setBasicForm({ ...basicForm, currentPassword: event.target.value })} required />}<div className="sm:col-span-2"><Button type="submit" disabled={pending || profile.loading}>{pending ? 'Saving…' : 'Save changes'}</Button></div></form></Card>}
+    {section === 'profile' && <Card className="dashboard-form-card mt-6 max-w-2xl">
+      <h2 className="text-xl font-bold">Edit account information</h2>
+      <p className="mt-2 text-sm text-muted">Update your name, email address, phone number{role === 'patient' ? ', and date of birth' : ''}. Changing your email requires your current password and a fresh sign-in.</p>
+      <form onSubmit={saveBasicProfile} className="mt-5 grid gap-5 sm:grid-cols-2">
+        <Field id="accountFullName" label="Full name" value={basicForm.fullName} onChange={(event) => setBasicForm({ ...basicForm, fullName: event.target.value })} required minLength={2} maxLength={100} />
+        <Field id="accountEmail" label="Email address" type="email" autoComplete="email" value={basicForm.email} onChange={(event) => setBasicForm({ ...basicForm, email: event.target.value })} required maxLength={150} />
+        <Field id="accountPhone" label="Phone number" type="tel" value={basicForm.phone} onChange={(event) => setBasicForm({ ...basicForm, phone: event.target.value })} pattern="[+]?[0-9]{7,15}" maxLength={16} placeholder="Optional" />
+        {role === 'patient' && <DateField label="Date of birth" id="accountDateOfBirth" value={basicForm.dateOfBirth} onChange={(event) => setBasicForm({ ...basicForm, dateOfBirth: event.target.value })} max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} required />}
+        {emailChanged && <PasswordField id="emailChangePassword" label="Current password to change email" autoComplete="current-password" value={basicForm.currentPassword} onChange={(event) => setBasicForm({ ...basicForm, currentPassword: event.target.value })} required />}
+        <div className="sm:col-span-2"><Button type="submit" disabled={pending || profile.loading}>{pending ? 'Saving…' : 'Save changes'}</Button></div>
+      </form>
+    </Card>}
 
     {section === 'password' && <Card className="dashboard-form-card mt-6 max-w-2xl"><h2 className="text-xl font-bold">Change password</h2><p className="mt-2 text-sm text-muted">Enter your current password to confirm this change.</p><form onSubmit={changePassword} className="mt-5 space-y-5"><PasswordField id="currentPassword" label="Current password" autoComplete="current-password" value={passwordForm.currentPassword} onChange={(event) => setPasswordForm({ ...passwordForm, currentPassword: event.target.value })} required /><PasswordField id="newPassword" label="New password" autoComplete="new-password" value={passwordForm.newPassword} onChange={(event) => setPasswordForm({ ...passwordForm, newPassword: event.target.value })} required minLength={7} maxLength={100} pattern="[A-Za-z](?=[A-Za-z0-9@]*@)[A-Za-z0-9@]{6,99}" /><p className="text-sm text-muted">Start with a letter, include @, and use at least 7 letters or numbers.</p><PasswordField id="confirmPassword" label="Confirm new password" autoComplete="new-password" value={passwordForm.confirmPassword} onChange={(event) => setPasswordForm({ ...passwordForm, confirmPassword: event.target.value })} required /><Button type="submit" disabled={pending}>{pending ? 'Updating…' : 'Update password'}</Button></form></Card>}
 

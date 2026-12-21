@@ -26,6 +26,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.time.LocalDate;
 import java.util.Set;
 import java.util.Base64;
 import java.util.Locale;
@@ -120,6 +121,13 @@ public class AuthService {
                 .orElseThrow(() -> new BadRequestException("User not found"));
         String name = request.fullName().trim();
         if (name.length() < 2) throw new BadRequestException("Enter a name with at least two characters");
+        if (request.dateOfBirth() != null) {
+            if (!request.dateOfBirth().isBefore(LocalDate.now()))
+                throw new BadRequestException("Date of birth must be in the past");
+            boolean patient = currentUser.getAuthorities().stream()
+                    .anyMatch(authority -> authority.getAuthority().equals("ROLE_PATIENT"));
+            if (!patient) throw new BadRequestException("Only patients can update a date of birth");
+        }
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         if (!email.equals(user.getEmail())) {
             if (request.currentPassword() == null || !passwordEncoder.matches(request.currentPassword(), user.getPassword()))
@@ -130,6 +138,12 @@ public class AuthService {
         }
         user.setFullName(name);
         user.setPhone(request.phone() == null || request.phone().isBlank() ? null : request.phone());
+        if (request.dateOfBirth() != null) {
+            PatientProfile profile = patientProfileRepository.findByUserId(user.getId())
+                    .orElseThrow(() -> new BadRequestException("Patient profile not found"));
+            profile.setDateOfBirth(request.dateOfBirth());
+            patientProfileRepository.save(profile);
+        }
         userRepository.save(user);
         return getCurrentUser(currentUser);
     }
