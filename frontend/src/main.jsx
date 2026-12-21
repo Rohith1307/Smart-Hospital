@@ -34,6 +34,12 @@ import './styles/globals.css';
 document.documentElement.classList.toggle('medicore-large-text', localStorage.getItem('medicore_large_text') === 'true');
 initializeTheme();
 
+// A saved sign-in tab should reopen at the public home page. In-app Sign in links
+// still navigate to /login without reloading the document.
+if (window.location.pathname.replace(/\/+$/, '') === '/login') {
+  window.history.replaceState(window.history.state, '', '/');
+}
+
 function App() {
   return <AuthProvider><BrowserRouter><AppRoutes /></BrowserRouter></AuthProvider>;
 }
