@@ -100,5 +100,19 @@ class DoctorServiceTriageReviewTest {
         assertThat(queueSaves.get()).isEqualTo(1);
         assertThat(broadcasts.get()).isEqualTo(1);
         assertThat(patientNotifications.get()).isEqualTo(1);
+
+        assertThatThrownBy(() -> service.overrideTriageAssessment(8L, "Duplicate review",
+                TriageAssessment.UrgencyLevel.HIGH, reviewer))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("This assessment has already been reviewed");
+        assertThat(patientNotifications.get()).isEqualTo(1);
+
+        assessment.setStatus(TriageAssessment.AssessmentStatus.PENDING_REVIEW);
+        service.overrideTriageAssessment(8L, "Reviewed without changing urgency",
+                TriageAssessment.UrgencyLevel.HIGH, reviewer);
+        assertThat(assessment.getStatus()).isEqualTo(TriageAssessment.AssessmentStatus.REVIEWED);
+        assertThat(queueSaves.get()).isEqualTo(1);
+        assertThat(broadcasts.get()).isEqualTo(1);
+        assertThat(patientNotifications.get()).isEqualTo(2);
     }
 }

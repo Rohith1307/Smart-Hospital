@@ -320,11 +320,15 @@ public class DoctorService {
         if (note==null || note.isBlank()) throw new BadRequestException("Clinical rationale is required");
         TriageAssessment t = triageRepository.findById(triageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Triage","id",triageId));
-        t.setStatus(TriageAssessment.AssessmentStatus.OVERRIDDEN);
+        if (t.getStatus() != TriageAssessment.AssessmentStatus.PENDING_REVIEW)
+            throw new BadRequestException("This assessment has already been reviewed");
+        boolean urgencyChanged = newLevel != null && newLevel != t.getUrgencyLevel();
+        t.setStatus(urgencyChanged ? TriageAssessment.AssessmentStatus.OVERRIDDEN
+                : TriageAssessment.AssessmentStatus.REVIEWED);
         t.setClinicianOverrideNote(note);
         t.setReviewedBy(userRepository.getReferenceById(doctor.getId()));
         t.setReviewedAt(LocalDateTime.now());
-        if (newLevel!=null) {
+        if (urgencyChanged) {
             t.setUrgencyLevel(newLevel);
             queueRepository.findByTriageAssessmentId(triageId).ifPresent(entry -> {
                 entry.setUrgencyLevel(newLevel);
@@ -333,15 +337,16 @@ public class DoctorService {
         }
         triageRepository.save(t);
         auditLogRepository.save(AuditLog.builder().user(userRepository.getReferenceById(doctor.getId()))
-                .action("TRIAGE_OVERRIDE").resourceType("TriageAssessment").resourceId(triageId)
-                .details("Override: "+note+(newLevel!=null?" | New urgency: "+newLevel:"")).build());
+                .action(urgencyChanged ? "TRIAGE_OVERRIDE" : "TRIAGE_REVIEW")
+                .resourceType("TriageAssessment").resourceId(triageId)
+                .details("Clinical rationale: " + note + (urgencyChanged ? " | New urgency: " + newLevel : "")).build());
         User patient = t.getPatient();
         notificationRepository.save(Notification.builder().user(patient)
                 .title("Assessment Reviewed").message("A clinician reviewed your symptom assessment.")
                 .resource("triage", t.getId())
                 .type(Notification.NotificationType.TRIAGE_RESULT).build());
         wsService.sendUserNotification(patient.getEmail());
-        if (newLevel!=null) wsService.broadcastQueueUpdate(getActiveQueue());
+        if (urgencyChanged) wsService.broadcastQueueUpdate(getActiveQueue());
         return patientService.toTriageResponse(t);
     }
 
