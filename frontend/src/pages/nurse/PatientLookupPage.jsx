@@ -4,6 +4,31 @@ import { Button, Card, Field, PanelState } from '../../components/UI';
 import { PrescriptionReading, VitalReading } from '../../components/PatientRecordReadings';
 import api from '../../services/api';
 
+function AssessmentReading({ item }) {
+  const details = [
+    ['Duration', item.symptomDuration],
+    ['Patient-rated severity', item.severityScore != null ? `${item.severityScore} of 10` : null],
+    ['Suggested specialty', item.recommendedSpecialty],
+  ];
+
+  return <article className="rounded-2xl border border-white/15 bg-white/5 p-4">
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h3 className="font-bold">{item.primarySymptom}</h3>
+        {item.createdAt && <time dateTime={item.createdAt} className="mt-1 block text-xs text-muted">Submitted {new Date(item.createdAt).toLocaleString()}</time>}
+      </div>
+      <span className="rounded-full border border-teal/40 bg-teal/10 px-3 py-1 text-xs font-bold text-teal">{item.urgencyLevel || 'Priority pending'}</span>
+    </div>
+    {item.symptomDescription && <p className="mt-3 text-sm">{item.symptomDescription}</p>}
+    <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+      {details.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt className="text-xs text-muted">{label}</dt><dd className="mt-1 text-sm font-semibold">{value}</dd></div>)}
+      <div><dt className="text-xs text-muted">Review status</dt><dd className="mt-1 text-sm font-semibold">{item.status?.replaceAll('_', ' ') || 'Pending review'}</dd></div>
+    </dl>
+    {item.recommendedAction && <p className="mt-4 border-t border-white/15 pt-3 text-sm"><strong>Recommended next step:</strong> {item.recommendedAction}</p>}
+    {item.clinicianOverrideNote && <p className="mt-3 text-sm"><strong>Clinician review:</strong> {item.clinicianOverrideNote}</p>}
+  </article>;
+}
+
 export default function PatientLookupPage() {
   const [params] = useSearchParams();
   const patientId = params.get('patientId');
@@ -64,13 +89,11 @@ export default function PatientLookupPage() {
       <Field className="patient-lookup-field min-w-48 flex-1" label="Patient ID" id="lookupId" type="number" min="1" step="1" placeholder="Enter patient ID" value={id} onChange={(event) => setId(event.target.value)} required />
       <Button type="submit">Look up</Button>
     </form>
-    <div className="mt-6"><PanelState loading={loading} error={error}>{record && <div className="grid items-start gap-5 lg:grid-cols-2">
-      <div className="space-y-5">
+    <div className="mt-6"><PanelState loading={loading} error={error}>{record && <div className="space-y-5">
       <Card><h2 className="text-xl font-bold">{record.profile.fullName}</h2><p className="mt-3 text-sm text-muted">{record.profile.email}</p><p className="mt-3 text-sm">Allergies: {record.profile.allergies || 'Not recorded'}</p><p className="mt-2 text-sm">Medical history: {record.profile.medicalHistory || 'Not recorded'}</p></Card>
-      <Card><h2 className="mb-4 text-xl font-bold">Assessments</h2>{record.assessments.length ? record.assessments.map((item) => <p key={item.id} className="border-b border-slate-100 py-2 text-sm">{item.primarySymptom} · {item.urgencyLevel} · {item.status}</p>) : <p className="text-sm text-muted">No assessments submitted yet.</p>}<p className="mt-4 text-xs text-muted">Assessments require clinician review.</p></Card>
-      </div>
+      <Card><h2 className="text-xl font-bold">Assessments</h2>{record.assessments.length ? <div className="mt-4 grid gap-4 lg:grid-cols-2">{record.assessments.map((item) => <AssessmentReading key={item.id} item={item} />)}</div> : <p className="mt-4 text-sm text-muted">No assessments submitted yet.</p>}<p className="mt-4 text-xs text-muted">Assessment results support care decisions and require clinician review.</p></Card>
       <Card><h2 className="text-xl font-bold">Vital signs</h2>{record.vitals.length ? <div className="mt-2">{record.vitals.map((item) => <VitalReading key={item.id} item={item} />)}</div> : <p className="mt-4 text-sm text-muted">No vital signs recorded yet.</p>}</Card>
-      <Card className="lg:col-span-2"><h2 className="text-xl font-bold">Prescriptions</h2>
+      <Card><h2 className="text-xl font-bold">Prescriptions</h2>
         {record.prescriptions.length ? <div className="mt-4 grid gap-4 lg:grid-cols-2">{record.prescriptions.map((item) => <PrescriptionReading key={item.id} item={item} />)}</div>
           : <p className="mt-4 text-sm text-muted">No prescriptions recorded yet.</p>}
       </Card>
