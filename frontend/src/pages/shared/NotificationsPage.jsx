@@ -50,7 +50,7 @@ function notificationDestination(role, item) {
 
 export default function NotificationsPage() {
   const role = useLocation().pathname.split('/')[1];
-  const { data, loading, error, markRead, deleteOne, deleteSelected, clearAll } = useNotifications();
+  const { data, loading, error, markRead, markAllRead, deleteOne, deleteSelected, clearAll } = useNotifications();
   const [actionError, setActionError] = useState('');
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState(() => new Set());
@@ -62,6 +62,7 @@ export default function NotificationsPage() {
     setSelected((current) => new Set([...current].filter((id) => visible.has(id))));
   }, [data]);
   const count = data?.length || 0;
+  const unreadCount = data?.filter((item) => !item.isRead).length || 0;
   const selectedCount = selected.size;
   const allSelected = count > 0 && data.every((item) => selected.has(item.id));
 
@@ -98,6 +99,7 @@ export default function NotificationsPage() {
     <div className="flex flex-wrap items-start justify-between gap-5">
       <div><p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-blue">Updates</p><h1 className="text-3xl font-bold">Notifications</h1><p className="mt-2 text-muted">Messages from your care workspace.</p></div>
       {count > 0 && <div className="flex flex-wrap gap-2">
+        {unreadCount > 0 && <button type="button" className="notification-toolbar-button" onClick={() => act('read-all', markAllRead)} disabled={!!busy}><CheckCheck size={18} /> {busy === 'read-all' ? 'Marking…' : `Mark all as read (${unreadCount})`}</button>}
         <button type="button" className="notification-toolbar-button" onClick={() => { setConfirmClear(false); selecting ? stopSelecting() : setSelecting(true); }} disabled={!!busy}><ListChecks size={18} /> {selecting ? 'Cancel selection' : 'Select'}</button>
         <button type="button" className="notification-toolbar-button notification-toolbar-danger" onClick={() => { stopSelecting(); setConfirmClear(true); }} disabled={!!busy}><Trash2 size={17} /> Clear all</button>
       </div>}

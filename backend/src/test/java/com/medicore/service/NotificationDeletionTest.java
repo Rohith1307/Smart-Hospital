@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -61,5 +62,18 @@ class NotificationDeletionTest {
         NotificationRepository repository = mock(NotificationRepository.class);
         new NotificationService(repository).clearAll(currentUser);
         verify(repository).deleteByUserId(7L);
+    }
+
+    @Test
+    void markAllReadOnlyUpdatesTheSignedInUsersUnreadNotifications() {
+        NotificationRepository repository = mock(NotificationRepository.class);
+        Notification unread = new Notification(); unread.setIsRead(false);
+        when(repository.findByUserIdAndIsReadFalseOrderByCreatedAtDesc(7L)).thenReturn(List.of(unread));
+
+        new NotificationService(repository).markAllRead(currentUser);
+
+        assertThat(unread.getIsRead()).isTrue();
+        verify(repository).findByUserIdAndIsReadFalseOrderByCreatedAtDesc(7L);
+        verify(repository).saveAll(List.of(unread));
     }
 }

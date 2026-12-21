@@ -43,6 +43,11 @@ export function NotificationProvider({ role, children }) {
     state.setData((current) => current?.map((item) => item.id === id ? { ...item, isRead: true } : item));
   }
 
+  async function markAllRead() {
+    await api.put('/api/notifications/read-all');
+    await state.reload({ silent: true });
+  }
+
   async function deleteOne(id) {
     await api.delete(`/api/notifications/${id}`);
     state.setData((current) => current?.filter((item) => item.id !== id));
@@ -59,7 +64,7 @@ export function NotificationProvider({ role, children }) {
     await state.reload();
   }
 
-  return <NotificationContext.Provider value={{ ...state, markRead, deleteOne, deleteSelected, clearAll }}>
+  return <NotificationContext.Provider value={{ ...state, markRead, markAllRead, deleteOne, deleteSelected, clearAll }}>
     {children}
   </NotificationContext.Provider>;
 }

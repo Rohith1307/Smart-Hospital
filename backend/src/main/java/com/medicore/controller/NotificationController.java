@@ -16,6 +16,13 @@ public class NotificationController {
 
     public NotificationController(NotificationService notifications) { this.notifications = notifications; }
 
+    @PutMapping("/read-all")
+    public ResponseEntity<ApiResponse<String>> markAllRead(
+            @AuthenticationPrincipal UserDetailsImpl currentUser) {
+        notifications.markAllRead(currentUser);
+        return ResponseEntity.ok(ApiResponse.success("All notifications marked as read"));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<String>> deleteOne(@PathVariable Long id,
             @AuthenticationPrincipal UserDetailsImpl currentUser) {
