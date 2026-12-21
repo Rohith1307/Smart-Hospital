@@ -55,10 +55,15 @@ public class AppointmentService {
         if (!Boolean.TRUE.equals(doctor.getEnabled()) || !Boolean.TRUE.equals(profile.getAvailable())) {
             throw new BadRequestException("This doctor is not available for appointments");
         }
+        String registeredSpecialty = profile.getSpecialty() == null ? null : profile.getSpecialty().trim();
+        if (req.getSpecialty() != null && !req.getSpecialty().isBlank()
+                && (registeredSpecialty == null || !registeredSpecialty.equalsIgnoreCase(req.getSpecialty().trim()))) {
+            throw new BadRequestException("The selected specialty does not match this doctor. Refresh the list and choose again.");
+        }
         requireTwoHourGap(doctor.getId(), req.getAppointmentDateTime());
         Appointment appt = Appointment.builder().patient(patientUser).doctor(doctor)
                 .appointmentDateTime(req.getAppointmentDateTime())
-                .specialty(req.getSpecialty()).reason(req.getReason()).build();
+                .specialty(registeredSpecialty).reason(req.getReason()).build();
         appointmentRepository.save(appt);
 
         Notification patientNotice = Notification.builder().user(patientUser)

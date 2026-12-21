@@ -57,6 +57,20 @@ class AppointmentServiceBookingTest {
     }
 
     @Test
+    void patientCannotBookADoctorUnderAnotherSpecialty() {
+        AppointmentRequest request = requestFor(2L);
+        request.setSpecialty("Dermatology");
+        User doctor = new User(); doctor.setEnabled(true);
+        DoctorProfile profile = new DoctorProfile();
+        profile.setAvailable(true);
+        profile.setSpecialty("Cardiology");
+
+        assertThatThrownBy(() -> service(doctor, Optional.of(profile)).bookAppointment(request, patient))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("does not match this doctor");
+    }
+
+    @Test
     void patientCannotBookADoctorsReservedTime() {
         AppointmentRepository appointments = mock(AppointmentRepository.class);
         UserRepository users = mock(UserRepository.class);

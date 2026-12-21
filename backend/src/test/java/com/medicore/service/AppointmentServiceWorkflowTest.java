@@ -41,6 +41,7 @@ class AppointmentServiceWorkflowTest {
 
         assertThat(result.getStatus()).isEqualTo(Appointment.AppointmentStatus.SCHEDULED);
         assertThat(result.getDoctorId()).isEqualTo(2L);
+        assertThat(result.getSpecialty()).isEqualTo("Cardiology");
         assertThat(notices).hasSize(2);
         assertThat(notices.get(0).getUser()).isSameAs(patient);
         assertThat(notices.get(0).getMessage()).contains("awaiting confirmation");
@@ -102,6 +103,7 @@ class AppointmentServiceWorkflowTest {
                 });
         DoctorProfile profile = new DoctorProfile();
         profile.setAvailable(true);
+        profile.setSpecialty("Cardiology");
         DoctorProfileRepository profiles = (DoctorProfileRepository) Proxy.newProxyInstance(
                 getClass().getClassLoader(), new Class<?>[]{DoctorProfileRepository.class},
                 (proxy, method, args) -> Optional.of(profile));
