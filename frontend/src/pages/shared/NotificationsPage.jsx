@@ -37,7 +37,7 @@ function notificationDestination(role, item) {
   const pages = {
     patient: { prescription: 'prescriptions', consultation: 'records', triage: 'records', appointment: 'appointments' },
     doctor: { appointment: 'appointments', triage: 'queue' },
-    nurse: { appointment: 'appointments' },
+    nurse: { appointment: 'appointments', queue: 'intake' },
   };
   const page = pages[role]?.[resource];
   if (!page) return null;

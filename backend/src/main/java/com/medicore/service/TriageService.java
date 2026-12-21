@@ -73,6 +73,15 @@ public class TriageService {
                 .type(Notification.NotificationType.TRIAGE_RESULT).build());
         wsService.sendUserNotification(patient.getEmail());
 
+        for (User nurse : userRepository.findActiveUsersByRoleName(Role.RoleName.ROLE_NURSE)) {
+            notificationRepository.save(Notification.builder().user(nurse)
+                    .title("New Symptom Assessment")
+                    .message(patient.getFullName() + " submitted a symptom assessment. Review their care flow in Patient intake.")
+                    .resource("queue", queueEntry.getId())
+                    .type(Notification.NotificationType.QUEUE_UPDATE).build());
+            wsService.sendUserNotification(nurse.getEmail());
+        }
+
         auditLogRepository.save(AuditLog.builder().user(patient).action("TRIAGE_SUBMITTED")
                 .resourceType("TriageAssessment").resourceId(assessment.getId())
                 .details("Primary symptom: " + req.getPrimarySymptom()).build());

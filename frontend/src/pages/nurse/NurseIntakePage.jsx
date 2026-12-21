@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Activity } from 'lucide-react';
 import { Button, Card, PanelState } from '../../components/UI';
 import { useAuth } from '../../context/AuthContext';
@@ -11,8 +11,15 @@ import EmergencyQueuePanel from '../../components/EmergencyQueuePanel';
 const urgencyClass = { CRITICAL: 'bg-red-100 text-red-800', HIGH: 'bg-orange-100 text-orange-800', MODERATE: 'bg-amber-100 text-amber-800', LOW: 'bg-green-100 text-green-800' };
 
 export default function NurseIntakePage() {
+  const location = useLocation();
   const { user } = useAuth();
   const { data, loading, error, reload, elapsedOffsetMinutes } = useQueue();
+  useEffect(() => {
+    if (loading || !data?.length) return;
+    const itemId = new URLSearchParams(location.search).get('item');
+    if (!itemId || !/^\d+$/.test(itemId)) return;
+    document.getElementById(`queue-entry-${itemId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [data, loading, location.search]);
   const [busyId, setBusyId] = useState(null);
   const [actionError, setActionError] = useState('');
   const [actionNotice, setActionNotice] = useState('');

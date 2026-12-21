@@ -29,4 +29,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Page<User> searchManagedAccounts(List<Role.RoleName> roles, String query, Pageable pageable);
     @Query("SELECT u FROM User u JOIN u.roles r WHERE r.name = :roleName")
     List<User> findByRoleName(Role.RoleName roleName);
+    @Query("SELECT DISTINCT u FROM User u JOIN u.roles r WHERE r.name = :roleName "
+            + "AND u.enabled = true AND u.deletedAt IS NULL AND u.restrictedAt IS NULL")
+    List<User> findActiveUsersByRoleName(@Param("roleName") Role.RoleName roleName);
 }
