@@ -55,8 +55,12 @@ export default function AssessmentAssistant({ role }) {
   useEffect(() => {
     if (!open) return;
     let active = true;
-    api.get('/api/care-guide/capabilities').then((result) => { if (active) setOnlineAvailable(!!result.onlineAvailable); }).catch(() => { if (active) setOnlineAvailable(false); });
-    return () => { active = false; };
+    const refreshCapabilities = () => api.get('/api/care-guide/capabilities')
+      .then((result) => { if (active) setOnlineAvailable(!!result.onlineAvailable); })
+      .catch(() => { if (active) setOnlineAvailable(false); });
+    refreshCapabilities();
+    const interval = window.setInterval(refreshCapabilities, 20000);
+    return () => { active = false; window.clearInterval(interval); };
   }, [open]);
   useEffect(() => { if (open) endRef.current?.scrollIntoView({ block: 'end' }); }, [messages, open, pending]);
   useEffect(() => () => recognitionRef.current?.abort(), []);

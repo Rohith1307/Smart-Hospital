@@ -91,6 +91,10 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
+For local Care Guide AI replies, set `GROQ_API_KEY` and `CARE_GUIDE_ONLINE_ENABLED=true` in `ai-service/.env`. The AI service loads this file at startup, while process environment variables take precedence. The Care Guide asks users to opt in before sending eligible questions to the online provider.
+
+On Windows, run `scripts/install-ai-autostart.ps1` once in PowerShell to start and monitor the AI service after each Windows sign-in. This uses the Python environment at `ai-service/venv` and keeps the service running while the user is signed in. Check `http://127.0.0.1:8000/api/triage/chat-capabilities` for `onlineAvailable: true`. Availability still depends on the computer, internet connection, and AI provider being available. Continuous access from other devices requires a hosted deployment of the frontend, backend, database, and AI service.
+
 ### 4. Frontend (Phase 4)
 
 ```bash

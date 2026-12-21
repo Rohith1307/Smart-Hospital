@@ -6,6 +6,12 @@ Spring Boot backend calls POST /api/triage/assess.
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Load local configuration regardless of the directory used to start the service.
+# Explicit process environment variables take precedence in hosted deployments.
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
 from app.routers import triage
 
