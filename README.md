@@ -62,6 +62,8 @@ medicore-ai/
 
 ## Running Locally
 
+For an Oracle Always Free VM deployment, see [deploy/README.md](deploy/README.md).
+
 ### 1. Database Setup
 
 ```bash
