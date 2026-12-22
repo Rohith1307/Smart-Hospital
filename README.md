@@ -10,13 +10,13 @@ A full-stack healthcare SaaS-style platform connecting patients, doctors, and nu
 
 | Phase | Status | Description |
 |---|---|---|
-| Phase 1 | ✅ In Progress | Backend foundation — Spring Boot, MySQL, JWT auth |
-| Phase 2 | ⏳ Pending | Core backend modules |
-| Phase 3 | ⏳ Pending | Python FastAPI AI microservice |
-| Phase 4 | ⏳ Pending | React frontend |
-| Phase 5 | ⏳ Pending | Full integration |
-| Phase 6 | ⏳ Pending | Polish & quality |
-| Phase 7 | ⏳ Pending | Deployment |
+| Phase 1 | Complete | Backend foundation — Spring Boot, MySQL, JWT auth |
+| Phase 2 | Complete | Core patient, doctor, nurse, and admin modules |
+| Phase 3 | Local implementation complete | Python FastAPI triage and Care Guide; online AI needs a hosted service and private provider key |
+| Phase 4 | Complete | React frontend |
+| Phase 5 | Complete for demo workflows | Frontend, Java API, database, notifications, and built-in Care Guide integrated |
+| Phase 6 | Predeployment checks complete; live acceptance pending | Responsive and accessibility checks, builds, automated tests, dependency audit; verify real devices and live user flows before presenting |
+| Phase 7 | Railway demo live; Netlify pending | Railway serves the frontend, Java API, and MySQL; Netlify is prepared but not published |
 
 ---
 
@@ -62,7 +62,7 @@ medicore-ai/
 
 ## Running Locally
 
-For an Oracle Always Free VM deployment, see [deploy/README.md](deploy/README.md). For a no-card Railway interview demo, see [deploy/RAILWAY.md](deploy/RAILWAY.md). To host the frontend separately on Netlify, see [deploy/NETLIFY.md](deploy/NETLIFY.md).
+For an Oracle Always Free VM deployment, see [deploy/README.md](deploy/README.md). For a no-card Railway interview demo, see [deploy/RAILWAY.md](deploy/RAILWAY.md). To host the frontend separately on Netlify, see [deploy/NETLIFY.md](deploy/NETLIFY.md). The [predeployment checklist](deploy/PREDEPLOY.md) records completed checks and the remaining live checks.
 
 ### 1. Database Setup
 
