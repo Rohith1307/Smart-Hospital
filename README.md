@@ -62,7 +62,7 @@ medicore-ai/
 
 ## Running Locally
 
-For an Oracle Always Free VM deployment, see [deploy/README.md](deploy/README.md). For a no-card Railway interview demo, see [deploy/RAILWAY.md](deploy/RAILWAY.md).
+For an Oracle Always Free VM deployment, see [deploy/README.md](deploy/README.md). For a no-card Railway interview demo, see [deploy/RAILWAY.md](deploy/RAILWAY.md). To host the frontend separately on Netlify, see [deploy/NETLIFY.md](deploy/NETLIFY.md).
 
 ### 1. Database Setup
 
