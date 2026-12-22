@@ -13,7 +13,7 @@ export function NotificationProvider({ role, children }) {
   const state = useApiData(base);
 
   useEffect(() => {
-    const wsUrl = import.meta.env.VITE_WS_URL || import.meta.env.VITE_API_BASE_URL;
+    const wsUrl = import.meta.env.VITE_WS_URL || import.meta.env.VITE_API_BASE_URL || window.location.origin;
     if (!token) return;
     const refresh = () => {
       state.reload({ silent: true });

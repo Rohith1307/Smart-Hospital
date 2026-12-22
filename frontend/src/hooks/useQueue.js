@@ -15,7 +15,7 @@ export default function useQueue() {
     return () => { window.clearInterval(clock); window.removeEventListener('focus', updateClock); };
   }, [state.data]);
   useEffect(() => {
-    const wsUrl = import.meta.env.VITE_WS_URL || import.meta.env.VITE_API_BASE_URL;
+    const wsUrl = import.meta.env.VITE_WS_URL || import.meta.env.VITE_API_BASE_URL || window.location.origin;
     let client;
     if (wsUrl) {
       client = new Client({

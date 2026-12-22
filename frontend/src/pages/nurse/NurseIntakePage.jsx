@@ -38,7 +38,6 @@ export default function NurseIntakePage() {
   }
   return <div>
     <div className="flex flex-wrap items-center justify-between gap-4"><div><p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-blue">Care flow</p><h1 className="text-3xl font-bold">Patient intake</h1><p className="mt-2 text-muted">Patients appear in arrival order. Claim a patient to coordinate their care, release for a handoff, or mark nursing care done when finished.</p></div><Button variant="secondary" onClick={reload}><Activity size={18} /> Refresh</Button></div>
-    {!(import.meta.env.VITE_WS_URL || import.meta.env.VITE_API_BASE_URL) && <p role="status" className="mt-5 rounded-field bg-amber-50 p-4 text-sm text-amber-900">Live updates are unavailable. Refresh to see the latest assignments.</p>}
     {actionError && <p role="alert" className="mt-5 rounded-field bg-red-50 p-4 text-red-700">{actionError}</p>}
     {actionNotice && <p role="status" className="mt-5 rounded-field border border-teal/40 bg-teal/10 p-4 text-sm">{actionNotice}</p>}
     <div className="mt-8"><PanelState loading={loading} error={error} empty={data?.length === 0}><div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)]"><div className="space-y-4">{data?.map((item) => <Card key={item.id} id={`queue-entry-${item.id}`} tabIndex={-1} className="scroll-mt-28">
