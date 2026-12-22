@@ -15,7 +15,7 @@ public final class CareGuideFallback {
             response.setReply("Open Appointments to view visits" + ("patient".equals(role) ? " and book a new appointment." : "."));
             response.setActionLabel("Open appointments");
             response.setActionPath("/" + role + "/appointments");
-        } else if (containsAny(question, "notification", "alert", "update")) {
+        } else if (containsAny(question, "notification", "alert", "care update")) {
             response.setReply("Open Notifications to see recent updates from your care workspace.");
             response.setActionLabel("Open notifications");
             response.setActionPath("/" + role + "/notifications");
@@ -35,7 +35,11 @@ public final class CareGuideFallback {
             response.setReply("Use Symptom assessment to share your symptoms with your care team. A clinician reviews the result.");
             response.setActionLabel("Open symptom assessment");
             response.setActionPath("/patient/assessment");
-        } else if (containsAny(question, "queue", "intake", "assigned") && !"patient".equals(role)) {
+        } else if (containsAny(question, "assigned", "assignment") && "nurse".equals(role)) {
+            response.setReply("Open My patients to view the patients assigned to you.");
+            response.setActionLabel("Open my patients");
+            response.setActionPath("/nurse/assignments");
+        } else if (containsAny(question, "queue", "intake") && !"patient".equals(role)) {
             response.setReply("Open the patient worklist to review your care flow.");
             response.setActionLabel("Open worklist");
             response.setActionPath("doctor".equals(role) ? "/doctor/queue" : "/nurse/intake");

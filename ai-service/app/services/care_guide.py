@@ -87,7 +87,9 @@ def reply_to_care_question(request: CareGuideRequest) -> CareGuideResponse:
     if _has(text, "record", "records", "prescription", "prescriptions"):
         path = "/patient/records" if role == "patient" else "/doctor/patients" if role == "doctor" else "/nurse/records"
         return CareGuideResponse(reply="Open the records available in your workspace to review care information. Access depends on your role and assignments.", actionLabel="Open records", actionPath=path)
-    if _has(text, "queue", "assigned", "assignment", "intake", "vital", "vitals") and role != "patient":
+    if _has(text, "assigned", "assignment") and role == "nurse":
+        return CareGuideResponse(reply="Open My patients to view the patients assigned to you.", actionLabel="Open my patients", actionPath="/nurse/assignments")
+    if _has(text, "queue", "intake", "vital", "vitals") and role != "patient":
         path = "/doctor/queue" if role == "doctor" else "/nurse/intake"
         return CareGuideResponse(reply="Your workspace has the current patient worklist. Open it to review the items assigned to your care team.", actionLabel="Open worklist", actionPath=path)
     return CareGuideResponse(reply=introduction, showOptions=True)
