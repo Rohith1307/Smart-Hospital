@@ -44,12 +44,16 @@ If usage permits, add a third service from the same GitHub repository. Name it `
 GROQ_API_KEY=<a new Groq key>
 GROQ_MODEL=openai/gpt-oss-20b
 CARE_GUIDE_ONLINE_ENABLED=true
+PORT=8000
 ```
 
-Then add this variable to `MediCore` and redeploy it:
+In the `ai` service settings, set the HTTP healthcheck path to `/api/triage/health`. The service listens on port `8000`; setting `PORT=8000` also makes Railway check that port. For an occasional demo, enable Serverless so the AI container can sleep between visits.
+
+Then add these variables to `MediCore` and redeploy it:
 
 ```text
 AI_SERVICE_URL=http://${{ai.RAILWAY_PRIVATE_DOMAIN}}:8000
+AI_SERVICE_TIMEOUT=15
 ```
 
 Do not publish a domain for MySQL or `ai`. If `ai` is unavailable, the predefined Care Guide replies continue through the Java backend. If the entire Railway allowance is exhausted, the Java backend and MySQL stop too.

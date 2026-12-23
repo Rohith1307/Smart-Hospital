@@ -22,7 +22,7 @@ function TimeColumn({ label, options, selectedValue, onSelect, disabled }) {
   </div>;
 }
 
-export default function DateField({ label, id, name, value = '', onChange, min, max, includeTime = false, futureOnly = false, required = false }) {
+export default function DateField({ label, id, name, value = '', onChange, min, max, includeTime = false, futureOnly = false, required = false, className = '' }) {
   const root = useRef(null);
   const selected = value.slice(0, 10);
   const initial = selected || today();
@@ -77,12 +77,12 @@ export default function DateField({ label, id, name, value = '', onChange, min, 
   }
   const display = selected ? new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${selected}T12:00:00`)) : 'Choose a date';
 
-  return <div ref={root} className="date-field">
+  return <div ref={root} className={`date-field min-w-0 max-w-full ${className}`}>
     <label id={`${id}-label`} className="mb-2 block text-sm font-semibold" htmlFor={id}>{label}{required && <span className="sr-only"> (required)</span>}</label>
     <button id={id} type="button" aria-labelledby={`${id}-label ${id}-value`} aria-expanded={visible} aria-haspopup="dialog" onClick={() => { setClock(Date.now()); const next = selected || today(); setView({ year: Number(next.slice(0, 4)), month: Number(next.slice(5, 7)) - 1 }); setVisible((current) => !current); }} className="date-field-trigger flex w-full items-center justify-between gap-3 rounded-field border px-4 py-3 text-left font-normal transition-colors">
       <span id={`${id}-value`} className={selected ? '' : 'opacity-65'}>{display}{includeTime && selected && ` · ${time}`}</span><CalendarDays size={19} className="shrink-0 text-blue" />
     </button>
-    {visible && <div role="dialog" aria-label={`${label} calendar`} className="date-field-popover mt-2 w-full max-w-[21rem] rounded-2xl border p-4 shadow-lg">
+    {visible && <div role="dialog" aria-label={`${label} calendar`} className="date-field-popover mt-2 box-border w-full max-w-[21rem] min-w-0 rounded-2xl border p-4 shadow-lg">
       <div className="mb-4 flex items-center gap-2">
         <button type="button" aria-label="Previous month" onClick={() => changeMonth(-1)} className="date-field-arrow rounded-lg p-2"><ChevronLeft size={17} /></button>
         <select aria-label="Month" value={view.month} onChange={(event) => setView({ ...view, month: Number(event.target.value) })} className="date-field-select min-w-0 flex-1 rounded-lg border px-2 py-2 text-sm font-semibold">{months.map((month, index) => <option key={month} value={index}>{month}</option>)}</select>
