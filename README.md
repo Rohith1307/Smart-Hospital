@@ -15,8 +15,8 @@ A full-stack healthcare SaaS-style platform connecting patients, doctors, and nu
 | Phase 3 | Local implementation complete | Python FastAPI triage and Care Guide; online AI needs a hosted service and private provider key |
 | Phase 4 | Complete | React frontend |
 | Phase 5 | Complete for demo workflows | Frontend, Java API, database, notifications, and built-in Care Guide integrated |
-| Phase 6 | Predeployment checks complete; live acceptance pending | Responsive and accessibility checks, builds, automated tests, dependency audit; verify real devices and live user flows before presenting |
-| Phase 7 | Railway demo live; Netlify pending | Railway serves the frontend, Java API, and MySQL; Netlify is prepared but not published |
+| Phase 6 | Live demo acceptance complete; real-device review pending | Responsive and accessibility checks, builds, automated tests, dependency audit, and synthetic live user flows passed; verify a physical phone and tablet before presenting |
+| Phase 7 | Railway demo live; Netlify optional | Railway serves the frontend, Java API, and MySQL; Netlify is prepared but not published |
 
 ---
 
