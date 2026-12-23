@@ -1,164 +1,123 @@
-# MediCore AI — Smart Hospital Triage & Patient Portal
+# MediCore AI
 
-> **Intelligent Healthcare. Faster Decisions. Better Care.**
+MediCore AI is a full-stack hospital workflow demo that connects patients, nurses, doctors, and administrators in one care workspace. Patients can request appointments and submit symptom assessments; care teams can review the resulting queue, record care, and share updates through the patient portal.
 
-A full-stack healthcare SaaS-style platform connecting patients, doctors, and nurses through AI-assisted triage, real-time clinical queues, appointment management, and medical records.
+**Live demo:** [Open MediCore AI](https://smart-hospital-production-0686b77b.up.railway.app/). Use synthetic information only. The public demo and a local installation have separate databases.
 
----
+## What the application does
 
-## Project Status
+| Workspace | Main capabilities |
+| --- | --- |
+| Patient | Create an account, complete symptom assessments, request appointments, view shared records and prescriptions, receive notifications, and manage profile and account settings. |
+| Nurse | Review patient intake and assignments, record vital signs, access records for patients under their care, manage appointments, and receive assessment notifications. |
+| Doctor | Manage the patient queue and appointments, review assessments and patient records, write consultation notes and prescriptions, and update care status. |
+| Administrator | Review staff account requests and manage user accounts, restrictions, and access. |
 
-| Phase | Status | Description |
-|---|---|---|
-| Phase 1 | Complete | Backend foundation — Spring Boot, MySQL, JWT auth |
-| Phase 2 | Complete | Core patient, doctor, nurse, and admin modules |
-| Phase 3 | Local implementation complete | Python FastAPI triage and Care Guide; online AI needs a hosted service and private provider key |
-| Phase 4 | Complete | React frontend |
-| Phase 5 | Complete for demo workflows | Frontend, Java API, database, notifications, and built-in Care Guide integrated |
-| Phase 6 | Live demo acceptance complete; real-device review pending | Responsive and accessibility checks, builds, automated tests, dependency audit, and synthetic live user flows passed; verify a physical phone and tablet before presenting |
-| Phase 7 | Railway demo live; Netlify optional | Railway serves the frontend, Java API, and MySQL; Netlify is prepared but not published |
+Changes made through the API are stored in MySQL. The Java service uses WebSocket/STOMP updates for supported live notifications; each portal also loads current records from the API. The Care Guide answers built-in workspace questions and can offer hosted AI replies when its private Python service and provider are available. If online AI is unavailable, built-in replies remain available while the Java service is running.
 
----
+The symptom assessment service provides rule-based decision support. It is a demonstration workflow, **not a clinically validated diagnostic or treatment system**. A qualified clinician must review assessments; emergencies require local emergency services.
 
-## Technology Stack
+## Architecture
 
-| Layer | Technology |
-|---|---|
-| Frontend | React.js, Tailwind CSS, Framer Motion, Lucide React |
-| Backend | Java 21, Spring Boot 3.3, Hibernate, Spring Data JPA |
-| Security | Spring Security, JWT, BCrypt |
-| Database | MySQL 8.x |
-| AI Service | Python 3.x, FastAPI, Pydantic, Scikit-learn |
-| Real-time | Spring WebSocket / STOMP |
-| API Docs | Swagger / OpenAPI (SpringDoc) |
-| Fonts | Samsung Sans, Open Sans |
-
----
-
-## Repository Structure
-
-```
-medicore-ai/
-├── frontend/          React application
-├── backend/           Spring Boot backend
-├── ai-service/        Python FastAPI AI microservice
-├── database/
-│   ├── schema.sql     Database schema
-│   └── seed.sql       Synthetic demo data
-└── docs/              Architecture and API docs
+```mermaid
+flowchart LR
+    Browser[React web app] --> API[Spring Boot API]
+    Browser <-->|WebSocket/STOMP| API
+    API --> DB[(MySQL)]
+    API --> AI[Private FastAPI service]
+    AI -. Optional online replies .-> Provider[Groq API]
 ```
 
----
+| Component | Technology | Responsibility |
+| --- | --- | --- |
+| Web app | React 18, Vite 8, Tailwind CSS, React Router | Responsive role-specific pages, forms, and theme preferences |
+| API | Java 21, Spring Boot 3.3, Spring Security | Authentication, authorization, clinical workflows, notifications, and OpenAPI docs |
+| Database | MySQL 8 | Accounts, appointments, assessments, notes, prescriptions, and other application records |
+| AI service | Python, FastAPI | Rule-based triage support and optional provider-backed Care Guide replies |
 
-## Prerequisites
+Passwords are stored as BCrypt hashes. The API uses JWT authentication and enforces role access server-side. Provider keys and database credentials belong in environment variables, never in the browser build or repository.
 
-- Java 21+
-- Maven 3.9+
-- Node.js 20+
-- Python 3.11+
-- MySQL 8.x running locally or remote
+## Repository layout
 
----
-
-## Running Locally
-
-For an Oracle Always Free VM deployment, see [deploy/README.md](deploy/README.md). For a no-card Railway interview demo, see [deploy/RAILWAY.md](deploy/RAILWAY.md). To host the frontend separately on Netlify, see [deploy/NETLIFY.md](deploy/NETLIFY.md). The [predeployment checklist](deploy/PREDEPLOY.md) records completed checks and the remaining live checks.
-
-### 1. Database Setup
-
-```bash
-mysql -u root -p < database/schema.sql
-mysql -u root -p < database/seed.sql
+```text
+ai-service/   FastAPI service, container definition, and tests
+backend/      Spring Boot API and tests
+database/     MySQL schema and synthetic seed data
+deploy/       Railway, Netlify, VM, and review guidance
+frontend/     React application and static assets
+scripts/      Local AI startup and end-to-end smoke utilities
+Dockerfile    Combined frontend and API image used on Railway
+netlify.toml  Optional standalone frontend deployment
 ```
 
-### 2. Backend
+## Run locally
 
-```bash
-cd backend
-cp .env.example .env
-# Edit .env with your MySQL credentials
-mvn spring-boot:run
+You need Java 21, Maven 3.9, Node.js 22, Python 3.11, and MySQL 8. The Python service is optional for the core portal. Use a fresh database with synthetic records only.
+
+1. Initialize MySQL from the repository root. The seed file is optional and contains **synthetic demonstration accounts and records**; do not import it into a real clinical environment.
+
+   ```bash
+   mysql -u root -p < database/schema.sql
+   mysql -u root -p < database/seed.sql
+   ```
+
+2. Start the API from `backend/`. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `JWT_SECRET` in the shell or your process manager before starting Maven. Set `JPA_DDL_AUTO=validate` when you applied `schema.sql`; `update` is available for local development. See [`backend/.env.example`](backend/.env.example) for the full variable list. **Spring Boot does not load that `.env` file automatically.** For example, in PowerShell:
+
+   ```powershell
+   $env:DB_URL = 'jdbc:mysql://localhost:3306/medicore_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC'
+   $env:DB_USERNAME = 'your_mysql_user'
+   $env:DB_PASSWORD = 'your_mysql_password'
+   $env:JWT_SECRET = 'replace-with-a-random-secret-of-at-least-32-characters'
+   $env:JPA_DDL_AUTO = 'validate'
+   cd backend
+   mvn spring-boot:run
+   ```
+
+   To create the first administrator on an empty database, set `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` (at least 12 characters) before the first API start. These settings do not reset an existing admin password. The API runs at `http://localhost:8080`; its health endpoint is `/api/triage/health` and its OpenAPI UI is `/swagger-ui.html`.
+
+3. Start the web app in a second terminal:
+
+   ```powershell
+   cd frontend
+   Copy-Item .env.example .env
+   npm ci
+   npm run dev
+   ```
+
+   The example config points the development app at `http://localhost:8080`. Open `http://localhost:5173`.
+
+4. Optionally start the Python service in a third terminal:
+
+   ```powershell
+   cd ai-service
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   uvicorn app.main:app --port 8000
+   ```
+
+   See [`ai-service/.env.example`](ai-service/.env.example) for optional online Care Guide settings. The Python service loads its local `.env` automatically. Keep `GROQ_API_KEY` private. The Java API connects to the service through `AI_SERVICE_URL` (default `http://localhost:8000`). Without the Python service, the portal and built-in Care Guide answers can still run through Java.
+
+The seed file contains local-only demo accounts. The public Railway installation does not use those accounts; create public demo users through the app and the administrator approval workflow.
+
+## Verification
+
+Run checks from each component directory:
+
+```powershell
+cd frontend; npm run build
+cd ..\backend; mvn test
+cd ..\ai-service; python -m pip install pytest; python -m pytest tests
 ```
 
-Backend runs at: http://localhost:8080  
-Swagger UI: http://localhost:8080/swagger-ui.html
+The [predeployment review](deploy/PREDEPLOY.md) records the broader checks and remaining manual device/accessibility work. Use synthetic accounts for end-to-end testing and remove temporary records afterward.
 
-### 3. AI Service (Phase 3)
+## Deployment
 
-```bash
-cd ai-service
-python -m venv venv
-venv\Scripts\activate   # Windows
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-```
+The current public demo runs the React build and Java API in one Railway service, with private MySQL and Python services. The API, database, and AI service use separate environment variables. Railway usage limits or service sleep can interrupt the public demo; they do not affect a local installation.
 
-For local Care Guide AI replies, set `GROQ_API_KEY` and `CARE_GUIDE_ONLINE_ENABLED=true` in `ai-service/.env`. The AI service loads this file at startup, while process environment variables take precedence. The Care Guide asks users to opt in before sending eligible questions to the online provider.
+- [Railway setup](deploy/RAILWAY.md) explains service creation, environment variables, and hosted AI.
+- [Netlify setup](deploy/NETLIFY.md) describes an optional frontend-only deployment; the API and database remain on Railway.
+- [VM deployment](deploy/README.md) documents an alternative self-managed setup.
 
-On Windows, run `scripts/install-ai-autostart.ps1` once in PowerShell to start and monitor the AI service after each Windows sign-in. This uses the Python environment at `ai-service/venv` and keeps the service running while the user is signed in. Check `http://127.0.0.1:8000/api/triage/chat-capabilities` for `onlineAvailable: true`. Availability still depends on the computer, internet connection, and AI provider being available. Continuous access from other devices requires a hosted deployment of the frontend, backend, database, and AI service.
-
-### 4. Frontend (Phase 4)
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Frontend runs at: http://localhost:5173
-
----
-
-## Demo Credentials (Synthetic Data Only)
-
-| Email | Password | Role |
-|---|---|---|
-| admin@medicore.ai | MediCore@123 | Admin |
-| sarah.chen@medicore.ai | MediCore@123 | Doctor (Cardiology) |
-| james.okafor@medicore.ai | MediCore@123 | Doctor (Neurology) |
-| priya.nair@medicore.ai | MediCore@123 | Doctor (General Medicine) |
-| maria.santos@medicore.ai | MediCore@123 | Nurse |
-| david.kim@medicore.ai | MediCore@123 | Nurse |
-| alex.johnson@example.com | MediCore@123 | Patient |
-| emma.williams@example.com | MediCore@123 | Patient |
-| michael.brown@example.com | MediCore@123 | Patient |
-
-> These are **synthetic accounts for demonstration only**. Never use real patient data.
-
----
-
-## API Documentation
-
-After starting the backend: http://localhost:8080/swagger-ui.html
-
-### Core Endpoints (Phase 1)
-
-| Method | Endpoint | Access | Description |
-|---|---|---|---|
-| POST | /api/auth/register | Public | Register new patient |
-| POST | /api/auth/login | Public | Login, returns JWT |
-| GET | /api/auth/me | Authenticated | Current user profile |
-| GET | /api/triage/health | Public | Service health check |
-
----
-
-## Security Notes
-
-- Passwords are hashed with BCrypt (cost=10)
-- JWT tokens expire after 24 hours
-- All sensitive endpoints require a valid JWT (`Authorization: Bearer <token>`)
-- Role-based access enforced at the backend — hiding a UI element is not security
-- Never commit `.env` files or real credentials
-- Production uses environment variables only
-
----
-
-## AI Disclaimer
-
-The AI triage feature is a **decision-support tool** for clinical staff review. It does not diagnose conditions, prescribe treatment, or replace clinical judgment. Assessment output is clearly labeled as demo rule-based or model-based. No clinical validation has been performed. Emergency symptoms require immediate contact with emergency services.
-
----
-
-## License
-
-For demonstration and portfolio purposes.
+Do not commit `.env` files, JWT secrets, database passwords, or AI provider keys. This repository is a portfolio demonstration and has not undergone clinical or production security validation.

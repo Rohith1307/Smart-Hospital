@@ -13,11 +13,12 @@ The Railway demo is live. The completed review was pushed to `main` and checked 
 - `npm audit` reports zero vulnerabilities for the frontend dependency tree after updating React Router and Vite.
 - An isolated local end-to-end smoke check passed using synthetic patient, doctor, and nurse accounts plus a temporary admin account. It covered registration, approval, four role sign-ins, doctor scheduling with patient visibility and notification, patient assessment with nurse notification, consultation and prescription visibility, a Care Guide built-in reply, and a phone-sized browser sign-in and appointment notification link. The Java API used an in-memory H2 database, so these checks did not add test records to the live demo.
 - The deployed Railway site passed its health check, browser checks at 390, 768, and 1440 pixels, patient registration and sign-in, admin approval of synthetic doctor and nurse accounts, doctor-created appointment visibility and patient notification, consultation and prescription visibility, nurse assessment notification, and a built-in Care Guide reply. The synthetic accounts were deleted after testing.
+- The private Python AI service was connected on Railway and a hosted Care Guide reply was verified with a temporary synthetic account. That account was removed afterward. A user also confirmed the site works on a physical phone and the date-of-birth picker stays within its form after the layout fix.
 
 ## Before the next public rollout
 
-1. Test a real phone and tablet, including the calendar, touch menu, text zoom, and screen reader focus order. Browser emulation is helpful but cannot cover every device.
-2. To provide hosted online Care Guide replies, deploy the optional private Python service and configure a **new** Groq key in Railway. The current Railway demo provides built-in replies through Java when Python AI is absent. Hosted AI availability also depends on the provider and Railway allowance.
-3. To publish the frontend separately, follow [NETLIFY.md](NETLIFY.md), then add its HTTPS origin to Railway's CORS setting and retest sign-in and notifications.
+1. Complete a physical tablet check and manual keyboard, text-zoom, and screen-reader review. The phone check and automated scans do not cover every device or assistive technology; these checks were deferred by the project owner.
+2. If publishing the frontend separately, follow [NETLIFY.md](NETLIFY.md), add its HTTPS origin to Railway's CORS setting, and retest sign-in and notifications. Netlify is prepared but not published.
+3. Before presenting the public demo, check Railway service health, available usage, and a Care Guide reply. Hosted AI depends on the provider and Railway allowance; built-in replies remain available while the Java service is running.
 
 Do not use real patient information in this demonstration deployment.
